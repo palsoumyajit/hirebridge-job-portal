@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Help &amp; Support Center — HireBridge Job Portal</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main>
+    <section class="page-header">
+      <div class="container">
+        <span class="eyebrow">Support &amp; Help Center</span>
+        <h1>How Can We Help You Today?</h1>
+        <p>Browse answers to common questions for job seekers and employers, or submit a support ticket to our team.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <!-- Support Channels -->
+        <div class="grid grid-3 mb-3">
+          <div class="card">
+            <span class="badge badge-blue mb-1">Email Support</span>
+            <h3>support@hirebridge.example</h3>
+            <p class="text-sm text-muted mt-1">Average reply under 4 business hours for account, profile, and job posting inquiries.</p>
+          </div>
+          <div class="card">
+            <span class="badge badge-green mb-1">Live Chat &amp; Phone</span>
+            <h3>+1 (800) 555-0148</h3>
+            <p class="text-sm text-muted mt-1">Available Monday to Friday, 8:00 AM &ndash; 7:00 PM CST for urgent employer or billing assistance.</p>
+          </div>
+          <div class="card">
+            <span class="badge badge-amber mb-1">Office Headquarters</span>
+            <h3>Austin, Texas</h3>
+            <p class="text-sm text-muted mt-1">400 Congress Ave, Suite 1200, Austin, TX 78701 &bull; Global Remote Team</p>
+          </div>
+        </div>
+
+        <div class="layout-sidebar-right">
+          <!-- FAQ Section -->
+          <div>
+            <div class="flex-between mb-2">
+              <h2 class="section-title">Frequently Asked Questions</h2>
+              <input type="text" id="faqSearch" class="form-control" style="max-width:260px;" placeholder="Filter FAQs..." />
+            </div>
+
+            <div class="tabs" id="faqCategoryTabs">
+              <button type="button" class="tab-btn active" data-cat="all">All</button>
+              <button type="button" class="tab-btn" data-cat="employee">Employees</button>
+              <button type="button" class="tab-btn" data-cat="employer">Employers</button>
+              <button type="button" class="tab-btn" data-cat="billing">Pricing &amp; Billing</button>
+            </div>
+
+            <div id="faqList">
+              <div class="accordion-item open" data-cat="employee">
+                <button type="button" class="accordion-trigger">
+                  <span>How do I update my employee profile and skills?</span>
+                  <span>&#43;</span>
+                </button>
+                <div class="accordion-content">
+                  Open the <a href="employee-profile.html" style="color:var(--primary);text-decoration:underline;">My Employee Profile</a> page and click "Edit Profile Details". Any changes to your title, summary, contact details, or skills are saved immediately.
+                </div>
+              </div>
+
+              <div class="accordion-item" data-cat="employee">
+                <button type="button" class="accordion-trigger">
+                  <span>Where can I check my submitted applications and saved jobs?</span>
+                  <span>&#43;</span>
+                </button>
+                <div class="accordion-content">
+                  Visit <a href="employee-applications.html" style="color:var(--primary);text-decoration:underline;">My Applications</a> to view live status badges (Applied, Under Review, Interview Scheduled, Offer) and manage all jobs you bookmarked from the Home page.
+                </div>
+              </div>
+
+              <div class="accordion-item" data-cat="employer">
+                <button type="button" class="accordion-trigger">
+                  <span>How quickly does a newly posted job appear on the portal?</span>
+                  <span>&#43;</span>
+                </button>
+                <div class="accordion-content">
+                  Immediately! Once you submit the form on the <a href="employer-post-job.html" style="color:var(--primary);text-decoration:underline;">Post a Job</a> page, your listing appears right away on the Home job board and in your Employer Dashboard.
+                </div>
+              </div>
+
+              <div class="accordion-item" data-cat="employer">
+                <button type="button" class="accordion-trigger">
+                  <span>Can employers shortlist candidates directly from the Talent Directory?</span>
+                  <span>&#43;</span>
+                </button>
+                <div class="accordion-content">
+                  Yes. Open the <a href="employee-directory.html" style="color:var(--primary);text-decoration:underline;">Talent Directory</a>, inspect any candidate's full profile details, and click "Shortlist Candidate" to save them for outreach.
+                </div>
+              </div>
+
+              <div class="accordion-item" data-cat="billing">
+                <button type="button" class="accordion-trigger">
+                  <span>Is HireBridge free for job seekers / employees?</span>
+                  <span>&#43;</span>
+                </button>
+                <div class="accordion-content">
+                  Yes, creating an employee profile, browsing jobs, and applying to unlimited roles is 100% free forever. Optional Pro upgrades add featured visibility and salary tools.
+                </div>
+              </div>
+
+              <div class="accordion-item" data-cat="billing">
+                <button type="button" class="accordion-trigger">
+                  <span>Can we switch or cancel an employer plan at any time?</span>
+                  <span>&#43;</span>
+                </button>
+                <div class="accordion-content">
+                  Absolutely. Employer plans can be upgraded, downgraded, or canceled before the next billing cycle with zero cancellation penalties. See full options on our <a href="pricing.html" style="color:var(--primary);text-decoration:underline;">Pricing</a> page.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Contact Form -->
+          <div class="card">
+            <h3 class="mb-1">Send a Support Message</h3>
+            <p class="text-sm text-muted mb-2">Need help with an account, job listing, or invoice? Drop us a note.</p>
+
+            <div id="supportSuccess" class="alert alert-success" style="display:none;">
+              Ticket submitted! Our support team will reply shortly.
+            </div>
+
+            <form id="supportForm">
+              <div class="form-group">
+                <label class="form-label" for="supName">Your Name</label>
+                <input type="text" id="supName" class="form-control" placeholder="Jane Doe" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="supEmail">Email Address</label>
+                <input type="email" id="supEmail" class="form-control" placeholder="jane@example.com" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="supTopic">Topic</label>
+                <select id="supTopic" class="form-control">
+                  <option>Employee Profile / Applications</option>
+                  <option>Employer Job Posting</option>
+                  <option>Pricing &amp; Billing</option>
+                  <option>Report a Bug or Listing</option>
+                  <option>General Inquiry</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="supMessage">Message</label>
+                <textarea id="supMessage" class="form-control" placeholder="Describe how we can help..." required></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%;">Submit Support Ticket</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+  <script src="js/app.js"></script>
+  <script>
+    HireBridge.renderLayout('support');
+
+    document.querySelectorAll('.accordion-trigger').forEach((trigger) => {
+      trigger.addEventListener('click', () => {
+        trigger.closest('.accordion-item').classList.toggle('open');
+      });
+    });
+
+    let activeCat = 'all';
+    function filterFaqs() {
+      const q = document.getElementById('faqSearch').value.trim().toLowerCase();
+      document.querySelectorAll('#faqList .accordion-item').forEach((item) => {
+        const matchCat = activeCat === 'all' || item.dataset.cat === activeCat;
+        const matchText = !q || item.textContent.toLowerCase().includes(q);
+        item.style.display = matchCat && matchText ? 'block' : 'none';
+      });
+    }
+
+    document.querySelectorAll('#faqCategoryTabs .tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#faqCategoryTabs .tab-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeCat = btn.dataset.cat;
+        filterFaqs();
+      });
+    });
+
+    document.getElementById('faqSearch').addEventListener('input', filterFaqs);
+
+    document.getElementById('supportForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const ticketId = 'HB-' + Math.floor(10000 + Math.random() * 90000);
+      const box = document.getElementById('supportSuccess');
+      box.textContent = `Support ticket #${ticketId} received! We've sent a confirmation email and will respond within 4 hours.`;
+      box.style.display = 'block';
+      e.target.reset();
+      HireBridge.showToast(`Ticket #${ticketId} submitted.`);
+    });
+  </script>
+</body>
+</html>

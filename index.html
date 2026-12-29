@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HireBridge — Job Portal &amp; Career Hub</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-content">
+          <span class="hero-badge">Trusted by 1,200+ Hiring Teams &amp; 45,000+ Professionals</span>
+          <h1>Find Your Next Career Opportunity on HireBridge</h1>
+          <p>
+            Search curated full-time, remote, and contract roles, showcase your employee profile, or post openings directly from our employer workspace.
+          </p>
+        </div>
+
+        <form id="jobSearchForm" class="search-bar" aria-label="Search jobs">
+          <input type="text" id="searchKeyword" placeholder="Job title, skill, or company (e.g. React, Design)" />
+          <select id="searchCategory">
+            <option value="">All Categories</option>
+            <option value="Engineering">Engineering</option>
+            <option value="Design">Design</option>
+            <option value="Data & Analytics">Data &amp; Analytics</option>
+            <option value="Marketing">Marketing</option>
+            <option value="Human Resources">Human Resources</option>
+          </select>
+          <select id="searchType">
+            <option value="">All Job Types</option>
+            <option value="Full-Time">Full-Time</option>
+            <option value="Part-Time">Part-Time</option>
+            <option value="Contract">Contract</option>
+          </select>
+          <button type="submit" class="btn btn-primary">Search Jobs</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Quick Portal Stats -->
+    <section class="section-sm">
+      <div class="container">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-value" id="statJobsCount">6+</div>
+            <div class="stat-label">Active Open Roles</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">1,240</div>
+            <div class="stat-label">Verified Employers</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">45,800</div>
+            <div class="stat-label">Employee Profiles</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">92%</div>
+            <div class="stat-label">Interview Response Rate</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Featured Job Listings -->
+    <section class="section" id="jobs-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Featured Job Openings</h2>
+            <p class="section-subtitle" id="jobsResultMeta">Showing all open positions</p>
+          </div>
+          <div class="flex-gap">
+            <button type="button" id="resetFiltersBtn" class="btn btn-outline btn-sm">Reset Filters</button>
+            <a href="employer-post-job.html" class="btn btn-primary btn-sm">+ Post a Job</a>
+          </div>
+        </div>
+
+        <div id="jobsGrid" class="grid grid-3"></div>
+      </div>
+    </section>
+
+    <!-- Dual Portal Highlights -->
+    <section class="section" style="background:#fff;border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Built for Both Sides of Hiring</h2>
+            <p class="section-subtitle">Explore dedicated workspaces for employees and employers across our 10-page platform.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-2">
+          <div class="card">
+            <span class="badge badge-blue mb-1">For Employees (3 Pages)</span>
+            <h3 class="mb-1">Showcase Skills &amp; Track Applications</h3>
+            <p class="text-muted text-sm mb-2">
+              Maintain an interactive resume profile, monitor interview stages, save favorite listings, and appear in our searchable Talent Directory.
+            </p>
+            <div class="flex-gap">
+              <a href="employee-profile.html" class="btn btn-primary btn-sm">My Profile</a>
+              <a href="employee-applications.html" class="btn btn-outline btn-sm">Applications</a>
+              <a href="employee-directory.html" class="btn btn-outline btn-sm">Talent Directory</a>
+            </div>
+          </div>
+
+          <div class="card">
+            <span class="badge badge-green mb-1">For Employers (2 Pages)</span>
+            <h3 class="mb-1">Publish Roles &amp; Review Candidates</h3>
+            <p class="text-muted text-sm mb-2">
+              Manage your company profile, publish new openings with live previews, and shortlist top applicants from a centralized dashboard.
+            </p>
+            <div class="flex-gap">
+              <a href="employer-dashboard.html" class="btn btn-primary btn-sm">Employer Dashboard</a>
+              <a href="employer-post-job.html" class="btn btn-outline btn-sm">Post a New Job</a>
+              <a href="pricing.html" class="btn btn-soft btn-sm">View Pricing</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Quick Apply Modal -->
+  <div class="modal-backdrop" id="applyModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h3 id="modalJobTitle">Apply for Role</h3>
+          <p class="text-sm text-muted" id="modalJobCompany"></p>
+        </div>
+        <button type="button" class="modal-close" id="closeApplyModal">&times;</button>
+      </div>
+      <form id="quickApplyForm">
+        <input type="hidden" id="applyJobId" />
+        <div class="form-group">
+          <label class="form-label" for="applicantName">Full Name</label>
+          <input type="text" id="applicantName" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="applicantEmail">Email Address</label>
+          <input type="email" id="applicantEmail" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="applicantNote">Short Cover Note</label>
+          <textarea id="applicantNote" class="form-control" placeholder="Share why you are a great fit for this role..."></textarea>
+        </div>
+        <div class="flex-between">
+          <a href="employee-profile.html" class="text-sm" style="color:var(--primary);">Using your Employee Profile &rarr;</a>
+          <div class="flex-gap">
+            <button type="button" class="btn btn-outline btn-sm" id="cancelApplyBtn">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm">Submit Application</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="site-footer"></div>
+
+  <script src="js/app.js"></script>
+  <script>
+    HireBridge.renderLayout('index');
+
+    const jobsGrid = document.getElementById('jobsGrid');
+    const jobsResultMeta = document.getElementById('jobsResultMeta');
+    const statJobsCount = document.getElementById('statJobsCount');
+    const applyModal = document.getElementById('applyModal');
+
+    function renderJobs() {
+      const keyword = document.getElementById('searchKeyword').value.trim().toLowerCase();
+      const category = document.getElementById('searchCategory').value;
+      const type = document.getElementById('searchType').value;
+
+      const allJobs = HireBridge.getJobs();
+      const savedIds = HireBridge.getSavedJobIds();
+      const appliedIds = HireBridge.getApplications().map((a) => a.jobId);
+
+      statJobsCount.textContent = allJobs.length;
+
+      const filtered = allJobs.filter((job) => {
+        const matchesKeyword = !keyword ||
+          job.title.toLowerCase().includes(keyword) ||
+          job.company.toLowerCase().includes(keyword) ||
+          job.location.toLowerCase().includes(keyword) ||
+          job.skills.some((s) => s.toLowerCase().includes(keyword));
+        const matchesCategory = !category || job.category === category;
+        const matchesType = !type || job.type === type;
+        return matchesKeyword && matchesCategory && matchesType;
+      });
+
+      jobsResultMeta.textContent = `Showing ${filtered.length} of ${allJobs.length} open positions`;
+
+      if (filtered.length === 0) {
+        jobsGrid.innerHTML = `
+          <div class="card text-center" style="grid-column:1/-1;padding:2.5rem;">
+            <h3>No matching jobs found</h3>
+            <p class="text-muted text-sm mt-1">Try broadening your search keyword or resetting your filters.</p>
+          </div>
+        `;
+        return;
+      }
+
+      jobsGrid.innerHTML = filtered.map((job) => {
+        const isSaved = savedIds.includes(job.id);
+        const isApplied = appliedIds.includes(job.id);
+        return `
+          <article class="card card-hover job-card">
+            <div class="job-card-head">
+              <div class="flex-gap" style="align-items:flex-start;flex-wrap:nowrap;">
+                <div class="company-avatar">${job.initials}</div>
+                <div>
+                  <h3 class="job-title">${job.title}</h3>
+                  <div class="job-company">${job.company}</div>
+                </div>
+              </div>
+              <span class="badge badge-blue">${job.type}</span>
+            </div>
+
+            <div class="job-meta">
+              <span>&#128205; ${job.location}</span>
+              <span>&#128188; ${job.category}</span>
+              <span>&#128337; ${job.posted}</span>
+            </div>
+
+            <p class="text-sm text-muted">${job.description}</p>
+
+            <div class="tags">
+              ${job.skills.map((skill) => `<span class="tag">${skill}</span>`).join('')}
+            </div>
+
+            <div class="job-card-footer">
+              <span class="salary">${job.salary}</span>
+              <div class="flex-gap">
+                <button type="button" class="btn btn-outline btn-sm save-job-btn" data-id="${job.id}">
+                  ${isSaved ? 'Saved &#9733;' : 'Save'}
+                </button>
+                <button type="button" class="btn ${isApplied ? 'btn-soft' : 'btn-primary'} btn-sm apply-job-btn" data-id="${job.id}" ${isApplied ? 'disabled' : ''}>
+                  ${isApplied ? 'Applied' : 'Apply Now'}
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.save-job-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const saved = HireBridge.toggleSaveJob(btn.dataset.id);
+          HireBridge.showToast(saved ? 'Job saved to My Applications.' : 'Removed from saved jobs.');
+          renderJobs();
+        });
+      });
+
+      document.querySelectorAll('.apply-job-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const job = HireBridge.getJobs().find((j) => j.id === btn.dataset.id);
+          if (!job) return;
+          const profile = HireBridge.getProfile();
+          document.getElementById('applyJobId').value = job.id;
+          document.getElementById('modalJobTitle').textContent = `Apply: ${job.title}`;
+          document.getElementById('modalJobCompany').textContent = `${job.company} — ${job.location}`;
+          document.getElementById('applicantName').value = profile.name;
+          document.getElementById('applicantEmail').value = profile.email;
+          document.getElementById('applicantNote').value = '';
+          applyModal.classList.add('open');
+        });
+      });
+    }
+
+    document.getElementById('jobSearchForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      renderJobs();
+      document.getElementById('jobs-section').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    ['searchCategory', 'searchType'].forEach((id) => {
+      document.getElementById(id).addEventListener('change', renderJobs);
+    });
+
+    document.getElementById('resetFiltersBtn').addEventListener('click', () => {
+      document.getElementById('searchKeyword').value = '';
+      document.getElementById('searchCategory').value = '';
+      document.getElementById('searchType').value = '';
+      renderJobs();
+    });
+
+    function closeModal() {
+      applyModal.classList.remove('open');
+    }
+
+    document.getElementById('closeApplyModal').addEventListener('click', closeModal);
+    document.getElementById('cancelApplyBtn').addEventListener('click', closeModal);
+    applyModal.addEventListener('click', (e) => {
+      if (e.target === applyModal) closeModal();
+    });
+
+    document.getElementById('quickApplyForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const jobId = document.getElementById('applyJobId').value;
+      const note = document.getElementById('applicantNote').value.trim();
+      const job = HireBridge.getJobs().find((j) => j.id === jobId);
+      if (job) {
+        const ok = HireBridge.addApplication(job, note);
+        closeModal();
+        HireBridge.showToast(ok ? `Application submitted to ${job.company}!` : 'You have already applied to this role.');
+        renderJobs();
+      }
+    });
+
+    renderJobs();
+  </script>
+</body>
+</html>

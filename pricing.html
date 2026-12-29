@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pricing &amp; Plans — HireBridge Job Portal</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main>
+    <section class="page-header">
+      <div class="container">
+        <span class="eyebrow">Transparent Pricing Details</span>
+        <h1>Simple, Predictable Plans for Employers &amp; Job Seekers</h1>
+        <p>Start free as an employee or pick a flexible hiring package tailored to your company size. No hidden placement fees.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="flex-between mb-3">
+          <div>
+            <h2 class="section-title">Employer Hiring Plans</h2>
+            <p class="section-subtitle">Switch between monthly and annual billing (save 20% annually).</p>
+          </div>
+          <div class="tabs" style="margin-bottom:0;">
+            <button type="button" class="tab-btn active" id="monthlyBtn">Monthly Billing</button>
+            <button type="button" class="tab-btn" id="annualBtn">Annual Billing (-20%)</button>
+          </div>
+        </div>
+
+        <div class="grid grid-3 mb-3">
+          <div class="card pricing-card">
+            <span class="badge badge-gray" style="align-self:flex-start;">Starter</span>
+            <h3 class="mt-1">Small Teams</h3>
+            <p class="text-sm text-muted">Ideal for startups posting occasional openings.</p>
+            <div class="price-amount">
+              <span class="price-val" data-monthly="$49" data-annual="$39">$49</span>
+              <span class="price-period">/ month</span>
+            </div>
+            <ul class="feature-list">
+              <li>&#10003; Up to 3 active job postings</li>
+              <li>&#10003; Basic applicant dashboard</li>
+              <li>&#10003; Standard company profile page</li>
+              <li>&#10003; Email support within 24 hours</li>
+            </ul>
+            <button type="button" class="btn btn-outline select-plan-btn" data-plan="Employer Starter">Choose Starter</button>
+          </div>
+
+          <div class="card pricing-card featured">
+            <span class="badge badge-blue" style="align-self:flex-start;">Most Popular</span>
+            <h3 class="mt-1">Growth</h3>
+            <p class="text-sm text-muted">For growing companies actively hiring across departments.</p>
+            <div class="price-amount">
+              <span class="price-val" data-monthly="$149" data-annual="$119">$149</span>
+              <span class="price-period">/ month</span>
+            </div>
+            <ul class="feature-list">
+              <li>&#10003; Up to 15 active job postings</li>
+              <li>&#10003; Full Talent Directory access &amp; shortlisting</li>
+              <li>&#10003; Featured placement on Home listings</li>
+              <li>&#10003; Applicant status pipeline &amp; notes</li>
+              <li>&#10003; Priority chat &amp; email support</li>
+            </ul>
+            <button type="button" class="btn btn-primary select-plan-btn" data-plan="Employer Growth">Start 14-Day Free Trial</button>
+          </div>
+
+          <div class="card pricing-card">
+            <span class="badge badge-green" style="align-self:flex-start;">Enterprise</span>
+            <h3 class="mt-1">Scale &amp; Agencies</h3>
+            <p class="text-sm text-muted">Unlimited hiring power with dedicated onboarding.</p>
+            <div class="price-amount">
+              <span class="price-val" data-monthly="$399" data-annual="$319">$399</span>
+              <span class="price-period">/ month</span>
+            </div>
+            <ul class="feature-list">
+              <li>&#10003; Unlimited active job postings</li>
+              <li>&#10003; Multi-recruiter team seats (up to 25)</li>
+              <li>&#10003; Custom branding &amp; ATS API webhooks</li>
+              <li>&#10003; Dedicated account manager</li>
+              <li>&#10003; 99.9% SLA &amp; phone support</li>
+            </ul>
+            <button type="button" class="btn btn-outline select-plan-btn" data-plan="Employer Enterprise">Contact Sales</button>
+          </div>
+        </div>
+
+        <!-- Employee Plans -->
+        <div class="section-header mt-3">
+          <div>
+            <h2 class="section-title">Employee / Job Seeker Plans</h2>
+            <p class="section-subtitle">Core job search and applications are always free.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-2 mb-3">
+          <div class="card">
+            <div class="flex-between">
+              <div>
+                <span class="badge badge-green">Free Forever</span>
+                <h3 class="mt-1">Employee Basic</h3>
+              </div>
+              <div class="price-amount" style="margin:0;">$0 <span class="price-period">/ mo</span></div>
+            </div>
+            <ul class="feature-list">
+              <li>&#10003; Unlimited job searches and applications</li>
+              <li>&#10003; Full Employee Profile &amp; Resume builder</li>
+              <li>&#10003; Save jobs &amp; track application stages</li>
+            </ul>
+            <a href="employee-profile.html" class="btn btn-outline">Manage My Profile</a>
+          </div>
+
+          <div class="card">
+            <div class="flex-between">
+              <div>
+                <span class="badge badge-blue">Career Boost</span>
+                <h3 class="mt-1">Employee Pro</h3>
+              </div>
+              <div class="price-amount" style="margin:0;">
+                <span class="price-val" data-monthly="$12" data-annual="$9">$12</span>
+                <span class="price-period">/ mo</span>
+              </div>
+            </div>
+            <ul class="feature-list">
+              <li>&#10003; Everything in Employee Basic</li>
+              <li>&#10003; Featured badge in the Talent Directory</li>
+              <li>&#10003; Salary insights &amp; resume review checklist</li>
+            </ul>
+            <button type="button" class="btn btn-primary select-plan-btn" data-plan="Employee Pro">Upgrade to Pro</button>
+          </div>
+        </div>
+
+        <!-- Comparison Table -->
+        <div class="section-header mt-3">
+          <div>
+            <h2 class="section-title">Feature Comparison</h2>
+            <p class="section-subtitle">Compare employer plans side by side.</p>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>Starter</th>
+                <th>Growth</th>
+                <th>Enterprise</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Active Job Posts</td>
+                <td>Up to 3</td>
+                <td>Up to 15</td>
+                <td>Unlimited</td>
+              </tr>
+              <tr>
+                <td>Talent Directory Search</td>
+                <td>Preview only</td>
+                <td>Full Access</td>
+                <td>Full + Bulk Export</td>
+              </tr>
+              <tr>
+                <td>Featured Job Badges</td>
+                <td>&mdash;</td>
+                <td>3 / month</td>
+                <td>Unlimited</td>
+              </tr>
+              <tr>
+                <td>Team Recruiter Accounts</td>
+                <td>1 seat</td>
+                <td>5 seats</td>
+                <td>25 seats</td>
+              </tr>
+              <tr>
+                <td>Support Response Time</td>
+                <td>24 hours</td>
+                <td>4 hours</td>
+                <td>1 hour (Dedicated)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+  <script src="js/app.js"></script>
+  <script>
+    HireBridge.renderLayout('pricing');
+
+    const monthlyBtn = document.getElementById('monthlyBtn');
+    const annualBtn = document.getElementById('annualBtn');
+
+    function setBilling(mode) {
+      monthlyBtn.classList.toggle('active', mode === 'monthly');
+      annualBtn.classList.toggle('active', mode === 'annual');
+      document.querySelectorAll('.price-val').forEach((el) => {
+        el.textContent = mode === 'annual' ? el.dataset.annual : el.dataset.monthly;
+      });
+    }
+
+    monthlyBtn.addEventListener('click', () => setBilling('monthly'));
+    annualBtn.addEventListener('click', () => setBilling('annual'));
+
+    document.querySelectorAll('.select-plan-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        HireBridge.showToast(`Selected ${btn.dataset.plan} plan! Redirecting or contact support to activate.`);
+      });
+    });
+  </script>
+</body>
+</html>

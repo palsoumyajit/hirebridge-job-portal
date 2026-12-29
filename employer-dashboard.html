@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Employer Dashboard &amp; Company Profile — HireBridge</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main>
+    <section class="page-header">
+      <div class="container flex-between">
+        <div>
+          <span class="eyebrow">Employer Portal &bull; Page 1 of 2</span>
+          <h1>Employer Dashboard &amp; Company Profile</h1>
+          <p>Review incoming applicants, manage active job openings, and keep your company hiring profile up to date.</p>
+        </div>
+        <div class="flex-gap">
+          <a href="employee-directory.html" class="btn btn-outline" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.25);">Browse Talent</a>
+          <a href="employer-post-job.html" class="btn btn-primary">+ Post a New Job</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <!-- Employer KPIs -->
+        <div class="stats-grid mb-3">
+          <div class="stat-card">
+            <div class="stat-value" id="empStatJobs">0</div>
+            <div class="stat-label">Active Job Listings</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="empStatApplicants">0</div>
+            <div class="stat-label">Total Applicants</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="empStatShortlisted">0</div>
+            <div class="stat-label">Shortlisted / Interview</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">Growth</div>
+            <div class="stat-label">Active Plan (<a href="pricing.html" style="color:var(--primary);">Manage</a>)</div>
+          </div>
+        </div>
+
+        <div class="layout-sidebar">
+          <!-- Company Profile Card -->
+          <aside class="grid" style="gap:1.25rem;">
+            <div class="card">
+              <div class="flex-gap mb-2">
+                <div class="company-avatar" style="width:56px;height:56px;font-size:1.2rem;">NC</div>
+                <div>
+                  <h3>NovaCloud Technologies</h3>
+                  <span class="badge badge-green">Verified Employer</span>
+                </div>
+              </div>
+              <p class="text-sm text-muted mb-2">
+                Cloud observability and developer workflow software helping modern engineering teams ship reliable systems faster.
+              </p>
+              <div class="grid text-sm" style="gap:0.45rem;border-top:1px solid var(--border);padding-top:0.85rem;">
+                <div><strong>Industry:</strong> <span class="text-muted">Cloud Software / SaaS</span></div>
+                <div><strong>Company Size:</strong> <span class="text-muted">120 &ndash; 250 Employees</span></div>
+                <div><strong>Headquarters:</strong> <span class="text-muted">Austin, TX (Hybrid &amp; Remote)</span></div>
+                <div><strong>Hiring Contact:</strong> <span class="text-muted">talent@novacloud.example</span></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3 class="mb-1">Company Perks</h3>
+              <ul class="feature-list" style="margin:0.5rem 0 0;">
+                <li>&#10003; Flexible remote &amp; hybrid schedules</li>
+                <li>&#10003; Full health, dental &amp; vision coverage</li>
+                <li>&#10003; $2,000 annual learning budget</li>
+                <li>&#10003; 401(k) matching &amp; equity options</li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <h3 class="mb-1">Employer Shortcuts</h3>
+              <div class="grid mt-1" style="gap:0.6rem;">
+                <a href="employer-post-job.html" class="btn btn-primary btn-sm">Create Job Listing</a>
+                <a href="employee-directory.html" class="btn btn-outline btn-sm">Search Talent Directory</a>
+                <a href="pricing.html" class="btn btn-soft btn-sm">Upgrade Employer Plan</a>
+              </div>
+            </div>
+          </aside>
+
+          <!-- Right Main Content: Applicants & Active Jobs -->
+          <div class="grid" style="gap:1.5rem;">
+            <!-- Incoming Applicants Table -->
+            <div>
+              <div class="flex-between mb-2">
+                <div>
+                  <h2 class="section-title">Incoming Applicants</h2>
+                  <p class="section-subtitle">Update candidate stages directly in your pipeline.</p>
+                </div>
+                <select id="applicantStageFilter" class="form-control" style="max-width:190px;">
+                  <option value="all">All Stages</option>
+                  <option value="New">New</option>
+                  <option value="Shortlisted">Shortlisted</option>
+                  <option value="Interview">Interview</option>
+                  <option value="Hired">Hired</option>
+                  <option value="Rejected">Rejected</option>
+                </select>
+              </div>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Candidate</th>
+                      <th>Applied Role</th>
+                      <th>Exp &amp; Match</th>
+                      <th>Date</th>
+                      <th>Stage</th>
+                    </tr>
+                  </thead>
+                  <tbody id="applicantsTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Active Job Postings -->
+            <div>
+              <div class="flex-between mb-2">
+                <div>
+                  <h2 class="section-title">Active Portal Job Listings</h2>
+                  <p class="section-subtitle">Manage live roles published to the HireBridge job board.</p>
+                </div>
+                <a href="employer-post-job.html" class="btn btn-outline btn-sm">+ Add Role</a>
+              </div>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Job Title</th>
+                      <th>Company</th>
+                      <th>Type &amp; Location</th>
+                      <th>Salary</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="employerJobsBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+  <script src="js/app.js"></script>
+  <script>
+    HireBridge.renderLayout('employer-dashboard');
+
+    function renderDashboard() {
+      const jobs = HireBridge.getJobs();
+      const applicants = HireBridge.getEmployerApplicants();
+      const filterVal = document.getElementById('applicantStageFilter').value;
+
+      document.getElementById('empStatJobs').textContent = jobs.length;
+      document.getElementById('empStatApplicants').textContent = applicants.length;
+      document.getElementById('empStatShortlisted').textContent = applicants.filter((a) => ['Shortlisted', 'Interview', 'Hired'].includes(a.status)).length;
+
+      const filteredApplicants = filterVal === 'all' ? applicants : applicants.filter((a) => a.status === filterVal);
+      const appBody = document.getElementById('applicantsTableBody');
+
+      if (filteredApplicants.length === 0) {
+        appBody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">No applicants in this stage.</td></tr>';
+      } else {
+        appBody.innerHTML = filteredApplicants.map((cand) => `
+          <tr>
+            <td><strong>${cand.name}</strong></td>
+            <td>${cand.role}</td>
+            <td>${cand.experience} &bull; <span class="badge badge-green">${cand.match}</span></td>
+            <td class="text-muted">${cand.applied}</td>
+            <td>
+              <select class="form-control stage-select" data-id="${cand.id}" style="padding:0.35rem 0.6rem;font-size:0.85rem;">
+                ${['New', 'Shortlisted', 'Interview', 'Hired', 'Rejected'].map((st) =>
+                  `<option value="${st}" ${cand.status === st ? 'selected' : ''}>${st}</option>`
+                ).join('')}
+              </select>
+            </td>
+          </tr>
+        `).join('');
+
+        document.querySelectorAll('.stage-select').forEach((sel) => {
+          sel.addEventListener('change', () => {
+            const list = HireBridge.getEmployerApplicants();
+            const target = list.find((c) => c.id === sel.dataset.id);
+            if (target) {
+              target.status = sel.value;
+              HireBridge.saveEmployerApplicants(list);
+              HireBridge.showToast(`${target.name} moved to "${sel.value}".`);
+              renderDashboard();
+            }
+          });
+        });
+      }
+
+      const jobsBody = document.getElementById('employerJobsBody');
+      if (jobs.length === 0) {
+        jobsBody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">No active jobs yet. Click "+ Add Role" to publish one.</td></tr>';
+      } else {
+        jobsBody.innerHTML = jobs.map((job) => `
+          <tr>
+            <td><strong>${job.title}</strong><div class="text-sm text-light">${job.category}</div></td>
+            <td>${job.company}</td>
+            <td><span class="badge badge-blue">${job.type}</span> <span class="text-sm text-muted">${job.location}</span></td>
+            <td>${job.salary}</td>
+            <td>
+              <button type="button" class="btn btn-danger-outline btn-sm close-job-btn" data-id="${job.id}">Close</button>
+            </td>
+          </tr>
+        `).join('');
+
+        document.querySelectorAll('.close-job-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const updated = HireBridge.getJobs().filter((j) => j.id !== btn.dataset.id);
+            HireBridge.saveJobs(updated);
+            HireBridge.showToast('Job listing closed and removed from board.');
+            renderDashboard();
+          });
+        });
+      }
+    }
+
+    document.getElementById('applicantStageFilter').addEventListener('change', renderDashboard);
+    renderDashboard();
+  </script>
+</body>
+</html>

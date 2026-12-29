@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Applications &amp; Saved Jobs — HireBridge Job Portal</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main>
+    <section class="page-header">
+      <div class="container flex-between">
+        <div>
+          <span class="eyebrow">Employee Portal &bull; Page 2 of 3</span>
+          <h1>My Applications &amp; Saved Jobs</h1>
+          <p>Monitor live application progress, prepare for upcoming interviews, and quickly apply to your bookmarked roles.</p>
+        </div>
+        <a href="index.html" class="btn btn-primary">Browse More Jobs</a>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <!-- Application KPIs -->
+        <div class="stats-grid mb-3">
+          <div class="stat-card">
+            <div class="stat-value" id="kpiTotalApps">0</div>
+            <div class="stat-label">Submitted Applications</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="kpiInterviews">0</div>
+            <div class="stat-label">Interviews Scheduled</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="kpiOffers">0</div>
+            <div class="stat-label">Offers Received</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="kpiSaved">0</div>
+            <div class="stat-label">Saved Jobs</div>
+          </div>
+        </div>
+
+        <div class="layout-sidebar-right">
+          <div>
+            <!-- Applications Tracker -->
+            <div class="flex-between mb-2">
+              <h2 class="section-title">Application Tracker</h2>
+              <div class="tabs" id="appFilterTabs" style="margin-bottom:0;">
+                <button type="button" class="tab-btn active" data-status="all">All</button>
+                <button type="button" class="tab-btn" data-status="Applied">Applied</button>
+                <button type="button" class="tab-btn" data-status="Under Review">Under Review</button>
+                <button type="button" class="tab-btn" data-status="Interview Scheduled">Interview</button>
+                <button type="button" class="tab-btn" data-status="Offer">Offer</button>
+              </div>
+            </div>
+
+            <div id="applicationsList" class="grid mb-3"></div>
+
+            <!-- Saved Jobs Section -->
+            <div class="section-header mt-3">
+              <div>
+                <h2 class="section-title">Saved Jobs</h2>
+                <p class="section-subtitle">Roles you bookmarked from the job listings page.</p>
+              </div>
+            </div>
+            <div id="savedJobsList" class="grid grid-2"></div>
+          </div>
+
+          <!-- Right Sidebar: Interviews & Tips -->
+          <aside class="grid" style="gap:1.25rem;">
+            <div class="card">
+              <span class="badge badge-blue mb-1">Upcoming Schedule</span>
+              <h3 class="mb-2">Next Interviews</h3>
+              <div class="timeline">
+                <div class="timeline-item">
+                  <strong>NovaCloud Technologies</strong>
+                  <p class="text-sm text-muted">Senior Frontend Engineer &bull; Technical Panel</p>
+                  <p class="text-sm text-light">Jan 4, 2027 &bull; 10:30 AM CST (Video)</p>
+                </div>
+                <div class="timeline-item">
+                  <strong>FinMetric Solutions</strong>
+                  <p class="text-sm text-muted">Data Analyst &bull; Compensation Review Call</p>
+                  <p class="text-sm text-light">Jan 6, 2027 &bull; 2:00 PM CST (Phone)</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3 class="mb-1">Employee Quick Links</h3>
+              <p class="text-sm text-muted mb-2">Keep your profile sharp before your next interview.</p>
+              <div class="grid" style="gap:0.6rem;">
+                <a href="employee-profile.html" class="btn btn-outline btn-sm">Update My Profile</a>
+                <a href="employee-directory.html" class="btn btn-outline btn-sm">See Talent Directory</a>
+                <a href="resources.html" class="btn btn-soft btn-sm">Interview Prep Guides</a>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+  <script src="js/app.js"></script>
+  <script>
+    HireBridge.renderLayout('employee-applications');
+
+    let statusFilter = 'all';
+
+    function statusBadgeClass(status) {
+      if (status === 'Offer') return 'badge-green';
+      if (status === 'Interview Scheduled') return 'badge-blue';
+      if (status === 'Under Review') return 'badge-amber';
+      return 'badge-gray';
+    }
+
+    function renderAll() {
+      const apps = HireBridge.getApplications();
+      const jobs = HireBridge.getJobs();
+      const savedIds = HireBridge.getSavedJobIds();
+
+      document.getElementById('kpiTotalApps').textContent = apps.length;
+      document.getElementById('kpiInterviews').textContent = apps.filter((a) => a.status === 'Interview Scheduled').length;
+      document.getElementById('kpiOffers').textContent = apps.filter((a) => a.status === 'Offer').length;
+      document.getElementById('kpiSaved').textContent = savedIds.length;
+
+      const filteredApps = statusFilter === 'all' ? apps : apps.filter((a) => a.status === statusFilter);
+      const appListEl = document.getElementById('applicationsList');
+
+      if (filteredApps.length === 0) {
+        appListEl.innerHTML = `
+          <div class="card text-center">
+            <p class="text-muted">No applications match this status filter.</p>
+          </div>
+        `;
+      } else {
+        appListEl.innerHTML = filteredApps.map((app) => `
+          <div class="card">
+            <div class="flex-between mb-1">
+              <div>
+                <h3>${app.jobTitle}</h3>
+                <p class="text-sm text-muted">${app.company} &bull; ${app.location}</p>
+              </div>
+              <span class="badge ${statusBadgeClass(app.status)}">${app.status}</span>
+            </div>
+            <p class="text-sm text-muted mb-2">${app.note}</p>
+            <div class="flex-between text-sm text-light" style="border-top:1px solid var(--border);padding-top:0.75rem;">
+              <span>Applied on ${app.appliedDate}</span>
+              <button type="button" class="btn btn-danger-outline btn-sm withdraw-btn" data-id="${app.id}">Withdraw</button>
+            </div>
+          </div>
+        `).join('');
+
+        document.querySelectorAll('.withdraw-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            HireBridge.withdrawApplication(btn.dataset.id);
+            HireBridge.showToast('Application withdrawn.');
+            renderAll();
+          });
+        });
+      }
+
+      const savedJobs = jobs.filter((j) => savedIds.includes(j.id));
+      const appliedJobIds = apps.map((a) => a.jobId);
+      const savedEl = document.getElementById('savedJobsList');
+
+      if (savedJobs.length === 0) {
+        savedEl.innerHTML = `
+          <div class="card text-center" style="grid-column:1/-1;">
+            <p class="text-muted text-sm">You have no saved jobs yet. Click "Save" on any role from the <a href="index.html" style="color:var(--primary);text-decoration:underline;">Jobs page</a>.</p>
+          </div>
+        `;
+      } else {
+        savedEl.innerHTML = savedJobs.map((job) => {
+          const applied = appliedJobIds.includes(job.id);
+          return `
+            <div class="card job-card">
+              <div class="flex-between">
+                <div>
+                  <h3 class="job-title">${job.title}</h3>
+                  <p class="job-company">${job.company}</p>
+                </div>
+                <span class="badge badge-blue">${job.type}</span>
+              </div>
+              <div class="job-meta">
+                <span>&#128205; ${job.location}</span>
+                <span><strong>${job.salary}</strong></span>
+              </div>
+              <div class="job-card-footer">
+                <button type="button" class="btn btn-outline btn-sm unsave-btn" data-id="${job.id}">Remove</button>
+                <button type="button" class="btn ${applied ? 'btn-soft' : 'btn-primary'} btn-sm quick-apply-saved-btn" data-id="${job.id}" ${applied ? 'disabled' : ''}>
+                  ${applied ? 'Applied' : 'Quick Apply'}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        document.querySelectorAll('.unsave-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            HireBridge.toggleSaveJob(btn.dataset.id);
+            HireBridge.showToast('Removed from saved jobs.');
+            renderAll();
+          });
+        });
+
+        document.querySelectorAll('.quick-apply-saved-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const job = jobs.find((j) => j.id === btn.dataset.id);
+            if (job) {
+              HireBridge.addApplication(job, 'Quick applied from Saved Jobs list.');
+              HireBridge.showToast(`Applied to ${job.title} at ${job.company}!`);
+              renderAll();
+            }
+          });
+        });
+      }
+    }
+
+    document.querySelectorAll('#appFilterTabs .tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#appFilterTabs .tab-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        statusFilter = btn.dataset.status;
+        renderAll();
+      });
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
