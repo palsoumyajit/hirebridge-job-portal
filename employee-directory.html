@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Employer Boolean Talent Search — HireBridge India</title>
-  <link rel="stylesheet" href="css/styles.css?v=9" />
+  <link rel="stylesheet" href="css/styles.css?v=10" />
 </head>
 <body>
   <div id="site-header"></div>
@@ -147,9 +147,11 @@
   </div>
 
   <div id="site-footer"></div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
-  <script src="js/cloud-config.js?v=9"></script>
-  <script src="js/app.js?v=9"></script>
+  <script src="js/cloud-config.js?v=10"></script>
+  <script src="js/app.js?v=10"></script>
   <script>
     HireBridge.renderLayout('employee-directory');
     HireBridge.populateStateSelect(document.getElementById('talentState'), { includeAll: true, allLabel: 'All Indian States & UTs' });
@@ -319,14 +321,15 @@
       const hasUploaded = Boolean(r.resumeFile);
       if (hasUploaded) {
         switchRrTab('original');
-        origPane.innerHTML = '<div class="alert alert-info text-sm">Loading candidate\'s original CV file...</div>';
+        origPane.innerHTML = '<div class="alert alert-info text-sm">Rendering candidate\'s CV in PDF Viewer...</div>';
         resumeReaderModal.classList.add('open');
         const storedCv = await HireBridge.loadOriginalCvFile(r.id);
         await HireBridge.renderOriginalCvInto(origPane, storedCv || r.resumeFile, r.resumeFile.extractedText);
       } else {
-        origPane.innerHTML = '<div class="card text-center text-muted text-sm">This candidate has not uploaded a separate PDF/DOCX file yet. Switch to <strong>Formatted Profile Resume</strong> to read their full profile CV.</div>';
-        switchRrTab('formatted');
+        switchRrTab('original');
+        origPane.innerHTML = '<div class="alert alert-info text-sm">Generating PDF preview of candidate\'s CV...</div>';
         resumeReaderModal.classList.add('open');
+        await HireBridge.renderProfileAsPdfInto(origPane, r);
       }
     }
 

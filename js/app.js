@@ -149,62 +149,195 @@
     return new Blob([arr], { type: mime });
   }
 
-  async function renderOriginalCvInto(containerEl, cvFile, fallbackText) {
-    if (!containerEl) return;
-    if (!cvFile || !cvFile.fileDataUrl) {
-      if (fallbackText) {
-        containerEl.innerHTML = `<div class="alert alert-info text-sm">Original binary file not attached — showing extracted text preview.</div><pre style="white-space:pre-wrap;font-size:0.84rem;background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:1rem;max-height:460px;overflow:auto;">${fallbackText.replace(/</g, '&lt;')}</pre>`;
-      } else {
-        containerEl.innerHTML = `<div class="card text-center text-muted text-sm">No original CV file has been uploaded by this candidate yet.</div>`;
+  function ensureScript(src, globalCheck) {
+    if (globalCheck()) return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      const existing = document.querySelector(`script[src="${src}"]`);
+      if (existing) {
+        const wait = setInterval(() => {
+          if (globalCheck()) { clearInterval(wait); resolve(); }
+        }, 60);
+        setTimeout(() => { clearInterval(wait); resolve(); }, 5000);
+        return;
       }
-      return;
+      const s = document.createElement('script');
+      s.src = src;
+      s.onload = () => resolve();
+      s.onerror = () => reject(new Error('Failed to load ' + src));
+      document.head.appendChild(s);
+    });
+  }
+
+  async function ensurePdfJs() {
+    await ensureScript(
+      'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
+      () => Boolean(window.pdfjsLib)
+    );
+    if (window.pdfjsLib && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     }
+  }
 
-    const ext = (cvFile.name || '').split('.').pop().toLowerCase();
-    const blob = dataUrlToBlob(cvFile.fileDataUrl);
-    const blobUrl = blob ? URL.createObjectURL(blob) : cvFile.fileDataUrl;
+  async function ensureJsPdf() {
+    await ensureScript(
+      'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+      () => Boolean(window.jspdf && window.jspdf.jsPDF)
+    );
+  }
 
-    const actionBar = `
-      <div class="flex-between mb-2" style="background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:0.65rem 0.9rem;">
-        <div class="text-sm"><strong>&#128196; ${cvFile.name}</strong> <span class="text-muted">(${cvFile.sizeKb || '—'} KB)</span></div>
-        <div class="flex-gap">
-          <a href="${blobUrl}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Open Full Screen &#8599;</a>
-          <a href="${blobUrl}" download="${cvFile.name || 'resume'}" class="btn btn-primary btn-sm">&#11015; Download Original</a>
+  // Convert text/DOCX/profile resume into a real PDF Blob so ANY CV can be viewed in PDF format inline!
+  async function generatePdfBlobFromText(title, text) {
+    await ensureJsPdf();
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+    const pageW = doc.internal.pageSize.getWidth();
+    const pageH = doc.internal.pageSize.getHeight();
+    const margin = 46;
+    const maxW = pageW - margin * 2;
+    let y = 54;
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(14);
+    doc.text(String(title || 'Candidate CV / Resume').slice(0, 80), margin, y);
+    y += 12;
+    doc.setDrawColor(37, 99, 235);
+    doc.setLineWidth(1.5);
+    doc.line(margin, y, pageW - margin, y);
+    y += 22;
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(10.5);
+    const lines = doc.splitTextToSize(String(text || '').replace(/\r/g, ''), maxW);
+    for (const line of lines) {
+      if (y > pageH - 50) {
+        doc.addPage();
+        y = 54;
+      }
+      doc.text(line, margin, y);
+      y += 15;
+    }
+    return doc.output('blob');
+  }
+
+  // Render a real PDF Blob inline inside the website on EVERY desktop & mobile browser using PDF.js Canvas
+  async function renderPdfBlobInline(containerEl, pdfBlob, fileName, extraDownloadUrl, extraDownloadName) {
+    const pdfBlobUrl = URL.createObjectURL(pdfBlob);
+    const cleanName = (fileName || 'Candidate_CV.pdf').replace(/\.(docx|txt)$/i, '.pdf');
+    let currentScale = 1.25;
+    let pdfDoc = null;
+
+    containerEl.innerHTML = `
+      <div class="pdf-viewer-shell">
+        <div class="pdf-toolbar">
+          <div class="flex-gap" style="gap:0.5rem;">
+            <strong>&#128196; ${cleanName}</strong>
+            <span class="badge badge-blue" id="hbPdfPageCount">Loading PDF...</span>
+          </div>
+          <div class="flex-gap" style="gap:0.35rem;">
+            <button type="button" class="btn btn-outline btn-sm" id="hbPdfZoomOut" style="background:#1e293b;color:#fff;border-color:#475569;padding:0.2rem 0.55rem;">&minus;</button>
+            <span id="hbPdfZoomVal" style="min-width:44px;text-align:center;">125%</span>
+            <button type="button" class="btn btn-outline btn-sm" id="hbPdfZoomIn" style="background:#1e293b;color:#fff;border-color:#475569;padding:0.2rem 0.55rem;">+</button>
+            <a href="${pdfBlobUrl}" download="${cleanName}" class="btn btn-primary btn-sm" style="padding:0.25rem 0.65rem;">&#11015; Download PDF</a>
+            ${extraDownloadUrl ? `<a href="${extraDownloadUrl}" download="${extraDownloadName}" class="btn btn-outline btn-sm" style="background:#1e293b;color:#fff;border-color:#475569;padding:0.25rem 0.65rem;">Original File</a>` : ''}
+          </div>
+        </div>
+        <div class="pdf-pages-viewport" id="hbPdfPagesViewport">
+          <div style="color:#e2e8f0;padding:2rem;">Rendering PDF pages inside viewer...</div>
         </div>
       </div>
     `;
 
-    if (ext === 'pdf' || (cvFile.mimeType || '').includes('pdf')) {
-      containerEl.innerHTML = actionBar +
-        `<iframe class="cv-frame" src="${blobUrl}" title="Original PDF Resume"></iframe>` +
-        `<p class="text-sm text-light mt-1">If your mobile browser does not display embedded PDFs inline, tap <strong>Open Full Screen</strong> or <strong>Download Original</strong> above.</p>`;
+    const viewportEl = containerEl.querySelector('#hbPdfPagesViewport');
+    const countBadge = containerEl.querySelector('#hbPdfPageCount');
+    const zoomValEl = containerEl.querySelector('#hbPdfZoomVal');
+
+    async function drawPages() {
+      if (!pdfDoc || !viewportEl) return;
+      viewportEl.innerHTML = '';
+      zoomValEl.textContent = Math.round(currentScale * 100) + '%';
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
+        const page = await pdfDoc.getPage(pageNum);
+        const vp = page.getViewport({ scale: currentScale });
+        const card = document.createElement('div');
+        card.className = 'pdf-page-card';
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.floor(vp.width * dpr);
+        canvas.height = Math.floor(vp.height * dpr);
+        canvas.style.width = Math.floor(vp.width) + 'px';
+        canvas.style.height = Math.floor(vp.height) + 'px';
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+        card.appendChild(canvas);
+        viewportEl.appendChild(card);
+
+        const label = document.createElement('div');
+        label.className = 'pdf-page-num';
+        label.textContent = `Page ${pageNum} of ${pdfDoc.numPages}`;
+        viewportEl.appendChild(label);
+
+        await page.render({ canvasContext: ctx, viewport: vp }).promise;
+      }
+    }
+
+    try {
+      await ensurePdfJs();
+      const buf = await pdfBlob.arrayBuffer();
+      pdfDoc = await pdfjsLib.getDocument({ data: buf }).promise;
+      countBadge.textContent = `${pdfDoc.numPages} Page${pdfDoc.numPages === 1 ? '' : 's'} • PDF`;
+      await drawPages();
+
+      containerEl.querySelector('#hbPdfZoomIn').addEventListener('click', () => {
+        if (currentScale < 2.2) { currentScale = +(currentScale + 0.2).toFixed(2); drawPages(); }
+      });
+      containerEl.querySelector('#hbPdfZoomOut').addEventListener('click', () => {
+        if (currentScale > 0.65) { currentScale = +(currentScale - 0.2).toFixed(2); drawPages(); }
+      });
+    } catch (err) {
+      // Fallback to native iframe if PDF.js CDN is unreachable
+      viewportEl.innerHTML = `<iframe class="cv-frame" src="${pdfBlobUrl}" title="PDF Resume"></iframe>`;
+      countBadge.textContent = 'PDF Viewer';
+    }
+  }
+
+  async function renderOriginalCvInto(containerEl, cvFile, fallbackText) {
+    if (!containerEl) return;
+    if (!cvFile || (!cvFile.fileDataUrl && !fallbackText)) {
+      containerEl.innerHTML = `<div class="card text-center text-muted text-sm">No CV file has been uploaded yet.</div>`;
       return;
     }
 
-    if (ext === 'docx' || (cvFile.mimeType || '').includes('wordprocessingml')) {
-      containerEl.innerHTML = actionBar + `<div class="docx-render-box" id="hbDocxPreview">Rendering formatted Word (.docx) document...</div>`;
-      if (window.mammoth && blob) {
-        try {
-          const ab = await blob.arrayBuffer();
-          const result = await mammoth.convertToHtml({ arrayBuffer: ab });
-          const box = containerEl.querySelector('#hbDocxPreview');
-          if (box) box.innerHTML = result.value || '<p class="text-muted">Document appears empty.</p>';
-          return;
-        } catch (err) {}
-      }
-      const box = containerEl.querySelector('#hbDocxPreview');
-      if (box) {
-        box.innerHTML = `<pre style="white-space:pre-wrap;font-family:inherit;">${(cvFile.extractedText || fallbackText || 'Download the original DOCX file above to view.').replace(/</g, '&lt;')}</pre>`;
-      }
+    const ext = (cvFile.name || '').split('.').pop().toLowerCase();
+    const origBlob = cvFile.fileDataUrl ? dataUrlToBlob(cvFile.fileDataUrl) : null;
+    const origBlobUrl = origBlob ? URL.createObjectURL(origBlob) : '';
+
+    // 1) Original PDF -> Render directly inline page-by-page via PDF.js Canvas (works on ALL phones & desktop!)
+    if (origBlob && (ext === 'pdf' || (cvFile.mimeType || '').includes('pdf'))) {
+      await renderPdfBlobInline(containerEl, origBlob, cvFile.name);
       return;
     }
 
-    // Plain TXT or other
-    let txt = cvFile.extractedText || fallbackText || '';
-    if (!txt && blob) {
-      try { txt = await blob.text(); } catch (e) {}
+    // 2) Uploaded DOCX / TXT -> Convert to real PDF on the fly & render inline in the PDF Viewer + offer Original File download!
+    const textContent = cvFile.extractedText || fallbackText || '';
+    if (textContent) {
+      try {
+        const pdfBlob = await generatePdfBlobFromText(cvFile.name || 'Candidate CV', textContent);
+        await renderPdfBlobInline(containerEl, pdfBlob, cvFile.name || 'Candidate_CV.pdf', origBlobUrl, cvFile.name || 'original_cv');
+        return;
+      } catch (e) {}
     }
-    containerEl.innerHTML = actionBar + `<pre class="docx-render-box" style="white-space:pre-wrap;font-family:inherit;">${txt.replace(/</g, '&lt;')}</pre>`;
+
+    // Fallback if jsPDF unavailable
+    if (origBlob && (ext === 'docx' || (cvFile.mimeType || '').includes('wordprocessingml')) && window.mammoth) {
+      try {
+        const ab = await origBlob.arrayBuffer();
+        const result = await mammoth.convertToHtml({ arrayBuffer: ab });
+        containerEl.innerHTML = `<div class="docx-render-box">${result.value}</div>`;
+        return;
+      } catch (e) {}
+    }
+    containerEl.innerHTML = `<pre class="docx-render-box" style="white-space:pre-wrap;">${textContent.replace(/</g, '&lt;')}</pre>`;
   }
 
   // Pure-JS SHA-256 so credential hashing works identically on https:// and file://
@@ -2404,6 +2537,33 @@
     saveOriginalCvFile,
     loadOriginalCvFile,
     renderOriginalCvInto,
+    renderProfileAsPdfInto: async (containerEl, profileData) => {
+      const p = profileData || {};
+      const lines = [
+        `${p.name || 'Candidate'} — ${p.title || ''}`,
+        `Contact: ${p.phone || ''} | ${p.email || ''} | ${p.location || ''}${p.pinCode ? ' (' + p.pinCode + ')' : ''}`,
+        `Qualification: ${p.qualification || ''} in ${p.trade || ''}${p.college ? ' — ' + p.college : ''}${p.passingYear ? ' (' + p.passingYear + ')' : ''}${p.percentage ? ' | ' + p.percentage : ''}`,
+        `Experience: ${p.experienceYears || 'Fresher'} | Notice Period: ${p.noticePeriod || 'Immediate'} | Expected Salary: ${p.expectedSalary || 'Negotiable'}`,
+        p.napsId ? `NAPS / NATS ID: ${p.napsId}` : '',
+        '',
+        'CAREER SUMMARY',
+        p.summary || 'Technical professional registered on HireBridge India.',
+        '',
+        'CORE SKILLS',
+        (p.skills || []).join(', ') || 'Not specified',
+        '',
+        p.currentEmployer ? `CURRENT EMPLOYER\n${p.currentRole || ''} at ${p.currentEmployer} (${p.currentStartDate || ''} - Present) ${p.currentCtc ? '| CTC: ' + p.currentCtc : ''}\n${p.currentAchievements || ''}` : '',
+        '',
+        'WORK EXPERIENCE & TRAINING',
+        ...((p.experiences || []).map((e) => `• ${e.role} — ${e.company} (${e.duration})\n  ${e.details || ''}`)),
+        '',
+        (p.certifications && p.certifications.length) ? 'CERTIFICATIONS\n' + p.certifications.map((c) => `• ${c}`).join('\n') : '',
+        '',
+        `LANGUAGES: ${(p.languages || ['English', 'Hindi']).join(', ')}`
+      ].filter((x) => x !== undefined).join('\n');
+      const pdfBlob = await generatePdfBlobFromText(`${p.name || 'Candidate'} — CV`, lines);
+      await renderPdfBlobInline(containerEl, pdfBlob, `${(p.name || 'Candidate').replace(/\s+/g, '_')}_CV.pdf`);
+    },
     // Phone OTP Quick Sign-In for Employees
     loginEmployeeByOtp: (otpInput) => {
       let pending = null;

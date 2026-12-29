@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Employer ATS Dashboard, Kanban &amp; Analytics — HireBridge India</title>
-  <link rel="stylesheet" href="css/styles.css?v=9" />
+  <link rel="stylesheet" href="css/styles.css?v=10" />
 </head>
 <body>
   <div id="site-header"></div>
@@ -357,9 +357,11 @@
   </div>
 
   <div id="site-footer"></div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
-  <script src="js/cloud-config.js?v=9"></script>
-  <script src="js/app.js?v=9"></script>
+  <script src="js/cloud-config.js?v=10"></script>
+  <script src="js/app.js?v=10"></script>
   <script>
     HireBridge.renderLayout('employer-dashboard');
     HireBridge.populateStateSelect(document.getElementById('brState'));
@@ -660,14 +662,15 @@
 
         if (r.resumeFile) {
           switchAtsRrTab('original');
-          origPane.innerHTML = '<div class="alert alert-info text-sm">Loading applicant\'s original uploaded CV...</div>';
+          origPane.innerHTML = '<div class="alert alert-info text-sm">Rendering applicant\'s CV in PDF Viewer...</div>';
           atsResumeModal.classList.add('open');
           const storedCv = await HireBridge.loadOriginalCvFile(r.id);
           await HireBridge.renderOriginalCvInto(origPane, storedCv || r.resumeFile, r.resumeFile.extractedText);
         } else {
-          origPane.innerHTML = '<div class="card text-center text-muted text-sm">Applicant has not attached a PDF/DOCX file yet. Viewing their Formatted Profile Resume.</div>';
-          switchAtsRrTab('formatted');
+          switchAtsRrTab('original');
+          origPane.innerHTML = '<div class="alert alert-info text-sm">Generating PDF preview of applicant\'s CV...</div>';
           atsResumeModal.classList.add('open');
+          await HireBridge.renderProfileAsPdfInto(origPane, r);
         }
       } else if (app) {
         document.getElementById('atsRrTitle').textContent = `${app.employeeName} — Application Resume`;

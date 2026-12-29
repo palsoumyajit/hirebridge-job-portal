@@ -979,13 +979,65 @@ main {
   vertical-align: middle;
 }
 
-/* Original CV Viewer */
+/* Original CV & In-App PDF Viewer */
 .cv-frame {
   width: 100%;
   height: 540px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background: #fff;
+}
+
+.pdf-viewer-shell {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: #334155;
+}
+
+.pdf-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.6rem 0.9rem;
+  background: #0f172a;
+  color: #f8fafc;
+  font-size: 0.84rem;
+}
+
+.pdf-pages-viewport {
+  max-height: 62vh;
+  overflow-y: auto;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  background: #334155;
+}
+
+.pdf-page-card {
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  border-radius: 4px;
+  overflow: hidden;
+  max-width: 100%;
+  position: relative;
+}
+
+.pdf-page-card canvas {
+  display: block;
+  max-width: 100%;
+  height: auto !important;
+}
+
+.pdf-page-num {
+  text-align: center;
+  font-size: 0.72rem;
+  color: #cbd5e1;
+  margin-top: -0.5rem;
 }
 
 .docx-render-box {
