@@ -318,26 +318,59 @@
       return;
     }
 
-    // 2) Uploaded DOCX / TXT -> Convert to real PDF on the fly & render inline in the PDF Viewer + offer Original File download!
-    const textContent = cvFile.extractedText || fallbackText || '';
-    if (textContent) {
-      try {
-        const pdfBlob = await generatePdfBlobFromText(cvFile.name || 'Candidate CV', textContent);
-        await renderPdfBlobInline(containerEl, pdfBlob, cvFile.name || 'Candidate_CV.pdf', origBlobUrl, cvFile.name || 'original_cv');
-        return;
-      } catch (e) {}
+    // 2) Uploaded DOCX -> Render rich formatted Word template cleanly inside A4 PDF-style viewer + Download PDF & Original .DOCX!
+    if (origBlob && (ext === 'docx' || (cvFile.mimeType || '').includes('wordprocessingml'))) {
+      let pdfBlobUrl = '';
+      const textContent = cvFile.extractedText || fallbackText || '';
+      if (textContent) {
+        try {
+          const pdfBlob = await generatePdfBlobFromText(cvFile.name || 'Candidate CV', textContent);
+          pdfBlobUrl = URL.createObjectURL(pdfBlob);
+        } catch (e) {}
+      }
+      const cleanPdfName = (cvFile.name || 'Candidate_CV.docx').replace(/\.docx$/i, '.pdf');
+      containerEl.innerHTML = `
+        <div class="pdf-viewer-shell">
+          <div class="pdf-toolbar">
+            <div class="flex-gap" style="gap:0.5rem;">
+              <strong>&#128196; ${cvFile.name}</strong>
+              <span class="badge badge-green">DOCX Template Viewer</span>
+            </div>
+            <div class="flex-gap" style="gap:0.35rem;">
+              ${pdfBlobUrl ? `<a href="${pdfBlobUrl}" download="${cleanPdfName}" class="btn btn-primary btn-sm" style="padding:0.25rem 0.65rem;">&#11015; Download PDF</a>` : ''}
+              <a href="${origBlobUrl}" download="${cvFile.name}" class="btn btn-outline btn-sm" style="background:#1e293b;color:#fff;border-color:#475569;padding:0.25rem 0.65rem;">&#11015; Original .DOCX</a>
+            </div>
+          </div>
+          <div class="pdf-pages-viewport">
+            <div class="docx-render-box" id="hbDocxFormattedSheet" style="width:100%;max-width:740px;color:#0f172a;background:#fff;box-shadow:0 8px 24px rgba(0,0,0,0.35);">
+              Rendering Word (.docx) template...
+            </div>
+          </div>
+        </div>
+      `;
+      const sheet = containerEl.querySelector('#hbDocxFormattedSheet');
+      if (window.mammoth) {
+        try {
+          const ab = await origBlob.arrayBuffer();
+          const result = await mammoth.convertToHtml({ arrayBuffer: ab });
+          if (result && result.value && result.value.trim()) {
+            sheet.innerHTML = result.value;
+            return;
+          }
+        } catch (err) {}
+      }
+      sheet.innerHTML = `<pre style="white-space:pre-wrap;font-family:inherit;color:#0f172a;">${textContent.replace(/</g, '&lt;')}</pre>`;
+      return;
     }
 
-    // Fallback if jsPDF unavailable
-    if (origBlob && (ext === 'docx' || (cvFile.mimeType || '').includes('wordprocessingml')) && window.mammoth) {
-      try {
-        const ab = await origBlob.arrayBuffer();
-        const result = await mammoth.convertToHtml({ arrayBuffer: ab });
-        containerEl.innerHTML = `<div class="docx-render-box">${result.value}</div>`;
-        return;
-      } catch (e) {}
+    // 3) Fallback -> render extracted text cleanly in PDF.js Canvas viewer
+    const textContent = cvFile.extractedText || fallbackText || '';
+    if (textContent) {
+      const pdfBlob = await generatePdfBlobFromText(cvFile.name || 'Candidate CV', textContent);
+      await renderPdfBlobInline(containerEl, pdfBlob, cvFile.name || 'Candidate_CV.pdf', origBlobUrl, cvFile.name || 'original_cv');
+      return;
     }
-    containerEl.innerHTML = `<pre class="docx-render-box" style="white-space:pre-wrap;">${textContent.replace(/</g, '&lt;')}</pre>`;
+    containerEl.innerHTML = `<div class="card text-center text-muted text-sm">Unable to render CV preview.</div>`;
   }
 
   // Pure-JS SHA-256 so credential hashing works identically on https:// and file://

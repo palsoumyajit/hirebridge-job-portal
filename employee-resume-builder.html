@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AI CV / Resume Builder &amp; Custom Templates — HireBridge India</title>
-  <link rel="stylesheet" href="css/styles.css?v=9" />
+  <link rel="stylesheet" href="css/styles.css?v=11" />
 </head>
 <body>
   <div id="site-header"></div>
@@ -129,8 +129,9 @@
               </div>
 
               <div class="grid" style="gap:0.5rem;">
-                <button type="button" id="saveCustomCvBtn" class="btn btn-success btn-sm">&#10003; Save Template as My Active Profile CV</button>
-                <button type="button" id="printPdfBtn" class="btn btn-primary btn-sm">&#128424; Print / Download Clean PDF</button>
+                <button type="button" id="saveCustomCvBtn" class="btn btn-success btn-sm">&#10003; Save Template &amp; Generate PDF for Employers</button>
+                <button type="button" id="downloadRealPdfBtn" class="btn btn-primary btn-sm">&#11015; Download Real .PDF File</button>
+                <button type="button" id="printPdfBtn" class="btn btn-outline btn-sm">&#128424; Print Resume</button>
               </div>
             </div>
           </aside>
@@ -149,8 +150,9 @@
   </main>
 
   <div id="site-footer"></div>
-  <script src="js/cloud-config.js?v=9"></script>
-  <script src="js/app.js?v=9"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="js/cloud-config.js?v=11"></script>
+  <script src="js/app.js?v=11"></script>
   <script>
     HireBridge.renderLayout('employee-resume-builder');
 
@@ -310,6 +312,14 @@
       const langs = p.languages || ['English', 'Hindi'];
       const isExec = tpl === 'tpl-executive';
       const isTwoCol = tpl === 'tpl-twocol';
+      const isClassic = tpl === 'tpl-classic';
+      const isCompact = tpl === 'tpl-compact';
+
+      canvas.style.color = '#0f172a';
+      canvas.style.background = '#ffffff';
+      canvas.style.lineHeight = isCompact ? '1.42' : '1.58';
+      canvas.style.fontSize = isCompact ? '0.86rem' : '0.92rem';
+      canvas.style.fontFamily = isClassic ? "Georgia, 'Times New Roman', serif" : "'Segoe UI', Roboto, Arial, sans-serif";
 
       const avatarHtml = showPhoto
         ? (p.photoDataUrl
@@ -498,14 +508,123 @@
       });
     });
 
-    document.getElementById('saveCustomCvBtn').addEventListener('click', () => {
+    function buildResumePdfBlob(emp) {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+      const pageW = doc.internal.pageSize.getWidth();
+      const pageH = doc.internal.pageSize.getHeight();
+      const margin = 44;
+      const maxW = pageW - margin * 2;
+      let y = 52;
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(18);
+      doc.setTextColor(15, 23, 42);
+      doc.text(emp.name || 'Candidate', margin, y);
+      y += 18;
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11);
+      doc.setTextColor(37, 99, 235);
+      doc.text(emp.title || `${emp.qualification} — ${emp.trade}`, margin, y);
+      y += 16;
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9.5);
+      doc.setTextColor(71, 85, 105);
+      doc.text(`${emp.phone || ''}  |  ${emp.email || ''}  |  ${emp.location || ''}${emp.pinCode ? ' (' + emp.pinCode + ')' : ''}`, margin, y);
+      y += 10;
+      doc.setDrawColor(203, 213, 225);
+      doc.line(margin, y, pageW - margin, y);
+      y += 18;
+
+      function addSection(heading, bodyLines) {
+        if (!bodyLines || !bodyLines.length) return;
+        if (y > pageH - 80) { doc.addPage(); y = 50; }
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10.5);
+        doc.setTextColor(15, 23, 42);
+        doc.text(heading.toUpperCase(), margin, y);
+        y += 14;
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(10);
+        doc.setTextColor(30, 41, 59);
+        for (const raw of bodyLines) {
+          const wrapped = doc.splitTextToSize(String(raw), maxW);
+          for (const wLine of wrapped) {
+            if (y > pageH - 48) { doc.addPage(); y = 50; }
+            doc.text(wLine, margin, y);
+            y += 14;
+          }
+        }
+        y += 8;
+      }
+
+      addSection('Career Summary', [emp.summary || 'Dedicated technical professional seeking industrial growth opportunities.']);
+      addSection('Education & Qualification', [
+        `${emp.qualification || ''} in ${emp.trade || ''}${emp.college ? ' — ' + emp.college : ''}`,
+        `Passing Year: ${emp.passingYear || 'N/A'}${emp.percentage ? ' | Score: ' + emp.percentage : ''} | Experience: ${emp.experienceYears || 'Fresher'}${emp.napsId ? ' | NAPS/NATS: ' + emp.napsId : ''}`
+      ]);
+      if (emp.currentEmployer) {
+        addSection('Current Employment', [
+          `${emp.currentRole || emp.title || ''} — ${emp.currentEmployer} (${emp.currentStartDate || 'Current'} – Present)`,
+          [emp.currentDepartment, emp.currentWorkLocation, emp.currentCtc ? 'CTC: ' + emp.currentCtc : '', emp.noticePeriod ? 'Notice: ' + emp.noticePeriod : ''].filter(Boolean).join(' | '),
+          emp.currentAchievements || ''
+        ].filter(Boolean));
+      }
+      if ((emp.experiences || []).length) {
+        addSection('Work Experience & Training', emp.experiences.map((e) => `• ${e.role} — ${e.company} (${e.duration})${e.details ? ': ' + e.details : ''}`));
+      }
+      addSection('Core Technical Skills', [(emp.skills || []).join(', ') || 'Technical Skills']);
+      if ((emp.certifications || []).length) {
+        addSection('Certifications', emp.certifications.map((c) => `• ${c}`));
+      }
+      addSection('Languages & Links', [
+        `Languages: ${(emp.languages || ['English', 'Hindi']).join(', ')}`,
+        [emp.linkedinUrl, emp.portfolioUrl].filter(Boolean).join(' | ')
+      ].filter(Boolean));
+
+      return { blob: doc.output('blob'), dataUrl: doc.output('datauristring'), fileName: `${(emp.name || 'Candidate').replace(/\s+/g, '_')}_HireBridge_CV.pdf` };
+    }
+
+    document.getElementById('saveCustomCvBtn').addEventListener('click', async () => {
       const emp = HireBridge.getCurrentEmployee();
       if (!emp) return;
-      HireBridge.updateEmployeeProfile(emp.id, {
+      const updates = {
         templateStyle: document.getElementById('tplSelect').value,
         resumeAccentColor: selectedAccent
-      });
-      HireBridge.showToast('Custom CV template saved to your profile! Employers will see this design.');
+      };
+      try {
+        if (window.jspdf && window.jspdf.jsPDF) {
+          const pdfOut = buildResumePdfBlob(emp);
+          const meta = {
+            name: pdfOut.fileName,
+            mimeType: 'application/pdf',
+            sizeKb: Math.max(1, Math.round(pdfOut.blob.size / 1024)),
+            uploadedAt: new Date().toISOString(),
+            extractedText: `${emp.name}\n${emp.title}\n${emp.summary}\n${(emp.skills || []).join(', ')}`,
+            hasOriginalBinary: true,
+            fileDataUrl: pdfOut.dataUrl
+          };
+          await HireBridge.saveOriginalCvFile(emp.id, meta);
+          updates.resumeFile = { ...meta, fileDataUrl: undefined };
+        }
+      } catch (e) {}
+      HireBridge.updateEmployeeProfile(emp.id, updates);
+      HireBridge.showToast('Custom CV template & PDF saved to your profile! Employers can read it in PDF format now.');
+    });
+
+    document.getElementById('downloadRealPdfBtn').addEventListener('click', () => {
+      const emp = HireBridge.getCurrentEmployee();
+      if (!emp || !window.jspdf) return window.print();
+      const pdfOut = buildResumePdfBlob(emp);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(pdfOut.blob);
+      a.download = pdfOut.fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      HireBridge.showToast(`Downloaded ${pdfOut.fileName}`);
     });
 
     document.getElementById('printPdfBtn').addEventListener('click', () => window.print());

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>My Employee Profile, Original CV Viewer &amp; Work Experience — HireBridge India</title>
-  <link rel="stylesheet" href="css/styles.css?v=10" />
+  <link rel="stylesheet" href="css/styles.css?v=11" />
 </head>
 <body>
   <div id="site-header"></div>
@@ -96,46 +96,134 @@
               <button type="button" class="tab-btn" data-sec="privacy">&#128274; Preferences &amp; Privacy</button>
             </div>
 
-            <!-- SECTION 1: Upload Original CV, View Own CV & Auto-Fetch ALL Details -->
+            <!-- SECTION 1: AI Resume Upload (PDF/DOCX), Auto-Photo & Editable Review -->
             <div id="sec-resume" class="prof-sec card no-print">
               <div class="flex-between mb-2">
                 <div>
-                  <h3>Upload Original CV (PDF / DOCX / TXT) &amp; Auto-Fill Profile</h3>
-                  <p class="text-sm text-muted">Your original CV file is stored so both you and verified employers can read it in original format, and ALL details (contact, current employer, work history, education, skills, certifications, languages, links &amp; DOCX photo) are fetched automatically.</p>
+                  <h3>AI CV / Resume Upload (.PDF or .DOCX) &amp; Auto-Fill</h3>
+                  <p class="text-sm text-muted">Supports all single-column, two-column, Canva, LinkedIn &amp; Word templates. Automatically extracts your <strong>profile picture</strong>, contact info, current employer, work history, education, skills, certifications &amp; summary.</p>
                 </div>
-                <button type="button" id="sampleResumeBtn" class="btn btn-soft btn-sm">Try Sample Indian CV</button>
+                <button type="button" id="sampleResumeBtn" class="btn btn-soft btn-sm">Try Sample CV</button>
               </div>
 
               <!-- Current Uploaded CV Action Bar -->
               <div id="myUploadedCvBar" class="alert alert-success flex-between" style="display:none;">
                 <span id="myUploadedCvLabel">Uploaded CV ready</span>
                 <div class="flex-gap">
-                  <button type="button" id="viewMyOwnCvBtn" class="btn btn-primary btn-sm">&#128065; View My Original CV</button>
+                  <button type="button" id="viewMyOwnCvBtn" class="btn btn-primary btn-sm">&#128065; View My CV in PDF</button>
                   <button type="button" id="removeMyCvBtn" class="btn btn-danger-outline btn-sm">Remove</button>
                 </div>
               </div>
 
               <div class="upload-zone" id="resumeDropZone">
-                <input type="file" id="resumeFileInput" accept=".pdf,.docx,.txt" style="display:none;" />
+                <input type="file" id="resumeFileInput" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style="display:none;" />
                 <div style="font-size:2rem;margin-bottom:0.35rem;">&#128228;</div>
-                <strong>Click to upload your CV or drag &amp; drop here</strong>
-                <p class="text-sm text-muted mt-1">Supports <code>.PDF</code>, <code>.DOCX</code> (Word), and <code>.TXT</code> up to 2.5 MB — viewable in original format by you &amp; employers.</p>
+                <strong>Click to upload your Resume (.PDF or .DOCX) or drag &amp; drop here</strong>
+                <p class="text-sm text-muted mt-1">AI reads 1-column, 2-column &amp; graphic templates, auto-fetches your embedded photo &amp; stores your CV viewable in PDF format.</p>
+              </div>
+
+              <div class="flex-between mt-2" style="font-size:0.84rem;">
+                <label class="flex-gap" style="cursor:pointer;">
+                  <input type="checkbox" id="chkAutoUploadProfile" checked />
+                  <strong>Auto-apply extracted details &amp; photo immediately on upload</strong>
+                </label>
+                <details>
+                  <summary style="cursor:pointer;color:var(--primary);font-weight:600;">&#10024; Optional Gemini Vision AI Key (Scanned PDFs)</summary>
+                  <div class="flex-gap mt-1">
+                    <input type="password" id="geminiKeyInput" class="form-control" style="max-width:240px;padding:0.35rem 0.6rem;font-size:0.82rem;" placeholder="Paste Gemini API Key (optional)" />
+                    <button type="button" id="saveGeminiKeyBtn" class="btn btn-soft btn-sm">Save Key</button>
+                  </div>
+                </details>
               </div>
 
               <div id="parseStatusBox" class="alert alert-info mt-2" style="display:none;"></div>
 
-              <!-- Full Auto-Extracted Preview Panel -->
-              <div id="extractedPreviewCard" style="display:none;margin-top:1.25rem;border:1px solid #bfdbfe;border-radius:10px;padding:1.1rem;background:#f8fbff;">
+              <!-- Editable AI-Extracted Review & Confirm Panel -->
+              <div id="extractedPreviewCard" style="display:none;margin-top:1.25rem;border:2px solid #93c5fd;border-radius:12px;padding:1.15rem;background:#f8fbff;">
                 <div class="flex-between mb-2">
                   <div>
-                    <span class="badge badge-green">All Details Auto-Fetched from CV</span>
-                    <h4 class="mt-1">Review Detected Details Before Saving</h4>
+                    <span class="badge badge-green" id="aiEngineBadge">&#10024; AI Extracted Details</span>
+                    <h4 class="mt-1">Verify &amp; Edit Extracted CV Data</h4>
                   </div>
-                  <button type="button" id="applyExtractedBtn" class="btn btn-primary btn-sm">&#10003; Save Original CV &amp; Apply ALL Details</button>
+                  <button type="button" id="applyExtractedBtn" class="btn btn-primary btn-sm">&#10003; Save All Verified Details to Profile</button>
                 </div>
-                <table class="overview-table">
-                  <tbody id="extractedTableBody"></tbody>
-                </table>
+
+                <!-- Extracted Photo Preview Bar -->
+                <div class="flex-between mb-2" style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:0.75rem 1rem;">
+                  <div class="flex-gap">
+                    <div id="extPhotoPreviewBox"><div class="avatar-md">?</div></div>
+                    <div>
+                      <strong class="text-sm" id="extPhotoStatus">Checking CV for embedded profile picture...</strong>
+                      <div class="text-sm text-muted" id="extPhotoSub">Supported automatically for PDF &amp; DOCX resumes with embedded headshots.</div>
+                    </div>
+                  </div>
+                  <label class="flex-gap text-sm" style="cursor:pointer;">
+                    <input type="checkbox" id="chkUseExtractedPhoto" checked /> Apply Photo
+                  </label>
+                </div>
+
+                <!-- Editable Fields Grid -->
+                <div class="form-row">
+                  <div class="form-group"><label class="form-label">Full Name</label><input type="text" id="exName" class="form-control" /></div>
+                  <div class="form-group"><label class="form-label">Headline / Role</label><input type="text" id="exTitle" class="form-control" /></div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group"><label class="form-label">Mobile (+91)</label><input type="text" id="exPhone" class="form-control" /></div>
+                  <div class="form-group"><label class="form-label">City, State &amp; PIN</label>
+                    <div class="flex-gap" style="flex-wrap:nowrap;">
+                      <input type="text" id="exCity" class="form-control" placeholder="City" />
+                      <select id="exState" class="form-control"></select>
+                      <input type="text" id="exPin" class="form-control" style="max-width:95px;" placeholder="PIN" />
+                    </div>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group"><label class="form-label">Qualification</label>
+                    <select id="exQual" class="form-control">
+                      <option value="">— Keep Current —</option>
+                      <option>ITI</option><option>Diploma</option><option>B.E. / B.Tech</option>
+                      <option>B.Sc / M.Sc</option><option>10th / 12th Pass</option><option>Graduate / Other</option>
+                    </select>
+                  </div>
+                  <div class="form-group"><label class="form-label">Trade / Branch</label><input type="text" id="exTrade" class="form-control" /></div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group"><label class="form-label">College / ITI / University</label><input type="text" id="exCollege" class="form-control" /></div>
+                  <div class="form-group"><label class="form-label">Passing Year &amp; Marks</label>
+                    <div class="flex-gap" style="flex-wrap:nowrap;">
+                      <input type="text" id="exYear" class="form-control" placeholder="Year" />
+                      <input type="text" id="exPct" class="form-control" placeholder="% / CGPA" />
+                    </div>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group"><label class="form-label">Current Employer</label><input type="text" id="exCurEmp" class="form-control" /></div>
+                  <div class="form-group"><label class="form-label">Current Role &amp; Experience</label>
+                    <div class="flex-gap" style="flex-wrap:nowrap;">
+                      <input type="text" id="exCurRole" class="form-control" placeholder="Designation" />
+                      <input type="text" id="exExpYrs" class="form-control" placeholder="Exp (e.g. 3 Years)" />
+                    </div>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group"><label class="form-label">Current CTC &amp; Notice Period</label>
+                    <div class="flex-gap" style="flex-wrap:nowrap;">
+                      <input type="text" id="exCtc" class="form-control" placeholder="Current CTC" />
+                      <input type="text" id="exNotice" class="form-control" placeholder="Notice Period" />
+                    </div>
+                  </div>
+                  <div class="form-group"><label class="form-label">NAPS/NATS ID &amp; Languages</label>
+                    <div class="flex-gap" style="flex-wrap:nowrap;">
+                      <input type="text" id="exNaps" class="form-control" placeholder="NAPS/NATS" />
+                      <input type="text" id="exLangs" class="form-control" placeholder="English, Hindi" />
+                    </div>
+                  </div>
+                </div>
+                <div class="form-group"><label class="form-label">Extracted Skills (comma separated)</label><input type="text" id="exSkills" class="form-control" /></div>
+                <div class="form-group"><label class="form-label">Extracted Certifications (semicolon separated)</label><input type="text" id="exCerts" class="form-control" /></div>
+                <div class="form-group"><label class="form-label">Career Summary</label><textarea id="exSummary" class="form-control" style="min-height:70px;"></textarea></div>
+                <div class="text-sm text-muted mb-2" id="exWorkHistoryPreview"></div>
+                <button type="button" id="applyExtractedBottomBtn" class="btn btn-primary" style="width:100%;">&#10003; Confirm &amp; Upload All Verified Details to My Profile</button>
               </div>
             </div>
 
@@ -455,275 +543,159 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
-  <script src="js/cloud-config.js?v=10"></script>
-  <script src="js/app.js?v=10"></script>
+  <script src="js/cloud-config.js?v=11"></script>
+  <script src="js/app.js?v=11"></script>
+  <script src="js/cv-ai.js?v=11"></script>
   <script>
     HireBridge.renderLayout('employee-profile');
     HireBridge.populateStateSelect(document.getElementById('inpState'));
+    HireBridge.populateStateSelect(document.getElementById('exState'), { includeAll: true, allLabel: '— Select State —' });
 
     if (window.pdfjsLib) {
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     }
 
+    document.getElementById('geminiKeyInput').value = HireBridgeCVAI.getGeminiKey();
+    document.getElementById('saveGeminiKeyBtn').addEventListener('click', () => {
+      HireBridgeCVAI.setGeminiKey(document.getElementById('geminiKeyInput').value);
+      HireBridge.showToast('Gemini Vision AI key saved locally for deep CV scanning!');
+    });
+
     const QUICK_SKILLS = ['PLC & SCADA', 'VFD Setup', 'AutoCAD', '5S & Kaizen', 'CNC Machine', 'QA/QC Testing', 'DCS Operation', 'EV & BMS Servicing', 'ITI Fitter', 'Electrical Maintenance', 'Industrial Safety (LOTO)', 'Site Execution'];
     let lastExtractedData = null;
 
-    function fileToDataUrl(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = () => reject(new Error('Could not read file'));
-        reader.readAsDataURL(file);
-      });
-    }
+    function populateEditableReviewForm(parsed, fileMeta, photoDataUrl, engineNote) {
+      lastExtractedData = { parsed, fileMeta, photoDataUrl };
+      document.getElementById('aiEngineBadge').textContent = `✨ ${parsed._engine || 'AI CV Engine'}`;
+      document.getElementById('parseStatusBox').textContent = `${engineNote} — File: "${fileMeta.name}" (${fileMeta.sizeKb} KB).`;
 
-    // Comprehensive Indian CV Parser (extracts ALL details including work history, current employer, certs, languages, links, PIN & all 36 states)
-    function parseIndianResumeText(rawText) {
-      const text = String(rawText || '').replace(/\r/g, '\n');
-      const lines = text.split('\n').map((l) => l.trim()).filter(Boolean);
-
-      let name = '';
-      for (const line of lines.slice(0, 6)) {
-        if (/resume|curriculum vitae|cv|bio-?data|@|\d{6,}/i.test(line)) continue;
-        if (line.length >= 3 && line.length <= 44 && /^[A-Za-z.\s]+$/.test(line)) {
-          name = line.replace(/\s+/g, ' ').trim();
-          break;
-        }
-      }
-
-      const emailMatch = text.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
-      const phoneMatch = text.match(/(?:\+91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}/);
-      const pinMatch = text.match(/\b[1-9]\d{5}\b/);
-      const napsMatch = text.match(/\b(?:NAPS|NATS)[-\s]?[A-Z0-9-]{4,20}\b/i);
-      const yearMatches = text.match(/\b(201[0-9]|202[0-7])\b/g);
-      const passingYear = yearMatches ? yearMatches[yearMatches.length - 1] : '';
-      const pctMatch = text.match(/(\d{2}(?:\.\d{1,2})?\s?%|\d\.\d{1,2}\s?CGPA)/i);
-      const expMatch = text.match(/(\d+(?:\.\d)?\+?\s*(?:years?|yrs?))\s*(?:of\s+)?(?:experience|exp)/i);
-      const experienceYears = expMatch ? expMatch[1].replace(/yrs?/i, 'Years') : (/fresher/i.test(text) ? 'Fresher' : '');
-      const ctcMatch = text.match(/(?:current\s*ctc|ctc|salary)\s*[:\-]?\s*(₹?\s?[\d.,]+\s*(?:LPA|PA|\/?\s*month|pm)?)/i);
-      const noticeMatch = text.match(/(?:notice\s*period)\s*[:\-]?\s*(immediate|15\s*days|30\s*days|60\s*days|90\s*days|1\s*month|2\s*months)/i);
-      const linkedinMatch = text.match(/https?:\/\/(?:www\.)?linkedin\.com\/in\/[^\s|,)]+/i);
-      const portfolioMatch = text.match(/https?:\/\/(?:www\.)?(?:github\.com|gitlab\.com|behance\.net|portfolio)[^\s|,)]+/i);
-
-      let qualification = '';
-      if (/b\.?\s?tech|b\.?\s?e\.?\b|bachelor of engineering/i.test(text)) qualification = 'B.E. / B.Tech';
-      else if (/m\.?\s?sc|b\.?\s?sc/i.test(text)) qualification = 'B.Sc / M.Sc';
-      else if (/diploma|polytechnic/i.test(text)) qualification = 'Diploma';
-      else if (/\biti\b|ncvt|scvt/i.test(text)) qualification = 'ITI';
-      else if (/12th|10th|ssc|hsc/i.test(text)) qualification = '10th / 12th Pass';
-      else if (/mba|bba|b\.?com|b\.?a\b|graduate/i.test(text)) qualification = 'Graduate / Other';
-
-      const branchMap = [
-        ['Mechanical Engineering', /mechanical/i],
-        ['Electrical & Electronics', /electrical|electronics|eee|ece/i],
-        ['Civil Engineering', /\bcivil\b/i],
-        ['Instrumentation & Control', /instrumentation|imcp/i],
-        ['Chemical Engineering', /chemical/i],
-        ['Chemistry / QA-QC', /chemistry|pharma|qa\/?qc/i],
-        ['Fitter', /\bfitter\b/i],
-        ['Electrician', /\belectrician\b/i],
-        ['Welder', /\bwelder|welding\b/i],
-        ['Machinist / Turner', /machinist|turner/i],
-        ['CSE / IT', /computer science|\bcse\b|information technology|software|copa/i]
-      ];
-      let trade = '';
-      for (const [label, rx] of branchMap) {
-        if (rx.test(text)) { trade = label; break; }
-      }
-
-      // Match all 36 Indian States/UTs + major cities
-      let state = '';
-      for (const stName of HireBridge.INDIAN_STATES) {
-        if (new RegExp('\\b' + stName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i').test(text)) {
-          state = stName;
-          break;
-        }
-      }
-      const cityStateMap = [
-        ['Pune', 'Maharashtra'], ['Mumbai', 'Maharashtra'], ['Navi Mumbai', 'Maharashtra'], ['Thane', 'Maharashtra'], ['Nagpur', 'Maharashtra'], ['Nashik', 'Maharashtra'],
-        ['Bharuch', 'Gujarat'], ['Ahmedabad', 'Gujarat'], ['Surat', 'Gujarat'], ['Vadodara', 'Gujarat'], ['Bhuj', 'Gujarat'], ['Rajkot', 'Gujarat'],
-        ['Raipur', 'Chhattisgarh'], ['Bilaspur', 'Chhattisgarh'], ['Durg', 'Chhattisgarh'], ['Bhilai', 'Chhattisgarh'],
-        ['Indore', 'Madhya Pradesh'], ['Pithampur', 'Madhya Pradesh'], ['Bhopal', 'Madhya Pradesh'],
-        ['Chennai', 'Tamil Nadu'], ['Coimbatore', 'Tamil Nadu'], ['Madurai', 'Tamil Nadu'],
-        ['Gurugram', 'Haryana'], ['Manesar', 'Haryana'], ['Faridabad', 'Haryana'],
-        ['Neemrana', 'Rajasthan'], ['Jaipur', 'Rajasthan'], ['Jodhpur', 'Rajasthan'],
-        ['Deoria', 'Uttar Pradesh'], ['Lucknow', 'Uttar Pradesh'], ['Noida', 'Uttar Pradesh'], ['Kanpur', 'Uttar Pradesh'], ['Varanasi', 'Uttar Pradesh'],
-        ['Una', 'Himachal Pradesh'], ['Baddi', 'Himachal Pradesh'], ['Bengaluru', 'Karnataka'], ['Bangalore', 'Karnataka'],
-        ['Hyderabad', 'Telangana'], ['Kolkata', 'West Bengal'], ['Howrah', 'West Bengal'], ['Patna', 'Bihar'], ['Bhubaneswar', 'Odisha'], ['Ranchi', 'Jharkhand'],
-        ['Kochi', 'Kerala'], ['Guwahati', 'Assam'], ['Chandigarh', 'Chandigarh'], ['New Delhi', 'Delhi']
-      ];
-      let city = '';
-      for (const [c, s] of cityStateMap) {
-        if (new RegExp('\\b' + c + '\\b', 'i').test(text)) { city = c; if (!state) state = s; break; }
-      }
-
-      // Languages
-      const langDict = ['English', 'Hindi', 'Marathi', 'Gujarati', 'Bengali', 'Tamil', 'Telugu', 'Kannada', 'Malayalam', 'Punjabi', 'Odia', 'Urdu', 'Assamese'];
-      const languages = langDict.filter((l) => new RegExp('\\b' + l + '\\b', 'i').test(text));
-
-      // Skills (60+ Indian technical & corporate keywords)
-      const skillDict = [
-        'PLC', 'SCADA', 'VFD', 'DCS', 'AutoCAD', 'SolidWorks', 'CATIA', 'CNC', 'VMC', '5S', 'Kaizen',
-        'Lean Manufacturing', 'TPM', 'Six Sigma', 'SAP PM', 'QA/QC', 'GMP', 'HPLC', 'BMS', 'Lithium-Ion Battery', 'EV Servicing',
-        'ITI Fitter', 'ITI Electrician', 'Welding', 'Lathe', 'Machining', 'Preventive Maintenance', 'Breakdown Maintenance',
-        'Production Planning', 'Site Execution', 'Structural QA/QC', 'BBS Verification', 'Industrial Safety', 'LOTO',
-        'Blueprint Reading', 'Vernier Caliper', 'Multimeter', 'Control Panels', 'Electrical Wiring', 'HVAC',
-        'MS Excel', 'MS Office', 'Power BI', 'Tableau', 'Python', 'JavaScript', 'React', 'Node.js', 'SQL', 'Java', 'C++', 'HTML/CSS', 'Git', 'AWS', 'Docker'
-      ];
-      const skills = skillDict.filter((sk) => new RegExp(sk.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i').test(text));
-
-      // Certifications extraction
-      const certMatches = [];
-      lines.forEach((ln) => {
-        if (/(?:certified|certificate|certification|ncvt|scvt|naps|nats|iso|safety|loto|driving licen)/i.test(ln) && ln.length <= 95 && !/@/.test(ln)) {
-          certMatches.push(ln.replace(/^[-•*]\s*/, ''));
-        }
-      });
-
-      // Work Experience & Current Employer extraction
-      let currentEmployer = '', currentRole = '';
-      const experiences = [];
-      const curCompMatch = text.match(/(?:current\s+(?:employer|company)|working\s+at)\s*[:\-]?\s*([^\n,|]{3,60})/i);
-      if (curCompMatch) currentEmployer = curCompMatch[1].trim();
-      const curRoleMatch = text.match(/(?:current\s+(?:role|designation|title)|designation)\s*[:\-]?\s*([^\n,|]{3,60})/i);
-      if (curRoleMatch) currentRole = curRoleMatch[1].trim();
-
-      // Detect lines like "Role — Company (2022 - Present)" or "Company | Role | 2021-2024"
-      lines.forEach((ln) => {
-        const durMatch = ln.match(/((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)?\s*20[12]\d\s*[-–to]+\s*(?:Present|Current|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)?\s*20[12]\d))/i);
-        if (durMatch && !/education|b\.?tech|diploma|iti|10th|12th|university|college|polytechnic/i.test(ln)) {
-          const cleanPart = ln.replace(durMatch[0], '').replace(/[()]/g, '').trim();
-          const bits = cleanPart.split(/\s*[-–—|@]\s*/).filter(Boolean);
-          if (bits.length >= 2) {
-            const entry = {
-              id: 'exp-cv-' + Date.now() + '-' + experiences.length,
-              role: bits[0].slice(0, 60),
-              company: bits[1].slice(0, 65),
-              duration: durMatch[0].trim(),
-              details: 'Imported automatically from uploaded CV.'
-            };
-            experiences.push(entry);
-            if (/present|current/i.test(durMatch[0]) && !currentEmployer) {
-              currentRole = entry.role;
-              currentEmployer = entry.company;
-            }
-          }
-        }
-      });
-
-      const objMatch = text.match(/(?:career\s+objective|professional\s+summary|summary|profile|about\s+me)\s*[:\-]?\s*([\s\S]{30,360}?)(?:\n\s*\n|\n[A-Z\s]{4,}:|$)/i);
-      const summary = objMatch ? objMatch[1].replace(/\s+/g, ' ').trim() : '';
-      const collegeMatch = text.match(/((?:Government|Govt\.?|Private|National|Indian)?\s*(?:ITI|Polytechnic|Institute|College|University)[^\n,]{3,65})/i);
-
-      return {
-        name,
-        email: emailMatch ? emailMatch[0] : '',
-        phone: phoneMatch ? phoneMatch[0] : '',
-        pinCode: pinMatch ? pinMatch[0] : '',
-        qualification,
-        trade,
-        college: collegeMatch ? collegeMatch[1].trim() : '',
-        passingYear,
-        percentage: pctMatch ? pctMatch[1] : '',
-        experienceYears,
-        currentEmployer,
-        currentRole,
-        currentCtc: ctcMatch ? ctcMatch[1].trim() : '',
-        noticePeriod: noticeMatch ? noticeMatch[1].trim() : '',
-        city,
-        state,
-        napsId: napsMatch ? napsMatch[0].toUpperCase() : '',
-        linkedinUrl: linkedinMatch ? linkedinMatch[0] : '',
-        portfolioUrl: portfolioMatch ? portfolioMatch[0] : '',
-        languages,
-        skills,
-        experiences: experiences.slice(0, 5),
-        certifications: [...new Set(certMatches)].slice(0, 5),
-        summary
-      };
-    }
-
-    async function extractFromUploadedFile(file) {
-      const ext = file.name.split('.').pop().toLowerCase();
-      let rawText = '';
-      let extractedPhotoDataUrl = '';
-
-      if (ext === 'txt') {
-        rawText = await file.text();
-      } else if (ext === 'pdf') {
-        if (!window.pdfjsLib) throw new Error('PDF parser library did not load — try .DOCX or .TXT.');
-        const buf = await file.arrayBuffer();
-        const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
-        for (let p = 1; p <= Math.min(pdf.numPages, 8); p++) {
-          const page = await pdf.getPage(p);
-          const tc = await page.getTextContent();
-          rawText += tc.items.map((it) => it.str).join(' ') + '\n';
-        }
-      } else if (ext === 'docx') {
-        if (!window.JSZip) throw new Error('DOCX parser library did not load.');
-        const buf = await file.arrayBuffer();
-        const zip = await JSZip.loadAsync(buf);
-        const xmlFile = zip.file('word/document.xml');
-        if (!xmlFile) throw new Error('Invalid DOCX document.');
-        const xml = await xmlFile.async('string');
-        rawText = xml.replace(/<\/w:p>/g, '\n').replace(/<[^>]+>/g, ' ').replace(/[ \t]+/g, ' ');
-        // Bonus: auto-extract embedded portrait photo from DOCX if present!
-        const mediaImg = Object.keys(zip.files).find((k) => /^word\/media\/image\d+\.(png|jpe?g)$/i.test(k));
-        if (mediaImg) {
-          try {
-            const b64 = await zip.file(mediaImg).async('base64');
-            const mime = /\.png$/i.test(mediaImg) ? 'image/png' : 'image/jpeg';
-            extractedPhotoDataUrl = `data:${mime};base64,${b64}`;
-          } catch (e) {}
-        }
+      const photoBox = document.getElementById('extPhotoPreviewBox');
+      const photoStatus = document.getElementById('extPhotoStatus');
+      const photoSub = document.getElementById('extPhotoSub');
+      const photoChk = document.getElementById('chkUseExtractedPhoto');
+      if (photoDataUrl) {
+        photoBox.innerHTML = `<img src="${photoDataUrl}" class="avatar-md" style="object-fit:cover;border:2px solid var(--accent);" alt="Extracted CV Photo" />`;
+        photoStatus.textContent = '✓ Profile Picture Automatically Fetched from CV!';
+        photoSub.textContent = 'This portrait photo was extracted directly from your uploaded resume.';
+        photoChk.checked = true;
+        photoChk.disabled = false;
       } else {
-        throw new Error('Unsupported file type. Upload .PDF, .DOCX, or .TXT');
+        photoBox.innerHTML = `<div class="avatar-md" style="background:#cbd5e1;color:#334155;">No Img</div>`;
+        photoStatus.textContent = 'No embedded portrait photo found inside this CV file';
+        photoSub.textContent = 'You can upload a profile photo using the "Upload Photo" button on the left card.';
+        photoChk.checked = false;
+        photoChk.disabled = true;
       }
 
-      const fileDataUrl = file.size <= 2.5 * 1024 * 1024 ? await fileToDataUrl(file) : '';
-      return { rawText, fileDataUrl, extractedPhotoDataUrl };
+      document.getElementById('exName').value = parsed.name || '';
+      document.getElementById('exTitle').value = parsed.title || '';
+      document.getElementById('exPhone').value = parsed.phone || '';
+      document.getElementById('exCity').value = parsed.city || '';
+      HireBridge.populateStateSelect(document.getElementById('exState'), { includeAll: true, allLabel: '— Select State —', selected: parsed.state || '' });
+      document.getElementById('exPin').value = parsed.pinCode || '';
+      document.getElementById('exQual').value = parsed.qualification || '';
+      document.getElementById('exTrade').value = parsed.trade || '';
+      document.getElementById('exCollege').value = parsed.college || '';
+      document.getElementById('exYear').value = parsed.passingYear || '';
+      document.getElementById('exPct').value = parsed.percentage || '';
+      document.getElementById('exCurEmp').value = parsed.currentEmployer || '';
+      document.getElementById('exCurRole').value = parsed.currentRole || '';
+      document.getElementById('exExpYrs').value = parsed.experienceYears || '';
+      document.getElementById('exCtc').value = parsed.currentCtc || '';
+      document.getElementById('exNotice').value = parsed.noticePeriod || '';
+      document.getElementById('exNaps').value = parsed.napsId || '';
+      document.getElementById('exLangs').value = (parsed.languages || []).join(', ');
+      document.getElementById('exSkills').value = (parsed.skills || []).join(', ');
+      document.getElementById('exCerts').value = (parsed.certifications || []).join('; ');
+      document.getElementById('exSummary').value = parsed.summary || '';
+
+      const exps = parsed.experiences || [];
+      document.getElementById('exWorkHistoryPreview').innerHTML = exps.length
+        ? `<strong>Detected Work History (${exps.length}):</strong> ` + exps.map((e) => `${e.role} @ ${e.company} (${e.duration})`).join(' &bull; ')
+        : '<em>No dated work history blocks found in CV (you can add them under the Work Experience tab).</em>';
+
+      document.getElementById('extractedPreviewCard').style.display = 'block';
     }
 
-    function showExtractedPreview(parsed, fileMeta, extractedPhotoDataUrl) {
-      lastExtractedData = { parsed, fileMeta, extractedPhotoDataUrl };
-      const rows = [
-        ['Original File', `${fileMeta.name} (${fileMeta.sizeKb} KB) ${fileMeta.fileDataUrl ? '✓ Original Format Saved' : '(Text Only > 2.5MB)'}`],
-        ['Full Name', parsed.name || '—'],
-        ['Mobile (+91)', parsed.phone || '—'],
-        ['City, State & PIN', [parsed.city, parsed.state, parsed.pinCode].filter(Boolean).join(', ') || '—'],
-        ['Qualification & Trade', [parsed.qualification, parsed.trade].filter(Boolean).join(' — ') || '—'],
-        ['College / ITI & Marks', [parsed.college, parsed.passingYear, parsed.percentage].filter(Boolean).join(' • ') || '—'],
-        ['Current Employer & Role', [parsed.currentRole, parsed.currentEmployer].filter(Boolean).join(' at ') || '—'],
-        ['Experience, CTC & Notice', [parsed.experienceYears, parsed.currentCtc, parsed.noticePeriod].filter(Boolean).join(' • ') || '—'],
-        ['Work History Found', parsed.experiences.length ? parsed.experiences.map((e) => `${e.role} @ ${e.company} (${e.duration})`).join(' | ') : '—'],
-        ['Skills Detected', parsed.skills.length ? parsed.skills.join(', ') : '—'],
-        ['Certifications Found', parsed.certifications.length ? parsed.certifications.join('; ') : '—'],
-        ['Languages & Links', [...parsed.languages, parsed.linkedinUrl, parsed.portfolioUrl].filter(Boolean).join(' • ') || '—'],
-        ['NAPS / NATS ID', parsed.napsId || '—'],
-        ['Career Summary', parsed.summary || '—']
-      ];
-      document.getElementById('extractedTableBody').innerHTML = rows.map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join('');
-      document.getElementById('extractedPreviewCard').style.display = 'block';
+    async function commitExtractedToProfile(silentToast) {
+      const emp = HireBridge.getCurrentEmployee();
+      if (!emp || !lastExtractedData) return;
+      const meta = lastExtractedData.fileMeta;
+
+      if (meta && meta.fileDataUrl) {
+        await HireBridge.saveOriginalCvFile(emp.id, meta);
+      }
+
+      const lightResumeMeta = {
+        name: meta.name,
+        mimeType: meta.mimeType,
+        sizeKb: meta.sizeKb,
+        uploadedAt: meta.uploadedAt,
+        extractedText: meta.extractedText,
+        hasOriginalBinary: Boolean(meta.fileDataUrl)
+      };
+
+      const val = (id) => (document.getElementById(id) ? document.getElementById(id).value.trim() : '');
+      const updates = { resumeFile: lightResumeMeta };
+      if (val('exName')) updates.name = val('exName');
+      if (val('exTitle')) updates.title = val('exTitle');
+      if (val('exPhone')) updates.phone = val('exPhone');
+      if (val('exCity')) updates.city = val('exCity');
+      if (val('exState')) updates.state = val('exState');
+      if (val('exPin')) updates.pinCode = val('exPin');
+      if (val('exQual')) updates.qualification = val('exQual');
+      if (val('exTrade')) updates.trade = val('exTrade');
+      if (val('exCollege')) updates.college = val('exCollege');
+      if (val('exYear')) updates.passingYear = val('exYear');
+      if (val('exPct')) updates.percentage = val('exPct');
+      if (val('exCurEmp')) updates.currentEmployer = val('exCurEmp');
+      if (val('exCurRole')) updates.currentRole = val('exCurRole');
+      if (val('exExpYrs')) updates.experienceYears = val('exExpYrs');
+      if (val('exCtc')) updates.currentCtc = val('exCtc');
+      if (val('exNotice')) { updates.noticePeriod = val('exNotice'); updates.availability = val('exNotice'); }
+      if (val('exNaps')) updates.napsId = val('exNaps');
+      if (val('exSummary')) updates.summary = val('exSummary');
+
+      const langs = val('exLangs').split(',').map((s) => s.trim()).filter(Boolean);
+      if (langs.length) updates.languages = [...new Set([...(emp.languages || []), ...langs])];
+
+      const skills = val('exSkills').split(',').map((s) => s.trim()).filter(Boolean);
+      if (skills.length) updates.skills = [...new Set([...(emp.skills || []), ...skills])];
+
+      const certs = val('exCerts').split(';').map((s) => s.trim()).filter(Boolean);
+      if (certs.length) updates.certifications = [...new Set([...(emp.certifications || []), ...certs])];
+
+      const d = lastExtractedData.parsed || {};
+      if (d.employmentStatus) updates.employmentStatus = d.employmentStatus;
+      if (d.linkedinUrl) updates.linkedinUrl = d.linkedinUrl;
+      if (d.portfolioUrl) updates.portfolioUrl = d.portfolioUrl;
+      if (d.expectedSalary) updates.expectedSalary = d.expectedSalary;
+      if (Array.isArray(d.experiences) && d.experiences.length) {
+        const existingKeys = new Set((emp.experiences || []).map((e) => (e.role + '|' + e.company).toLowerCase()));
+        const freshExps = d.experiences.filter((e) => !existingKeys.has((e.role + '|' + e.company).toLowerCase()));
+        if (freshExps.length) updates.experiences = [...freshExps, ...(emp.experiences || [])];
+      }
+
+      if (lastExtractedData.photoDataUrl && document.getElementById('chkUseExtractedPhoto').checked) {
+        updates.photoDataUrl = lastExtractedData.photoDataUrl;
+      }
+
+      HireBridge.updateEmployeeProfile(emp.id, updates);
+      HireBridge.renderLayout('employee-profile');
+      renderProfile();
+      HireBridge.showToast(silentToast || 'All verified CV details, photo & original file saved to your profile!');
     }
 
     async function handleResumeFile(file) {
       const statusBox = document.getElementById('parseStatusBox');
       statusBox.style.display = 'block';
-      statusBox.textContent = `Reading "${file.name}" (${Math.round(file.size / 1024)} KB) and extracting all CV details...`;
+      statusBox.textContent = `AI Engine reading "${file.name}" (${Math.round(file.size / 1024)} KB) — detecting template columns, extracting photo & parsing all details...`;
       try {
-        const { rawText, fileDataUrl, extractedPhotoDataUrl } = await extractFromUploadedFile(file);
-        const parsed = parseIndianResumeText(rawText);
-        const fileMeta = {
-          name: file.name,
-          mimeType: file.type || '',
-          sizeKb: Math.max(1, Math.round(file.size / 1024)),
-          uploadedAt: new Date().toISOString(),
-          extractedText: String(rawText || '').slice(0, 14000),
-          hasOriginalBinary: Boolean(fileDataUrl),
-          fileDataUrl
-        };
-        statusBox.textContent = `Extracted ALL details from "${file.name}"! Click "Save Original CV & Apply ALL Details" below.`;
-        showExtractedPreview(parsed, fileMeta, extractedPhotoDataUrl);
+        const res = await HireBridgeCVAI.analyzeCvFile(file);
+        populateEditableReviewForm(res.parsed, res.fileMeta, res.photoDataUrl, res.engineNote);
+        if (document.getElementById('chkAutoUploadProfile').checked) {
+          await commitExtractedToProfile(`✨ CV uploaded & auto-filled into your profile${res.photoDataUrl ? ' (with profile photo!)' : ''}! Review or edit any field below.`);
+        }
       } catch (err) {
         statusBox.textContent = `Could not parse "${file.name}": ${err.message}`;
       }
@@ -1015,99 +987,58 @@
       fileInput.value = '';
     });
 
-    document.getElementById('sampleResumeBtn').addEventListener('click', () => {
+    document.getElementById('sampleResumeBtn').addEventListener('click', async () => {
       const sampleText = `SURESH KUMAR PATEL
 Bharuch, Gujarat 393110 | +91 98791 44210 | suresh.mech@example.in
 LinkedIn: https://linkedin.com/in/suresh-patel-mech | NAPS-GJ-2025-7712
 Current Employer: Gujarat Industrial Pumps Pvt. Ltd. | Current Role: Maintenance Engineer | Current CTC: ₹4.2 LPA | Notice Period: 30 Days
 
-CAREER OBJECTIVE:
+CAREER OBJECTIVE
 Dedicated Diploma Mechanical Engineering graduate with 3 years experience in chemical plant preventive maintenance, PLC/VFD basics, and 5S shop-floor discipline.
 
-WORK EXPERIENCE:
+WORK EXPERIENCE
 Maintenance Engineer — Gujarat Industrial Pumps Pvt. Ltd. (Jul 2023 - Present)
+Led preventive maintenance across 12 hydraulic pumps and CNC production stations with 98% uptime.
 Apprentice Mechanical Technician — Bharuch Process Systems (Jul 2022 - Jun 2023)
+Assisted senior engineers in scheduled valve maintenance and LOTO safety audits.
 
-EDUCATION:
+EDUCATION
 Diploma in Mechanical Engineering — Government Polytechnic Bharuch (2022) — 81.2%
 
-TECHNICAL SKILLS:
+TECHNICAL SKILLS
 AutoCAD, PLC, VFD, Preventive Maintenance, 5S, Kaizen, CNC, Industrial Safety, LOTO
 
-CERTIFICATIONS:
+CERTIFICATIONS
 NCVT Industrial Safety & LOTO Certificate
 NATS Apprenticeship Completion Certificate
 
-LANGUAGES:
+LANGUAGES
 English, Hindi, Gujarati`;
-      const parsed = parseIndianResumeText(sampleText);
-      const dataUrl = 'data:text/plain;base64,' + btoa(unescape(encodeURIComponent(sampleText)));
+      const parsed = HireBridgeCVAI.parseStructurally(sampleText);
+      let pdfDataUrl = '';
+      try {
+        if (window.jspdf && window.jspdf.jsPDF) {
+          const doc = new window.jspdf.jsPDF({ unit: 'pt', format: 'a4' });
+          doc.setFontSize(11);
+          const lines = doc.splitTextToSize(sampleText, 500);
+          doc.text(lines, 45, 55);
+          pdfDataUrl = doc.output('datauristring');
+        }
+      } catch (e) {}
       document.getElementById('parseStatusBox').style.display = 'block';
-      document.getElementById('parseStatusBox').textContent = 'Sample Indian CV parsed! Click "Save Original CV & Apply ALL Details" to populate every profile section.';
-      showExtractedPreview(parsed, {
-        name: 'Sample_Indian_Technical_CV.txt',
-        mimeType: 'text/plain',
-        sizeKb: 2,
+      populateEditableReviewForm(parsed, {
+        name: 'Suresh_Patel_Indian_Technical_CV.pdf',
+        mimeType: 'application/pdf',
+        sizeKb: 18,
         uploadedAt: new Date().toISOString(),
         extractedText: sampleText,
-        hasOriginalBinary: true,
-        fileDataUrl: dataUrl
-      }, '');
+        hasOriginalBinary: Boolean(pdfDataUrl),
+        fileDataUrl: pdfDataUrl
+      }, '', 'Parsed Sample Indian PDF CV with Built-in Structural AI');
     });
 
-    document.getElementById('applyExtractedBtn').addEventListener('click', async () => {
-      const emp = HireBridge.getCurrentEmployee();
-      if (!emp || !lastExtractedData) return;
-      const d = lastExtractedData.parsed;
-      const meta = lastExtractedData.fileMeta;
-
-      if (meta && meta.fileDataUrl) {
-        await HireBridge.saveOriginalCvFile(emp.id, meta);
-      }
-
-      const lightResumeMeta = {
-        name: meta.name,
-        mimeType: meta.mimeType,
-        sizeKb: meta.sizeKb,
-        uploadedAt: meta.uploadedAt,
-        extractedText: meta.extractedText,
-        hasOriginalBinary: Boolean(meta.fileDataUrl)
-      };
-
-      const updates = { resumeFile: lightResumeMeta };
-      if (d.name) updates.name = d.name;
-      if (d.phone) updates.phone = d.phone;
-      if (d.pinCode) updates.pinCode = d.pinCode;
-      if (d.qualification) updates.qualification = d.qualification;
-      if (d.trade) updates.trade = d.trade;
-      if (d.college) updates.college = d.college;
-      if (d.passingYear) updates.passingYear = d.passingYear;
-      if (d.percentage) updates.percentage = d.percentage;
-      if (d.experienceYears) updates.experienceYears = d.experienceYears;
-      if (d.currentEmployer) updates.currentEmployer = d.currentEmployer;
-      if (d.currentRole) updates.currentRole = d.currentRole;
-      if (d.currentCtc) updates.currentCtc = d.currentCtc;
-      if (d.noticePeriod) { updates.noticePeriod = d.noticePeriod; updates.availability = d.noticePeriod; }
-      if (d.city) updates.city = d.city;
-      if (d.state) updates.state = d.state;
-      if (d.napsId) updates.napsId = d.napsId;
-      if (d.linkedinUrl) updates.linkedinUrl = d.linkedinUrl;
-      if (d.portfolioUrl) updates.portfolioUrl = d.portfolioUrl;
-      if (d.languages && d.languages.length) updates.languages = [...new Set([...(emp.languages || []), ...d.languages])];
-      if (d.skills && d.skills.length) updates.skills = [...new Set([...(emp.skills || []), ...d.skills])];
-      if (d.experiences && d.experiences.length) updates.experiences = [...d.experiences, ...(emp.experiences || [])];
-      if (d.certifications && d.certifications.length) updates.certifications = [...new Set([...(emp.certifications || []), ...d.certifications])];
-      if (d.summary) updates.summary = d.summary;
-      if (d.qualification && d.trade) updates.title = `${d.qualification} — ${d.trade}`;
-      if (lastExtractedData.extractedPhotoDataUrl && !emp.photoDataUrl) {
-        updates.photoDataUrl = lastExtractedData.extractedPhotoDataUrl;
-      }
-
-      HireBridge.updateEmployeeProfile(emp.id, updates);
-      HireBridge.renderLayout('employee-profile');
-      renderProfile();
-      HireBridge.showToast('Original CV saved & ALL details updated into your profile!');
-    });
+    document.getElementById('applyExtractedBtn').addEventListener('click', () => commitExtractedToProfile());
+    document.getElementById('applyExtractedBottomBtn').addEventListener('click', () => commitExtractedToProfile());
 
     // Save Basic
     document.getElementById('basicSectionForm').addEventListener('submit', (e) => {
