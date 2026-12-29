@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Post a Job / Walk-In Drive — HireBridge India</title>
-  <link rel="stylesheet" href="css/styles.css" />
+  <title>Structured Job Posting &amp; Templates — HireBridge India</title>
+  <link rel="stylesheet" href="css/styles.css?v=7" />
 </head>
 <body>
   <div id="site-header"></div>
@@ -13,47 +13,93 @@
     <section class="page-header">
       <div class="container flex-between">
         <div>
-          <span class="eyebrow">Employer Portal &bull; Page 2 of 2</span>
-          <h1>Post an Indian Job, Walk-In Interview or Campus Drive</h1>
-          <p>Publish ITI, Diploma, B.E./B.Tech, or NAPS/NATS apprentice openings live to the HireBridge India job board.</p>
+          <span class="eyebrow">Employer Portal &bull; Structured Job Wizard</span>
+          <h1>Post a Job, Walk-In Drive or Campus Placement</h1>
+          <p>Use reusable Indian job templates, mandatory vs. good-to-have skill tags, transparent ₹ CTC, and automated pre-screening questions.</p>
         </div>
-        <a href="employer-dashboard.html" class="btn btn-outline" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.25);">&larr; Back to Dashboard</a>
+        <a href="employer-dashboard.html" class="btn btn-outline" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.25);">&larr; ATS Dashboard</a>
       </div>
     </section>
 
     <section class="section">
       <div class="container">
-        <!-- Employer Login Gate -->
         <div id="postAuthGate" class="card text-center" style="display:none;max-width:640px;margin:1rem auto;padding:2.5rem;">
-          <span class="badge badge-saffron mb-1">Employer Account Required</span>
+          <span class="badge badge-saffron mb-1">Verified Employer Account Required</span>
           <h2 class="mb-1">Sign In as an Employer to Post Jobs</h2>
-          <p class="text-muted text-sm mb-2">
-            Only verified Employer accounts can publish openings and campus drives on HireBridge India.
-          </p>
-          <a href="employer-auth.html" class="btn btn-success btn-lg">Employer Login / Sign Up</a>
+          <p class="text-muted text-sm mb-2">Only KYC-verified Employer accounts can publish openings on HireBridge India.</p>
+          <a href="employer-auth.html" class="btn btn-success btn-lg">Employer Login / KYC Registration</a>
         </div>
 
         <div id="postWorkspace" style="display:none;">
           <div id="postSuccessBanner" class="alert alert-success" style="display:none;">
-            <strong>Job Published Live!</strong> View it immediately on the
+            <strong>Job Published Live &amp; Matching Job Alerts Triggered!</strong> View it on the
             <a href="index.html" style="text-decoration:underline;font-weight:700;">Home Job Board</a> or manage applicants in your
-            <a href="employer-dashboard.html" style="text-decoration:underline;font-weight:700;">Employer Dashboard</a>.
+            <a href="employer-dashboard.html" style="text-decoration:underline;font-weight:700;">ATS Dashboard</a>.
+          </div>
+
+          <!-- 1-Click Reusable Job Posting Templates -->
+          <div class="card mb-3">
+            <div class="flex-between mb-1">
+              <div>
+                <h3>1-Click Reusable Job Templates</h3>
+                <p class="text-sm text-muted">Pre-fill structured Indian technical descriptions, skills, and knock-out screening questions instantly.</p>
+              </div>
+            </div>
+            <div class="flex-gap mt-1">
+              <button type="button" class="btn btn-soft btn-sm job-tpl-btn" data-tpl="iti-drive">ITI Plant Operator / Campus Drive</button>
+              <button type="button" class="btn btn-soft btn-sm job-tpl-btn" data-tpl="dip-maint">Diploma Maintenance Engineer</button>
+              <button type="button" class="btn btn-soft btn-sm job-tpl-btn" data-tpl="btech-ev">B.Tech GET / EV Systems</button>
+              <button type="button" class="btn btn-soft btn-sm job-tpl-btn" data-tpl="civil-site">Civil Site Execution &amp; QA/QC</button>
+            </div>
           </div>
 
           <div class="layout-sidebar-right">
             <div class="card">
-              <h2 class="section-title mb-1">Indian Job / Walk-In Drive Details</h2>
-              <p class="text-sm text-muted mb-2">Structured like SarkariTantra listings so candidates see eligibility, ₹ salary, and dates clearly.</p>
+              <h2 class="section-title mb-1">Mandatory Job Posting Details</h2>
+              <p class="text-sm text-muted mb-2">Complete details improve AI candidate match quality and boost verified applications.</p>
 
               <form id="postJobForm">
                 <div class="form-row">
                   <div class="form-group">
-                    <label class="form-label" for="jobTitle">Drive / Job Title *</label>
-                    <input type="text" id="jobTitle" class="form-control" placeholder="e.g. Tata Motors Campus Placement 2027 — ITI & Diploma" required />
+                    <label class="form-label" for="jobTitle">Job / Drive Title *</label>
+                    <input type="text" id="jobTitle" class="form-control" placeholder="e.g. Plant Maintenance Engineer (Electrical/Mechanical)" required />
                   </div>
                   <div class="form-group">
                     <label class="form-label" for="jobCompany">Company Name *</label>
                     <input type="text" id="jobCompany" class="form-control" required />
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="jobDept">Department *</label>
+                    <input type="text" id="jobDept" class="form-control" placeholder="e.g. Production, Plant Maintenance, QA/QC" required />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="jobEmpType">Employment Type *</label>
+                    <select id="jobEmpType" class="form-control">
+                      <option>Full-Time</option><option>Apprenticeship</option><option>Contract</option><option>Part-Time</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="jobType">Recruitment Drive Mode *</label>
+                    <select id="jobType" class="form-control">
+                      <option value="Direct Recruitment">Direct Recruitment</option>
+                      <option value="Walk-in Interview">Walk-in Interview</option>
+                      <option value="Campus Placement">Campus Placement</option>
+                      <option value="Apprenticeship">Apprenticeship (NAPS/NATS)</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="jobWorkMode">Work Mode *</label>
+                    <select id="jobWorkMode" class="form-control">
+                      <option value="On-site">On-site (Plant / Office)</option>
+                      <option value="Hybrid">Hybrid</option>
+                      <option value="Remote">Remote</option>
+                    </select>
                   </div>
                 </div>
 
@@ -68,86 +114,86 @@
                     </select>
                   </div>
                   <div class="form-group">
-                    <label class="form-label" for="jobType">Drive / Recruitment Type</label>
-                    <select id="jobType" class="form-control">
-                      <option value="Walk-in Interview">Walk-in Interview</option>
-                      <option value="Campus Placement">Campus Placement</option>
-                      <option value="Apprenticeship">Apprenticeship</option>
-                      <option value="Direct Recruitment">Direct Recruitment</option>
-                    </select>
+                    <label class="form-label" for="jobQual">Exact Qualifications &amp; Trade *</label>
+                    <input type="text" id="jobQual" class="form-control" placeholder="e.g. Diploma / B.Tech in Mechanical or Electrical" required />
                   </div>
                 </div>
 
                 <div class="form-row">
                   <div class="form-group">
-                    <label class="form-label" for="jobQual">Exact Qualifications *</label>
-                    <input type="text" id="jobQual" class="form-control" placeholder="e.g. ITI (Fitter/Electrician), Diploma Mechanical, B.Tech" required />
+                    <label class="form-label" for="jobLocation">Exact Plant / Office Location *</label>
+                    <input type="text" id="jobLocation" class="form-control" placeholder="e.g. Chakan MIDC, Pune, Maharashtra" required />
                   </div>
                   <div class="form-group">
-                    <label class="form-label" for="jobTrade">Eligible Trades / Branches</label>
-                    <input type="text" id="jobTrade" class="form-control" placeholder="e.g. Mechanical, Electrical, Chemical, Fitter" />
-                  </div>
-                </div>
-
-                <div class="form-row">
-                  <div class="form-group">
-                    <label class="form-label" for="jobLocation">Plant Location / Drive Venue *</label>
-                    <input type="text" id="jobLocation" class="form-control" placeholder="e.g. Sanand, Ahmedabad, Gujarat" required />
-                  </div>
-                  <div class="form-group">
-                    <label class="form-label" for="jobState">Indian State</label>
-                    <select id="jobState" class="form-control">
-                      <option>Gujarat</option><option>Maharashtra</option><option>Tamil Nadu</option>
-                      <option>Uttar Pradesh</option><option>Haryana</option><option>Rajasthan</option>
-                      <option>Madhya Pradesh</option><option>Chhattisgarh</option><option>Himachal Pradesh</option>
-                      <option>Karnataka</option><option>Pan India</option>
-                    </select>
+                    <label class="form-label" for="jobState">State &amp; PIN Code</label>
+                    <div class="flex-gap" style="flex-wrap:nowrap;">
+                      <select id="jobState" class="form-control">
+                        <option>Gujarat</option><option>Maharashtra</option><option>Tamil Nadu</option>
+                        <option>Uttar Pradesh</option><option>Haryana</option><option>Rajasthan</option>
+                        <option>Madhya Pradesh</option><option>Chhattisgarh</option><option>Himachal Pradesh</option>
+                        <option>Karnataka</option><option>Pan India</option>
+                      </select>
+                      <input type="text" id="jobPin" class="form-control" style="max-width:110px;" maxlength="6" placeholder="PIN" />
+                    </div>
                   </div>
                 </div>
 
                 <div class="form-row">
                   <div class="form-group">
-                    <label class="form-label" for="jobSalary">Salary / Stipend (₹ INR) *</label>
-                    <input type="text" id="jobSalary" class="form-control" placeholder="e.g. ₹22,500 – ₹32,000 / month" required />
+                    <label class="form-label" for="jobMinMaxExp">Min – Max Experience Required *</label>
+                    <input type="text" id="jobMinMaxExp" class="form-control" placeholder="e.g. 0 to 3 Years (Freshers Welcome)" required />
                   </div>
                   <div class="form-group">
-                    <label class="form-label" for="jobVacancies">Total Vacancies</label>
-                    <input type="text" id="jobVacancies" class="form-control" placeholder="e.g. 150 Vacancies" value="Multiple Posts" />
-                  </div>
-                </div>
-
-                <div class="form-row">
-                  <div class="form-group">
-                    <label class="form-label" for="jobDate">Walk-in / Last Date *</label>
-                    <input type="text" id="jobDate" class="form-control" placeholder="e.g. 12 January 2027 (9:30 AM – 2:00 PM)" required />
-                  </div>
-                  <div class="form-group">
-                    <label class="form-label" for="jobAge">Age Limit &amp; Experience</label>
-                    <input type="text" id="jobAge" class="form-control" placeholder="e.g. 18–30 Years | Freshers Welcome" value="18 to 32 Years | Freshers &amp; Experienced" />
+                    <label class="form-label" for="jobSalary">Transparent Salary / CTC Range (₹) *</label>
+                    <input type="text" id="jobSalary" class="form-control" placeholder="e.g. ₹25,000 – ₹42,000 / month" required />
                   </div>
                 </div>
 
                 <div class="form-row">
                   <div class="form-group">
-                    <label class="form-label" for="jobFacilities">Facilities &amp; Perks</label>
-                    <input type="text" id="jobFacilities" class="form-control" placeholder="e.g. Subsidised Canteen, Bus Transport, PF, Overtime" />
+                    <label class="form-label" for="jobVacancies">Open Vacancies &amp; Joining Timeline</label>
+                    <div class="flex-gap" style="flex-wrap:nowrap;">
+                      <input type="text" id="jobVacancies" class="form-control" value="25 Vacancies" />
+                      <input type="text" id="jobJoining" class="form-control" value="Immediate / 15 Days" />
+                    </div>
                   </div>
                   <div class="form-group">
-                    <label class="form-label" for="jobSkills">Key Skills (comma separated)</label>
-                    <input type="text" id="jobSkills" class="form-control" placeholder="e.g. ITI Fitter, Plant Safety, 5S, Maintenance" />
+                    <label class="form-label" for="jobDate">Walk-in / Application Last Date *</label>
+                    <input type="text" id="jobDate" class="form-control" placeholder="e.g. 15 January 2027" required />
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="jobSkills">Mandatory Skills (comma separated) *</label>
+                    <input type="text" id="jobSkills" class="form-control" placeholder="e.g. PLC, VFD, Preventive Maintenance, 5S" required />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="jobGoodSkills">Good-to-Have Skills (Optional)</label>
+                    <input type="text" id="jobGoodSkills" class="form-control" placeholder="e.g. SAP PM, AutoCAD, TPM" />
                   </div>
                 </div>
 
                 <div class="form-group">
-                  <label class="form-label" for="jobDescription">Overview &amp; Responsibilities *</label>
-                  <textarea id="jobDescription" class="form-control" placeholder="Describe plant roles, shift timings, eligibility notes, and documents to bring..." required></textarea>
+                  <label class="form-label" for="jobFacilities">Perks &amp; Facilities</label>
+                  <input type="text" id="jobFacilities" class="form-control" placeholder="e.g. Subsidised Canteen, Bus Transport, PF, Medical Insurance, Overtime" />
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="jobScreening">Automated Pre-Screening / Knock-Out Questions (1 per line, Yes/No)</label>
+                  <textarea id="jobScreening" class="form-control" style="min-height:80px;" placeholder="Are you willing to relocate to the plant location?&#10;Do you have original ITI / Diploma / Degree certificates?"></textarea>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="jobDescription">Detailed Role Description &amp; Responsibilities *</label>
+                  <textarea id="jobDescription" class="form-control" required></textarea>
                 </div>
 
                 <div class="flex-between mt-2">
-                  <span class="text-sm text-light">Publishes live immediately</span>
+                  <span class="text-sm text-light">Triggers live Job Alerts for matching candidates</span>
                   <div class="flex-gap">
                     <button type="reset" class="btn btn-outline">Clear</button>
-                    <button type="submit" class="btn btn-primary btn-lg">Publish Indian Job Live</button>
+                    <button type="submit" class="btn btn-primary btn-lg">Publish Job Live</button>
                   </div>
                 </div>
               </form>
@@ -166,17 +212,17 @@
                         <div class="job-company" id="prevCompany">Company Name</div>
                       </div>
                     </div>
-                    <span class="badge badge-saffron" id="prevType">Walk-in Interview</span>
+                    <span class="badge badge-saffron" id="prevType">Direct Recruitment</span>
                   </div>
                   <div class="job-meta">
                     <span id="prevLocation">&#128205; Location</span>
+                    <span id="prevMode">&#127970; On-site</span>
                     <span id="prevQual">&#127891; Qualification</span>
-                    <span id="prevDate">&#128197; Date</span>
                   </div>
-                  <p class="text-sm text-muted" id="prevDesc">Overview preview appears here as you type...</p>
-                  <div class="tags" id="prevSkills"><span class="tag">ITI / Diploma</span></div>
+                  <p class="text-sm text-muted" id="prevDesc">Detailed description preview...</p>
+                  <div class="tags" id="prevSkills"><span class="tag">Mandatory Skill</span></div>
                   <div class="job-card-footer">
-                    <span class="salary" id="prevSalary">₹22,000 / month</span>
+                    <span class="salary" id="prevSalary">₹25,000 / month</span>
                     <span class="btn btn-primary btn-sm" style="pointer-events:none;">Apply Now</span>
                   </div>
                 </article>
@@ -189,11 +235,10 @@
   </main>
 
   <div id="site-footer"></div>
-  <script src="js/cloud-config.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/cloud-config.js?v=7"></script>
+  <script src="js/app.js?v=7"></script>
   <script>
     HireBridge.renderLayout('employer-post-job');
-
     const org = HireBridge.getCurrentEmployer();
     const isRoot = HireBridge.isSuperuser();
     if (!org && !isRoot) {
@@ -203,6 +248,61 @@
       document.getElementById('jobCompany').value = org ? org.companyName : 'HireBridge Featured Employer';
     }
 
+    const JOB_TEMPLATES = {
+      'iti-drive': {
+        title: 'ITI Campus Placement 2027 — Production & Assembly Operators',
+        dept: 'Production & Shop-Floor Operations',
+        empType: 'Full-Time', type: 'Campus Placement', workMode: 'On-site',
+        category: 'ITI Jobs', qual: 'ITI Pass (Fitter, Electrician, Welder, Machinist)',
+        exp: 'Freshers (0–2 Years)', salary: '₹22,500 – ₹26,000 / month CTC',
+        vacancies: '120 Vacancies', joining: 'Immediate', date: '18 January 2027 (10:00 AM)',
+        skills: 'ITI Technical Trade, Shop-Floor Safety, 5S, Assembly Operations',
+        goodSkills: 'CNC Basics, Quality Inspection',
+        facilities: 'Subsidised Canteen, Bus Transport, PF, ESIC, Shift Allowance',
+        screening: 'Are you willing to work in 8-hour rotational plant shifts?\nDo you hold an NCVT/SCVT ITI pass certificate?',
+        desc: 'Hiring ITI freshers and technicians for automated plant production lines with transparent CTC, safe working conditions, and career progression.'
+      },
+      'dip-maint': {
+        title: 'Diploma Maintenance Engineer — Electrical & Mechanical',
+        dept: 'Plant Maintenance & Utilities',
+        empType: 'Full-Time', type: 'Walk-in Interview', workMode: 'On-site',
+        category: 'Diploma & Degree', qual: 'Diploma in Mechanical, Electrical, or Instrumentation',
+        exp: '2 to 6 Years', salary: '₹32,000 – ₹54,000 / month',
+        vacancies: '15 Vacancies', joining: 'Within 30 Days', date: '22 January 2027',
+        skills: 'Preventive Maintenance, PLC & VFD, Breakdown Analysis, LOTO Safety',
+        goodSkills: 'SAP PM, SCADA, TPM',
+        facilities: 'Medical Insurance, PF, Gratuity, Subsidised Canteen & Transport',
+        screening: 'Do you have hands-on PLC or VFD troubleshooting experience?\nAre you willing to relocate to the plant location?',
+        desc: 'Own preventive and breakdown maintenance across high-speed manufacturing lines, utility compressors, and automated electrical panels.'
+      },
+      'btech-ev': {
+        title: 'Graduate Engineer Trainee (GET) — EV Battery & Power Electronics',
+        dept: 'EV Engineering & Diagnostics',
+        empType: 'Full-Time', type: 'Direct Recruitment', workMode: 'Hybrid',
+        category: 'Diploma & Degree', qual: 'B.E. / B.Tech in Electrical, Electronics, or Mechanical',
+        exp: '0 to 2 Years (Freshers Welcome)', salary: '₹4.2L – ₹6.5L PA',
+        vacancies: '20 Vacancies', joining: 'Immediate / 15 Days', date: '25 January 2027',
+        skills: 'Lithium-Ion Battery, BMS Diagnostics, EV Systems, Testing & QA',
+        goodSkills: 'CAN Bus, MATLAB, Python',
+        facilities: 'Health Insurance, EV Training Academy, Performance Bonus',
+        screening: 'Have you completed B.E./B.Tech in Electrical, Electronics, or Mechanical?\nCan you join within 30 days?',
+        desc: 'Join our fast-growing clean mobility engineering team to test EV battery packs, diagnose BMS faults, and improve pack reliability.'
+      },
+      'civil-site': {
+        title: 'Civil Site Execution & QA/QC Engineer — Industrial / Data Center',
+        dept: 'Civil Construction & Infrastructure',
+        empType: 'Full-Time', type: 'Direct Recruitment', workMode: 'On-site',
+        category: 'Diploma & Degree', qual: 'Diploma / B.E. in Civil Engineering',
+        exp: '3 to 10 Years', salary: '₹40,000 – ₹85,000 / month',
+        vacancies: '12 Vacancies', joining: 'Within 30 Days', date: '28 January 2027',
+        skills: 'Site Execution, Structural QA/QC, BBS Verification, Contractor Management',
+        goodSkills: 'AutoCAD Civil, MS Project, Primavera',
+        facilities: 'Free Bachelor Accommodation, Subsidised Food, PF & Site Allowance',
+        screening: 'Do you have 3+ years experience in structural site execution or QA/QC?\nAre you comfortable with on-site project posting?',
+        desc: 'Supervise RCC structural works, finishing quality checklists, material testing, and contractor billing for mission-critical infrastructure projects.'
+      }
+    };
+
     function getInitials(name) {
       return name.split(' ').filter(Boolean).map((w) => w[0]).slice(0, 2).join('').toUpperCase() || 'IN';
     }
@@ -210,58 +310,85 @@
     function updatePreview() {
       const title = document.getElementById('jobTitle').value.trim() || 'Job Title Preview';
       const company = document.getElementById('jobCompany').value.trim() || 'Company Name';
-      const type = document.getElementById('jobType').value;
-      const qual = document.getElementById('jobQual').value.trim() || 'ITI / Diploma / B.Tech';
-      const loc = document.getElementById('jobLocation').value.trim() || 'India Plant Location';
-      const salary = document.getElementById('jobSalary').value.trim() || '₹22,000 / month';
-      const date = document.getElementById('jobDate').value.trim() || 'Walk-in / Last Date';
-      const desc = document.getElementById('jobDescription').value.trim() || 'Overview preview appears here as you type...';
       const skills = document.getElementById('jobSkills').value.split(',').map((s) => s.trim()).filter(Boolean);
-
       document.getElementById('prevInitials').textContent = getInitials(company);
       document.getElementById('prevTitle').textContent = title;
       document.getElementById('prevCompany').textContent = company;
-      document.getElementById('prevType').textContent = type;
-      document.getElementById('prevLocation').textContent = '📍 ' + loc;
-      document.getElementById('prevQual').textContent = '🎓 ' + qual;
-      document.getElementById('prevDate').textContent = '📅 ' + date;
-      document.getElementById('prevSalary').textContent = salary;
-      document.getElementById('prevDesc').textContent = desc;
-      document.getElementById('prevSkills').innerHTML = (skills.length ? skills : ['ITI / Diploma'])
-        .map((s) => `<span class="tag">${s}</span>`).join('');
+      document.getElementById('prevType').textContent = document.getElementById('jobType').value;
+      document.getElementById('prevLocation').textContent = '📍 ' + (document.getElementById('jobLocation').value.trim() || 'Plant / Office Location');
+      document.getElementById('prevMode').textContent = '🏢 ' + document.getElementById('jobWorkMode').value;
+      document.getElementById('prevQual').textContent = '🎓 ' + (document.getElementById('jobQual').value.trim() || 'Qualification');
+      document.getElementById('prevSalary').textContent = document.getElementById('jobSalary').value.trim() || '₹25,000 / month';
+      document.getElementById('prevDesc').textContent = document.getElementById('jobDescription').value.trim() || 'Detailed description preview...';
+      document.getElementById('prevSkills').innerHTML = (skills.length ? skills : ['Mandatory Skill']).map((s) => `<span class="tag">${s}</span>`).join('');
     }
 
-    ['jobTitle', 'jobCompany', 'jobCategory', 'jobType', 'jobQual', 'jobLocation', 'jobSalary', 'jobDate', 'jobSkills', 'jobDescription'].forEach((id) => {
+    document.querySelectorAll('.job-tpl-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const t = JOB_TEMPLATES[btn.dataset.tpl];
+        if (!t) return;
+        document.getElementById('jobTitle').value = t.title;
+        document.getElementById('jobDept').value = t.dept;
+        document.getElementById('jobEmpType').value = t.empType;
+        document.getElementById('jobType').value = t.type;
+        document.getElementById('jobWorkMode').value = t.workMode;
+        document.getElementById('jobCategory').value = t.category;
+        document.getElementById('jobQual').value = t.qual;
+        document.getElementById('jobMinMaxExp').value = t.exp;
+        document.getElementById('jobSalary').value = t.salary;
+        document.getElementById('jobVacancies').value = t.vacancies;
+        document.getElementById('jobJoining').value = t.joining;
+        document.getElementById('jobDate').value = t.date;
+        document.getElementById('jobSkills').value = t.skills;
+        document.getElementById('jobGoodSkills').value = t.goodSkills;
+        document.getElementById('jobFacilities').value = t.facilities;
+        document.getElementById('jobScreening').value = t.screening;
+        document.getElementById('jobDescription').value = t.desc;
+        updatePreview();
+        HireBridge.showToast('Reusable job template applied! Adjust location & click Publish.');
+      });
+    });
+
+    ['jobTitle', 'jobCompany', 'jobType', 'jobWorkMode', 'jobQual', 'jobLocation', 'jobSalary', 'jobSkills', 'jobDescription'].forEach((id) => {
       const el = document.getElementById(id);
-      if (el) {
-        el.addEventListener('input', updatePreview);
-        el.addEventListener('change', updatePreview);
-      }
+      if (el) { el.addEventListener('input', updatePreview); el.addEventListener('change', updatePreview); }
     });
 
     document.getElementById('postJobForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const company = document.getElementById('jobCompany').value.trim();
       const skills = document.getElementById('jobSkills').value.split(',').map((s) => s.trim()).filter(Boolean);
+      const goodSkills = document.getElementById('jobGoodSkills').value.split(',').map((s) => s.trim()).filter(Boolean);
+      const screeningQuestions = document.getElementById('jobScreening').value.split('\n').map((q) => q.trim()).filter(Boolean);
+
       const newJob = {
         id: 'empjob-' + Date.now(),
         title: document.getElementById('jobTitle').value.trim(),
         company,
         initials: getInitials(company),
-        location: document.getElementById('jobLocation').value.trim(),
-        state: document.getElementById('jobState').value,
+        department: document.getElementById('jobDept').value.trim(),
+        employmentType: document.getElementById('jobEmpType').value,
         type: document.getElementById('jobType').value,
+        workMode: document.getElementById('jobWorkMode').value,
         category: document.getElementById('jobCategory').value,
         qualification: document.getElementById('jobQual').value.trim(),
-        trade: document.getElementById('jobTrade').value.trim() || 'Technical Streams',
+        trade: document.getElementById('jobQual').value.trim(),
+        location: document.getElementById('jobLocation').value.trim(),
+        state: document.getElementById('jobState').value,
+        pinCode: document.getElementById('jobPin').value.trim(),
+        companyType: (org && org.companyType) || 'Manufacturing',
+        experience: document.getElementById('jobMinMaxExp').value.trim(),
         salary: document.getElementById('jobSalary').value.trim(),
-        experience: document.getElementById('jobAge').value.trim() || 'Freshers & Experienced',
         vacancies: document.getElementById('jobVacancies').value.trim() || 'Multiple Posts',
-        ageLimit: document.getElementById('jobAge').value.trim() || '18 to 35 Years',
+        joiningTimeline: document.getElementById('jobJoining').value.trim() || 'Immediate',
         interviewDate: document.getElementById('jobDate').value.trim(),
         posted: 'Just now',
-        skills: skills.length ? skills : [document.getElementById('jobCategory').value, document.getElementById('jobType').value],
+        postedIso: new Date().toISOString(),
+        views: 1,
+        skills,
+        goodToHaveSkills: goodSkills,
         facilities: document.getElementById('jobFacilities').value.trim() || 'Standard Industrial Benefits',
+        screeningQuestions,
         description: document.getElementById('jobDescription').value.trim(),
         sourceUrl: ''
       };

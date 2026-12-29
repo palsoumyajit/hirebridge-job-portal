@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Companies, Employer Branding &amp; Reviews — HireBridge India</title>
+  <link rel="stylesheet" href="css/styles.css?v=7" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main>
+    <section class="page-header">
+      <div class="container flex-between">
+        <div>
+          <span class="eyebrow">Employer Branding &amp; Verified Insights</span>
+          <h1>Company Storefronts, Salary Insights &amp; Employee Reviews</h1>
+          <p>Explore verified Indian employers, plant benefits, active job openings, and honest reviews from workers and engineers.</p>
+        </div>
+        <div class="flex-gap">
+          <select id="companySelector" class="form-control" style="min-width:250px;background:#fff;color:var(--text);"></select>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <!-- Company Branding Banner Card -->
+        <div class="card mb-3" style="border-top:5px solid var(--primary);">
+          <div class="flex-between mb-2">
+            <div class="flex-gap">
+              <div class="company-avatar" id="cpInitials" style="width:64px;height:64px;font-size:1.35rem;">MR</div>
+              <div>
+                <div class="flex-gap">
+                  <h2 id="cpName">Company Name</h2>
+                  <span class="badge badge-green" id="cpKycBadge">&#10003; KYC Verified Employer</span>
+                </div>
+                <p class="text-sm text-muted" id="cpMetaLine"></p>
+              </div>
+            </div>
+            <div class="text-center" style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:0.65rem 1.1rem;">
+              <div style="font-size:1.4rem;font-weight:800;color:#b45309;" id="cpRatingNum">4.5 ★</div>
+              <div class="text-sm text-muted" id="cpReviewCount">0 Reviews</div>
+            </div>
+          </div>
+
+          <p class="text-muted mb-2" id="cpAbout"></p>
+
+          <div class="grid grid-4 mb-2">
+            <div class="stat-card" style="padding:0.85rem;">
+              <div class="text-sm text-light">Company Type</div>
+              <strong id="cpType">MNC / Industrial</strong>
+            </div>
+            <div class="stat-card" style="padding:0.85rem;">
+              <div class="text-sm text-light">Headcount &amp; Founded</div>
+              <strong id="cpSizeFounded">1,000+ &bull; Est. 1984</strong>
+            </div>
+            <div class="stat-card" style="padding:0.85rem;">
+              <div class="text-sm text-light">Headquarters</div>
+              <strong id="cpHq">India</strong>
+            </div>
+            <div class="stat-card" style="padding:0.85rem;">
+              <div class="text-sm text-light">Active Openings</div>
+              <strong id="cpOpenCount">0 Jobs</strong>
+            </div>
+          </div>
+
+          <div>
+            <strong class="text-sm">Culture Highlights &amp; Employee Benefits</strong>
+            <div class="tags mt-1" id="cpBenefits"></div>
+          </div>
+        </div>
+
+        <div class="layout-sidebar-right">
+          <!-- Left: Active Openings & Verified Reviews -->
+          <div class="grid" style="gap:1.5rem;">
+            <div>
+              <h2 class="section-title mb-2">Active Openings at <span id="cpJobsHeading"></span></h2>
+              <div id="cpJobsList" class="grid"></div>
+            </div>
+
+            <div>
+              <h2 class="section-title mb-2">Verified Employee Reviews</h2>
+              <div id="cpReviewsList" class="grid"></div>
+            </div>
+          </div>
+
+          <!-- Right: Write Review Form & Salary Benchmark -->
+          <aside class="grid" style="gap:1.25rem;">
+            <div class="card">
+              <span class="badge badge-blue mb-1">Compensation Snapshot</span>
+              <h3 class="mb-1">Typical Salary Insights</h3>
+              <p class="text-sm text-muted mb-2">Observed monthly compensation ranges across this employer's technical roles:</p>
+              <ul class="feature-list" id="cpSalaryList" style="margin:0;"></ul>
+            </div>
+
+            <div class="card">
+              <h3 class="mb-1">Write a Company Review</h3>
+              <p class="text-sm text-muted mb-2">Help fellow ITI, Diploma &amp; Degree candidates know about work culture, shifts, and facilities.</p>
+              <div id="reviewLoginHint" class="alert alert-info text-sm" style="display:none;">
+                <a href="employee-auth.html" style="text-decoration:underline;font-weight:700;">Sign in as an Employee</a> to submit a verified review.
+              </div>
+              <form id="addReviewForm">
+                <div class="form-group">
+                  <label class="form-label" for="revRating">Overall Rating</label>
+                  <select id="revRating" class="form-control">
+                    <option value="5">★★★★★ (5 — Excellent)</option>
+                    <option value="4">★★★★☆ (4 — Good)</option>
+                    <option value="3">★★★☆☆ (3 — Average)</option>
+                    <option value="2">★★☆☆☆ (2 — Fair)</option>
+                    <option value="1">★☆☆☆☆ (1 — Poor)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="revRole">Your Role / Department</label>
+                  <input type="text" id="revRole" class="form-control" placeholder="e.g. ITI Fitter / Diploma Engineer" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="revPros">Pros (Culture, Salary, Facilities) *</label>
+                  <textarea id="revPros" class="form-control" style="min-height:70px;" required></textarea>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="revCons">Cons / Things to Know *</label>
+                  <textarea id="revCons" class="form-control" style="min-height:70px;" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;">Submit Review</button>
+              </form>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+  <script src="js/cloud-config.js?v=7"></script>
+  <script src="js/app.js?v=7"></script>
+  <script>
+    HireBridge.renderLayout('company-profile');
+
+    const selector = document.getElementById('companySelector');
+    let activeCompanyName = '';
+
+    function getAllCompanies() {
+      const st = HireBridge.getState();
+      const map = new Map();
+      (st.employers || []).forEach((o) => {
+        map.set(o.companyName, {
+          name: o.companyName,
+          initials: o.initials || 'CO',
+          industry: o.industry,
+          companyType: o.companyType || 'Manufacturing',
+          size: o.companySize,
+          founded: o.foundedYear || '2010',
+          hq: o.hqAddress || o.location,
+          about: o.aboutUs || `${o.companyName} is a verified employer on HireBridge India.`,
+          benefits: o.benefits || ['PF & Medical Insurance', 'Canteen & Shift Benefits', 'Safe Plant Campus'],
+          verified: o.verified
+        });
+      });
+      (st.jobs || []).forEach((j) => {
+        if (!map.has(j.company)) {
+          map.set(j.company, {
+            name: j.company,
+            initials: j.initials || 'IN',
+            industry: j.category + ' Hiring',
+            companyType: j.companyType || 'Indian Industrial Enterprise',
+            size: '500+ Employees',
+            founded: 'Established Indian Employer',
+            hq: j.location,
+            about: `${j.company} actively recruits ITI, Diploma, and Degree engineering talent across India via walk-in interviews, campus placements, and direct technical drives.`,
+            benefits: (j.facilities || 'PF, Canteen, Technical Training').split(',').map((s) => s.trim()).filter(Boolean),
+            verified: true
+          });
+        }
+      });
+      return Array.from(map.values());
+    }
+
+    function renderCompanyPage() {
+      const companies = getAllCompanies();
+      const paramComp = new URLSearchParams(window.location.search).get('company');
+      if (!activeCompanyName) {
+        const match = paramComp ? companies.find((c) => c.name.toLowerCase() === paramComp.toLowerCase()) : null;
+        activeCompanyName = match ? match.name : (companies[0] ? companies[0].name : '');
+      }
+
+      selector.innerHTML = companies.map((c) =>
+        `<option value="${c.name.replace(/"/g, '&quot;')}" ${c.name === activeCompanyName ? 'selected' : ''}>${c.name}</option>`
+      ).join('');
+
+      const comp = companies.find((c) => c.name === activeCompanyName) || companies[0];
+      if (!comp) return;
+
+      const jobs = HireBridge.getJobs().filter((j) => j.company === comp.name);
+      const reviews = HireBridge.getCompanyReviews(comp.name);
+      const avgRating = reviews.length
+        ? (reviews.reduce((sum, r) => sum + Number(r.rating || 4), 0) / reviews.length).toFixed(1)
+        : '4.4';
+
+      document.getElementById('cpInitials').textContent = comp.initials;
+      document.getElementById('cpName').textContent = comp.name;
+      document.getElementById('cpKycBadge').textContent = comp.verified ? '✓ KYC Verified Employer' : 'Verification Pending';
+      document.getElementById('cpMetaLine').textContent = `${comp.industry} • ${comp.hq}`;
+      document.getElementById('cpRatingNum').textContent = `${avgRating} ★`;
+      document.getElementById('cpReviewCount').textContent = `${reviews.length} Review${reviews.length === 1 ? '' : 's'}`;
+      document.getElementById('cpAbout').textContent = comp.about;
+      document.getElementById('cpType').textContent = comp.companyType;
+      document.getElementById('cpSizeFounded').textContent = `${comp.size} • ${comp.founded}`;
+      document.getElementById('cpHq').textContent = comp.hq;
+      document.getElementById('cpOpenCount').textContent = `${jobs.length} Active Role${jobs.length === 1 ? '' : 's'}`;
+      document.getElementById('cpBenefits').innerHTML = comp.benefits.map((b) => `<span class="tag" style="background:var(--accent-light);color:#047857;">&#10003; ${b}</span>`).join('');
+      document.getElementById('cpJobsHeading').textContent = comp.name;
+
+      document.getElementById('cpJobsList').innerHTML = jobs.length
+        ? jobs.map((j) => `
+            <div class="card">
+              <div class="flex-between mb-1">
+                <div>
+                  <h3>${j.title}</h3>
+                  <p class="text-sm text-muted">&#128205; ${j.location} &bull; ${j.workMode || 'On-site'}</p>
+                </div>
+                <span class="badge badge-blue">${j.type}</span>
+              </div>
+              <p class="text-sm text-muted mb-2">${j.description}</p>
+              <div class="flex-between">
+                <span class="salary">${j.salary}</span>
+                <a href="index.html" class="btn btn-primary btn-sm">View &amp; Apply on Job Board &rarr;</a>
+              </div>
+            </div>
+          `).join('')
+        : `<div class="card text-muted text-sm">No open jobs listed under this exact company name right now. Check the <a href="index.html" style="color:var(--primary);text-decoration:underline;">Job Board</a> for partner plant openings.</div>`;
+
+      document.getElementById('cpSalaryList').innerHTML = jobs.length
+        ? jobs.map((j) => `<li>&#128176; <span><strong>${j.qualification || j.category}:</strong> ${j.salary}</span></li>`).join('')
+        : '<li>&#128176; ITI / Apprentice: ₹15,500 – ₹25,500 / mo</li><li>&#128176; Diploma / B.Tech: ₹26,000 – ₹68,000 / mo</li>';
+
+      document.getElementById('cpReviewsList').innerHTML = reviews.length
+        ? reviews.map((r) => `
+            <div class="card">
+              <div class="flex-between mb-1">
+                <div>
+                  <strong>${r.authorName}</strong> <span class="text-sm text-muted">&bull; ${r.authorRole}</span>
+                </div>
+                <span class="stars">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</span>
+              </div>
+              <p class="text-sm mb-1"><strong style="color:#047857;">Pros:</strong> <span class="text-muted">${r.pros}</span></p>
+              <p class="text-sm mb-1"><strong style="color:#b45309;">Cons:</strong> <span class="text-muted">${r.cons}</span></p>
+              <small class="text-light">Posted on ${r.date}</small>
+            </div>
+          `).join('')
+        : `<div class="card text-muted text-sm">No employee reviews yet for ${comp.name}. Be the first to share your experience!</div>`;
+
+      const emp = HireBridge.getCurrentEmployee();
+      document.getElementById('reviewLoginHint').style.display = emp ? 'none' : 'block';
+    }
+
+    selector.addEventListener('change', () => {
+      activeCompanyName = selector.value;
+      renderCompanyPage();
+    });
+
+    document.getElementById('addReviewForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const res = HireBridge.addCompanyReview(
+        activeCompanyName,
+        document.getElementById('revRating').value,
+        document.getElementById('revPros').value,
+        document.getElementById('revCons').value,
+        document.getElementById('revRole').value
+      );
+      if (!res.ok) {
+        HireBridge.showToast(res.error);
+        setTimeout(() => { window.location.href = 'employee-auth.html'; }, 700);
+        return;
+      }
+      e.target.reset();
+      HireBridge.showToast('Verified company review published live!');
+      renderCompanyPage();
+    });
+
+    HireBridge.onLiveUpdate(renderCompanyPage);
+    renderCompanyPage();
+  </script>
+</body>
+</html>

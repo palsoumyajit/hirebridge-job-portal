@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>My Employee Profile, Resume Auto-Fill &amp; Templates — HireBridge India</title>
-  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/styles.css?v=7" />
 </head>
 <body>
   <div id="site-header"></div>
@@ -40,7 +40,13 @@
           <!-- Left Live Profile Summary Card -->
           <aside class="grid no-print" style="gap:1.25rem;">
             <div class="card text-center">
-              <div class="avatar-lg" id="profInitials" style="margin:0 auto 0.9rem;">EM</div>
+              <div id="profAvatarWrap" style="margin:0 auto 0.9rem;">
+                <div class="avatar-lg" id="profInitials" style="margin:0 auto;">EM</div>
+              </div>
+              <label class="btn btn-outline btn-sm mb-2" style="cursor:pointer;">
+                &#128247; Upload Photo
+                <input type="file" id="profPhotoInput" accept="image/*" style="display:none;" />
+              </label>
               <h2 id="profName"></h2>
               <p class="text-muted text-sm" id="profTitle"></p>
               <div class="mt-1 flex-gap" style="justify-content:center;">
@@ -81,9 +87,10 @@
           <div>
             <div class="tabs no-print" id="profileSectionTabs">
               <button type="button" class="tab-btn active" data-sec="resume">&#128196; Resume Auto-Fetch</button>
-              <button type="button" class="tab-btn" data-sec="basic">&#128100; Basic &amp; Summary</button>
+              <button type="button" class="tab-btn" data-sec="basic">&#128100; Basic &amp; Contact</button>
               <button type="button" class="tab-btn" data-sec="education">&#127891; Education &amp; Trade</button>
-              <button type="button" class="tab-btn" data-sec="experience">&#128188; Experience &amp; Skills</button>
+              <button type="button" class="tab-btn" data-sec="experience">&#128188; Experience, Skills &amp; Links</button>
+              <button type="button" class="tab-btn" data-sec="privacy">&#128274; Preferences &amp; Privacy</button>
               <button type="button" class="tab-btn" data-sec="templates">&#10024; Auto-Templates &amp; PDF</button>
             </div>
 
@@ -162,8 +169,11 @@
                     <input type="text" id="inpCity" class="form-control" required />
                   </div>
                   <div class="form-group">
-                    <label class="form-label" for="inpState">State *</label>
-                    <input type="text" id="inpState" class="form-control" required />
+                    <label class="form-label" for="inpState">State &amp; PIN Code *</label>
+                    <div class="flex-gap" style="flex-wrap:nowrap;">
+                      <input type="text" id="inpState" class="form-control" placeholder="State" required />
+                      <input type="text" id="inpPinCode" class="form-control" style="max-width:120px;" maxlength="6" placeholder="PIN Code" />
+                    </div>
                   </div>
                 </div>
                 <div class="form-row">
@@ -172,8 +182,18 @@
                     <input type="text" id="inpExp" class="form-control" placeholder="e.g. Fresher or 3 Years" />
                   </div>
                   <div class="form-group">
-                    <label class="form-label" for="inpSalary">Expected Monthly Salary (₹)</label>
+                    <label class="form-label" for="inpCurrentCtc">Current Annual CTC (Optional)</label>
+                    <input type="text" id="inpCurrentCtc" class="form-control" placeholder="e.g. ₹3.2 LPA or Fresher" />
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="inpSalary">Expected Monthly Salary / CTC (₹)</label>
                     <input type="text" id="inpSalary" class="form-control" placeholder="e.g. ₹28,000 / month" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="inpLanguages">Languages Known (comma separated)</label>
+                    <input type="text" id="inpLanguages" class="form-control" placeholder="e.g. English, Hindi, Marathi, Gujarati" />
                   </div>
                 </div>
                 <div class="form-group">
@@ -275,6 +295,81 @@
                   <button type="button" id="addCertBtn" class="btn btn-outline btn-sm">+ Add Certification</button>
                 </div>
               </div>
+
+              <!-- Portfolio / LinkedIn / GitHub Links -->
+              <div class="card">
+                <h3 class="mb-1">Portfolio, LinkedIn &amp; GitHub Links</h3>
+                <form id="linksSectionForm">
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label class="form-label" for="inpLinkedin">LinkedIn Profile URL</label>
+                      <input type="url" id="inpLinkedin" class="form-control" placeholder="https://linkedin.com/in/yourname" />
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="inpPortfolio">GitHub / Portfolio URL</label>
+                      <input type="url" id="inpPortfolio" class="form-control" placeholder="https://github.com/yourname" />
+                    </div>
+                  </div>
+                  <button type="submit" class="btn btn-outline btn-sm">Save Links</button>
+                </form>
+              </div>
+            </div>
+
+            <!-- SECTION 4.5: Job Preferences & Privacy Controls -->
+            <div id="sec-privacy" class="prof-sec card no-print" style="display:none;">
+              <h3 class="mb-1">Job Preferences, Notice Period &amp; Privacy Controls</h3>
+              <p class="text-sm text-muted mb-2">Control who can discover your profile, hide yourself from your current employer, and save your 1-Click Apply defaults.</p>
+              <form id="privacySectionForm">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="inpNoticePeriod">Official Notice Period</label>
+                    <select id="inpNoticePeriod" class="form-control">
+                      <option value="Immediate">Immediate Joiner</option>
+                      <option value="15 Days">15 Days</option>
+                      <option value="30 Days">30 Days / 1 Month</option>
+                      <option value="60+ Days">60+ Days</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="inpPrefWorkMode">Preferred Work Mode</label>
+                    <select id="inpPrefWorkMode" class="form-control">
+                      <option>On-site</option><option>Hybrid</option><option>Remote</option><option>Any</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="inpPrefRoles">Preferred Job Roles</label>
+                    <input type="text" id="inpPrefRoles" class="form-control" placeholder="e.g. Maintenance Engineer, ITI Fitter, QA/QC" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="inpPrefLocs">Target Cities / States</label>
+                    <input type="text" id="inpPrefLocs" class="form-control" placeholder="e.g. Pune, Bharuch, Ahmedabad" />
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="inpPrefEmpType">Preferred Employment Type</label>
+                    <select id="inpPrefEmpType" class="form-control">
+                      <option>Full-Time</option><option>Apprenticeship</option><option>Contract</option><option>Internship</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="inpHideEmployer">Hide My Profile from Current Employer (Privacy Block)</label>
+                    <input type="text" id="inpHideEmployer" class="form-control" placeholder="e.g. Current Company Name" />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="inpDefaultCover">Default Cover Letter (Used for ⚡ 1-Click Apply)</label>
+                  <textarea id="inpDefaultCover" class="form-control" style="min-height:80px;"></textarea>
+                </div>
+                <div class="grid mb-2" style="gap:0.55rem;">
+                  <label class="flex-gap text-sm" style="cursor:pointer;"><input type="checkbox" id="chkImmediateAvail" /> <strong>Show "Immediately Available" badge to verified employers</strong></label>
+                  <label class="flex-gap text-sm" style="cursor:pointer;"><input type="checkbox" id="chkProfileVisible" /> <strong>Profile Active &amp; Searchable in Employer Talent Directory</strong></label>
+                  <label class="flex-gap text-sm" style="cursor:pointer;"><input type="checkbox" id="chkRelocate" /> <strong>Willing to relocate to other Indian cities/plants</strong></label>
+                </div>
+                <button type="submit" class="btn btn-primary">Save Preferences &amp; Privacy</button>
+              </form>
             </div>
 
             <!-- SECTION 5: Auto-Templates & Live Printable Resume Builder -->
@@ -313,8 +408,8 @@
   <!-- Client-side PDF & DOCX parsing libraries for Resume Auto-Fetch -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-  <script src="js/cloud-config.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/cloud-config.js?v=7"></script>
+  <script src="js/app.js?v=7"></script>
   <script>
     HireBridge.renderLayout('employee-profile');
 
@@ -646,15 +741,20 @@
       ws.style.display = 'grid';
 
       const p = emp;
-      document.getElementById('profInitials').textContent = p.initials || 'EM';
+      const avatarWrap = document.getElementById('profAvatarWrap');
+      if (avatarWrap) {
+        avatarWrap.innerHTML = p.photoDataUrl
+          ? `<img src="${p.photoDataUrl}" class="avatar-img" alt="${p.name}" />`
+          : `<div class="avatar-lg" id="profInitials" style="margin:0 auto;">${p.initials || 'EM'}</div>`;
+      }
       document.getElementById('profName').textContent = p.name;
       document.getElementById('profTitle').textContent = p.title || `${p.qualification} — ${p.trade}`;
-      document.getElementById('profAvailability').textContent = p.availability || 'Immediate';
+      document.getElementById('profAvailability').textContent = p.immediatelyAvailable !== false ? `⚡ ${p.noticePeriod || p.availability || 'Immediate'}` : (p.noticePeriod || p.availability);
       document.getElementById('profQualBadge').textContent = p.qualification;
       document.getElementById('profTrade').textContent = p.trade;
       document.getElementById('profCollege').textContent = p.college || 'Not Added';
       document.getElementById('profPassYear').textContent = [p.passingYear, p.percentage].filter(Boolean).join(' • ') || '—';
-      document.getElementById('profLocation').textContent = p.location;
+      document.getElementById('profLocation').textContent = `${p.location}${p.pinCode ? ` (${p.pinCode})` : ''}`;
       document.getElementById('profEmail').textContent = p.email;
       document.getElementById('profPhone').textContent = p.phone;
       document.getElementById('profExp').textContent = p.experienceYears;
@@ -680,9 +780,24 @@
       document.getElementById('inpAvailability').value = p.availability || 'Immediate';
       document.getElementById('inpCity').value = p.city || '';
       document.getElementById('inpState').value = p.state || '';
+      document.getElementById('inpPinCode').value = p.pinCode || '';
       document.getElementById('inpExp').value = p.experienceYears || '';
+      document.getElementById('inpCurrentCtc').value = p.currentCtc || '';
       document.getElementById('inpSalary').value = p.expectedSalary || '';
+      document.getElementById('inpLanguages').value = (p.languages || ['English', 'Hindi']).join(', ');
       document.getElementById('inpSummary').value = p.summary || '';
+      document.getElementById('inpLinkedin').value = p.linkedinUrl || '';
+      document.getElementById('inpPortfolio').value = p.portfolioUrl || '';
+      document.getElementById('inpNoticePeriod').value = p.noticePeriod || 'Immediate';
+      document.getElementById('inpPrefWorkMode').value = p.preferredWorkMode || 'On-site';
+      document.getElementById('inpPrefRoles').value = p.preferredRoles || '';
+      document.getElementById('inpPrefLocs').value = p.preferredLocations || '';
+      document.getElementById('inpPrefEmpType').value = p.preferredEmploymentType || 'Full-Time';
+      document.getElementById('inpHideEmployer').value = p.hideFromEmployer || '';
+      document.getElementById('inpDefaultCover').value = p.defaultCoverLetter || '';
+      document.getElementById('chkImmediateAvail').checked = p.immediatelyAvailable !== false;
+      document.getElementById('chkProfileVisible').checked = p.profileVisible !== false;
+      document.getElementById('chkRelocate').checked = p.willingToRelocate !== false;
 
       document.getElementById('inpQual').value = p.qualification || 'ITI';
       document.getElementById('inpTrade').value = p.trade || '';
@@ -858,6 +973,32 @@ AutoCAD, PLC, VFD, Preventive Maintenance, 5S, Kaizen, CNC, Industrial Safety, L
       HireBridge.showToast('Resume details auto-fetched and saved to your profile!');
     });
 
+    // Profile Photo Upload (compressed 160px JPEG DataURL for fast Firebase sync)
+    document.getElementById('profPhotoInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      const emp = HireBridge.getCurrentEmployee();
+      if (!file || !emp) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const size = 160;
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          const min = Math.min(img.width, img.height);
+          ctx.drawImage(img, (img.width - min) / 2, (img.height - min) / 2, min, min, 0, 0, size, size);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+          HireBridge.updateEmployeeProfile(emp.id, { photoDataUrl: dataUrl });
+          HireBridge.showToast('Profile photo updated!');
+          renderProfile();
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
     // Save Basic Section
     document.getElementById('basicSectionForm').addEventListener('submit', (e) => {
       e.preventDefault();
@@ -870,13 +1011,49 @@ AutoCAD, PLC, VFD, Preventive Maintenance, 5S, Kaizen, CNC, Industrial Safety, L
         availability: document.getElementById('inpAvailability').value,
         city: document.getElementById('inpCity').value.trim(),
         state: document.getElementById('inpState').value.trim(),
+        pinCode: document.getElementById('inpPinCode').value.trim(),
         experienceYears: document.getElementById('inpExp').value.trim(),
+        currentCtc: document.getElementById('inpCurrentCtc').value.trim(),
         expectedSalary: document.getElementById('inpSalary').value.trim(),
+        languages: document.getElementById('inpLanguages').value.split(',').map((s) => s.trim()).filter(Boolean),
         summary: document.getElementById('inpSummary').value.trim()
       });
       HireBridge.renderLayout('employee-profile');
       renderProfile();
       HireBridge.showToast('Basic profile details saved live!');
+    });
+
+    document.getElementById('linksSectionForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const emp = HireBridge.getCurrentEmployee();
+      if (!emp) return;
+      HireBridge.updateEmployeeProfile(emp.id, {
+        linkedinUrl: document.getElementById('inpLinkedin').value.trim(),
+        portfolioUrl: document.getElementById('inpPortfolio').value.trim()
+      });
+      HireBridge.showToast('LinkedIn & Portfolio links saved!');
+    });
+
+    document.getElementById('privacySectionForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const emp = HireBridge.getCurrentEmployee();
+      if (!emp) return;
+      const notice = document.getElementById('inpNoticePeriod').value;
+      HireBridge.updateEmployeeProfile(emp.id, {
+        noticePeriod: notice,
+        availability: notice,
+        preferredWorkMode: document.getElementById('inpPrefWorkMode').value,
+        preferredRoles: document.getElementById('inpPrefRoles').value.trim(),
+        preferredLocations: document.getElementById('inpPrefLocs').value.trim(),
+        preferredEmploymentType: document.getElementById('inpPrefEmpType').value,
+        hideFromEmployer: document.getElementById('inpHideEmployer').value.trim(),
+        defaultCoverLetter: document.getElementById('inpDefaultCover').value.trim(),
+        immediatelyAvailable: document.getElementById('chkImmediateAvail').checked,
+        profileVisible: document.getElementById('chkProfileVisible').checked,
+        willingToRelocate: document.getElementById('chkRelocate').checked
+      });
+      HireBridge.showToast('Preferences & Privacy controls updated live!');
+      renderProfile();
     });
 
     // Save Education Section

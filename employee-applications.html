@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>My Applications &amp; Live Status — HireBridge India</title>
-  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/styles.css?v=7" />
 </head>
 <body>
   <div id="site-header"></div>
@@ -109,6 +109,14 @@
               </div>
 
               <div class="card">
+                <span class="badge badge-blue mb-1">Active Job Alerts</span>
+                <h3 class="mb-1">Saved Search Alerts</h3>
+                <p class="text-sm text-muted mb-2">Get notified instantly when matching Indian roles post.</p>
+                <div id="myAlertsList" class="grid" style="gap:0.5rem;"></div>
+                <a href="index.html" class="btn btn-soft btn-sm mt-2" style="width:100%;">+ Save New Alert on Job Board</a>
+              </div>
+
+              <div class="card">
                 <h3 class="mb-1">Employee Tools</h3>
                 <div class="grid mt-1" style="gap:0.55rem;">
                   <a href="employee-profile.html" class="btn btn-outline btn-sm">Update My Resume Profile</a>
@@ -146,8 +154,8 @@
   </div>
 
   <div id="site-footer"></div>
-  <script src="js/cloud-config.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/cloud-config.js?v=7"></script>
+  <script src="js/app.js?v=7"></script>
   <script>
     HireBridge.renderLayout('employee-applications');
     let statusFilter = 'all';
@@ -198,6 +206,16 @@
       const filtered = statusFilter === 'all' ? apps : apps.filter((a) => a.status === statusFilter);
       const listEl = document.getElementById('applicationsList');
 
+      function renderPipelineSteps(status) {
+        if (status === 'Rejected') {
+          return `<div class="pipeline-steps"><div class="pipe-step done">Applied</div><div class="pipe-step done">Viewed</div><div class="pipe-step done">Reviewed</div><div class="pipe-step rejected" style="grid-column:span 2;">Not Selected (Rejected)</div></div>`;
+        }
+        const stages = ['Applied', 'Viewed / Review', 'Shortlisted', 'Interview', 'Accepted'];
+        const idxMap = { 'Applied': 0, 'Viewed by Recruiter': 1, 'Under Review': 1, 'Reviewing': 1, 'On Hold': 1, 'Shortlisted': 2, 'Interview Scheduled': 3, 'Accepted': 4, 'Offer': 4 };
+        const cur = idxMap[status] ?? 0;
+        return `<div class="pipeline-steps">${stages.map((lbl, i) => `<div class="pipe-step ${i < cur ? 'done' : i === cur ? 'current' : ''}">${i < cur ? '✓ ' : ''}${lbl}</div>`).join('')}</div>`;
+      }
+
       if (filtered.length === 0) {
         listEl.innerHTML = `<div class="card text-center"><p class="text-muted">You have no applications in this stage yet. <a href="index.html" style="color:var(--primary);text-decoration:underline;">Explore live jobs</a> to apply.</p></div>`;
       } else {
@@ -206,10 +224,14 @@
             <div class="flex-between mb-1">
               <div>
                 <h3>${app.jobTitle}</h3>
-                <p class="text-sm text-muted">${app.company} &bull; ${app.location}</p>
+                <p class="text-sm text-muted"><a href="company-profile.html?company=${encodeURIComponent(app.company)}" style="color:var(--primary);text-decoration:underline;">${app.company}</a> &bull; ${app.location}</p>
               </div>
-              <span class="badge ${HireBridge.statusBadgeClass(app.status)}">${app.status}</span>
+              <div class="flex-gap">
+                ${app.matchScore ? `<span class="match-pill ${app.matchScore >= 80 ? 'match-high' : 'match-mid'}">${app.matchScore}% Match</span>` : ''}
+                <span class="badge ${HireBridge.statusBadgeClass(app.status)}">${app.status}</span>
+              </div>
             </div>
+            ${renderPipelineSteps(app.status)}
             <div style="background:#f8fafc;border-left:3px solid var(--primary);padding:0.65rem 0.85rem;border-radius:6px;margin:0.65rem 0;">
               <div class="text-sm"><strong>Employer Decision / HR Remarks:</strong></div>
               <p class="text-sm text-muted">${app.employerRemark || 'Pending employer review.'}</p>
@@ -218,12 +240,20 @@
             <div class="flex-between text-sm text-light" style="border-top:1px solid var(--border);padding-top:0.7rem;">
               <span>Applied on ${app.appliedDate}</span>
               <div class="flex-gap">
+                ${app.interviewSchedule ? `<button type="button" class="btn btn-soft btn-sm dl-ics-btn" data-id="${app.id}">&#128197; Save Calendar (.ics)</button>` : ''}
                 <button type="button" class="btn btn-primary btn-sm open-emp-chat-btn" data-id="${app.id}">&#128172; Chat with Employer (${HireBridge.getConversation(app.id).length})</button>
                 <button type="button" class="btn btn-danger-outline btn-sm withdraw-btn" data-id="${app.id}">Withdraw</button>
               </div>
             </div>
           </div>
         `).join('');
+
+        document.querySelectorAll('.dl-ics-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const app = apps.find((a) => a.id === btn.dataset.id);
+            if (app && app.interviewSchedule) HireBridge.downloadInterviewICS(app, app.interviewSchedule);
+          });
+        });
 
         document.querySelectorAll('.open-emp-chat-btn').forEach((btn) => {
           btn.addEventListener('click', () => openEmployeeChat(btn.dataset.id));
@@ -233,6 +263,30 @@
           btn.addEventListener('click', () => {
             HireBridge.withdrawApplication(btn.dataset.id);
             HireBridge.showToast('Application withdrawn.');
+            renderAll();
+          });
+        });
+      }
+
+      // Render Job Alerts sidebar
+      const alerts = HireBridge.getMyJobAlerts();
+      const alertsEl = document.getElementById('myAlertsList');
+      if (alertsEl) {
+        alertsEl.innerHTML = alerts.length
+          ? alerts.map((al) => `
+              <div style="background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:0.55rem 0.7rem;" class="flex-between">
+                <div>
+                  <strong class="text-sm">${al.label}</strong>
+                  <div style="font-size:0.72rem;color:var(--text-light);">${al.channel}</div>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm rm-alert-btn" data-id="${al.id}" style="padding:0.15rem 0.45rem;font-size:0.74rem;">&times;</button>
+              </div>
+            `).join('')
+          : '<p class="text-sm text-muted">No saved job alerts yet.</p>';
+        alertsEl.querySelectorAll('.rm-alert-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            HireBridge.deleteJobAlert(btn.dataset.id);
+            HireBridge.showToast('Job alert removed.');
             renderAll();
           });
         });

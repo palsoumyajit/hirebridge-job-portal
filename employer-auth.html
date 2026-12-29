@@ -113,12 +113,33 @@
               </form>
             </div>
 
-            <!-- Employer Sign Up Form -->
+            <!-- Employer Sign Up Form (Strict KYC & Corporate Verification) -->
             <form id="orgSignupForm" style="display:none;">
+              <div class="alert alert-info text-sm">
+                <strong>Business Verification (KYC):</strong> Corporate/MNC accounts must use an official company email domain (personal <code>@gmail.com</code> / <code>@yahoo.com</code> emails are blocked for corporate accounts to prevent fake job scams).
+              </div>
+
               <div class="form-row">
                 <div class="form-group">
-                  <label class="form-label" for="orgCompany">Company / Organization Name *</label>
-                  <input type="text" id="orgCompany" class="form-control" placeholder="e.g. Bharat Precision Works Pvt. Ltd." required />
+                  <label class="form-label" for="orgCompany">Brand / Display Name *</label>
+                  <input type="text" id="orgCompany" class="form-control" placeholder="e.g. Bharat Precision Works" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="orgLegalName">Registered Legal Business Name *</label>
+                  <input type="text" id="orgLegalName" class="form-control" placeholder="e.g. Bharat Precision Works Pvt. Ltd." required />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="orgCompanyType">Company Type *</label>
+                  <select id="orgCompanyType" class="form-control" required>
+                    <option value="MNC">MNC / Corporate Enterprise</option>
+                    <option value="Manufacturing">Manufacturing / Industrial Plant</option>
+                    <option value="Startup">Startup</option>
+                    <option value="SME">SME / MSME</option>
+                    <option value="Recruitment Agency">Recruitment Agency / Consultancy</option>
+                  </select>
                 </div>
                 <div class="form-group">
                   <label class="form-label" for="orgIndustry">Industry Sector *</label>
@@ -137,22 +158,28 @@
 
               <div class="form-row">
                 <div class="form-group">
-                  <label class="form-label" for="orgRecruiter">HR / Recruiter Full Name *</label>
+                  <label class="form-label" for="orgRecruiter">Recruiter Full Name *</label>
                   <input type="text" id="orgRecruiter" class="form-control" placeholder="e.g. Vikram Singh" required />
                 </div>
                 <div class="form-group">
-                  <label class="form-label" for="orgDesignation">Designation *</label>
-                  <input type="text" id="orgDesignation" class="form-control" placeholder="e.g. HR Manager / Plant Recruiter" required />
+                  <label class="form-label" for="orgDesignation">Official Designation &amp; Team Role *</label>
+                  <div class="flex-gap" style="flex-wrap:nowrap;">
+                    <input type="text" id="orgDesignation" class="form-control" placeholder="HR Manager" required />
+                    <select id="orgTeamRole" class="form-control" style="max-width:135px;">
+                      <option>HR Manager</option>
+                      <option>Hiring Lead</option>
+                    </select>
+                  </div>
                 </div>
               </div>
 
               <div class="form-row">
                 <div class="form-group">
-                  <label class="form-label" for="orgEmail">Official Work Email *</label>
-                  <input type="email" id="orgEmail" class="form-control" placeholder="hr@yourcompany.in" required />
+                  <label class="form-label" for="orgEmail">Official Corporate Work Email *</label>
+                  <input type="email" id="orgEmail" class="form-control" placeholder="hr@yourcompany.co.in" required />
                 </div>
                 <div class="form-group">
-                  <label class="form-label" for="orgPhone">HR Mobile Number (+91) *</label>
+                  <label class="form-label" for="orgPhone">Verified HR Mobile (+91) *</label>
                   <input type="tel" id="orgPhone" class="form-control" placeholder="+91 98200 11223" required />
                 </div>
               </div>
@@ -171,7 +198,23 @@
 
               <div class="form-row">
                 <div class="form-group">
-                  <label class="form-label" for="orgCity">Plant / HQ City *</label>
+                  <label class="form-label" for="orgKycType">KYC Verification Proof Type *</label>
+                  <select id="orgKycType" class="form-control" required>
+                    <option value="GSTIN">GSTIN (15-digit India GST)</option>
+                    <option value="CIN">CIN (Certificate of Incorporation)</option>
+                    <option value="Company PAN">Company PAN (10-char)</option>
+                    <option value="MSME / Udyam">MSME / Udyam Registration</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="orgGstin">KYC Registration Number *</label>
+                  <input type="text" id="orgGstin" class="form-control" placeholder="e.g. 24AAACA4589K1Z5" required />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="orgCity">HQ City *</label>
                   <input type="text" id="orgCity" class="form-control" placeholder="e.g. Pune, Bharuch, Manesar" required />
                 </div>
                 <div class="form-group">
@@ -187,11 +230,7 @@
 
               <div class="form-row">
                 <div class="form-group">
-                  <label class="form-label" for="orgGstin">GSTIN / CIN (Optional for Verified Badge)</label>
-                  <input type="text" id="orgGstin" class="form-control" placeholder="e.g. 24AAACA4589K1Z5" />
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="orgSize">Company Size</label>
+                  <label class="form-label" for="orgSize">Employee Headcount</label>
                   <select id="orgSize" class="form-control">
                     <option>1–50 Employees</option>
                     <option>50–250 Employees</option>
@@ -199,14 +238,40 @@
                     <option>1,000+ Employees</option>
                   </select>
                 </div>
+                <div class="form-group">
+                  <label class="form-label" for="orgFounded">Year Founded</label>
+                  <input type="text" id="orgFounded" class="form-control" placeholder="e.g. 2005" />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="orgWebsite">Official Company Website *</label>
+                  <input type="url" id="orgWebsite" class="form-control" placeholder="https://yourcompany.in" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="orgLinkedin">LinkedIn Company Page (Optional)</label>
+                  <input type="url" id="orgLinkedin" class="form-control" placeholder="https://linkedin.com/company/..." />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="orgHqAddress">Headquarters Address</label>
+                  <input type="text" id="orgHqAddress" class="form-control" placeholder="Industrial Estate / Plot / City PIN" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="orgBranches">Branch / Plant Locations</label>
+                  <input type="text" id="orgBranches" class="form-control" placeholder="e.g. Pune, Sanand, Chennai" />
+                </div>
               </div>
 
               <div class="form-group">
-                <label class="form-label" for="orgWebsite">Company Website (Optional)</label>
-                <input type="url" id="orgWebsite" class="form-control" placeholder="https://yourcompany.in" />
+                <label class="form-label" for="orgAbout">About Company (Displayed on Branding Page)</label>
+                <textarea id="orgAbout" class="form-control" style="min-height:80px;" placeholder="Brief company overview, culture highlights, and employee benefits..."></textarea>
               </div>
 
-              <button type="submit" class="btn btn-success btn-lg" style="width:100%;">Create Employer Account</button>
+              <button type="submit" class="btn btn-success btn-lg" style="width:100%;">Verify KYC &amp; Create Employer Account</button>
             </form>
           </div>
         </div>
@@ -333,26 +398,46 @@
     signupForm.addEventListener('submit', (e) => {
       e.preventDefault();
       clearError();
+      const email = document.getElementById('orgEmail').value.trim().toLowerCase();
+      const companyType = document.getElementById('orgCompanyType').value;
+      const freeDomains = ['gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com', 'rediffmail.com'];
+      const domain = (email.split('@')[1] || '').toLowerCase();
+      if (['MNC', 'Manufacturing'].includes(companyType) && freeDomains.includes(domain)) {
+        return showError('Corporate/MNC Employer accounts must use an official company email domain (personal @gmail/@yahoo emails are blocked). For small MSMEs/Consultancies, select SME or Recruitment Agency with valid GSTIN/Udyam proof.');
+      }
+      const kycNum = document.getElementById('orgGstin').value.trim();
+      if (kycNum.length < 8) {
+        return showError('Please enter a valid Business Registration / KYC number (GSTIN, CIN, PAN, or Udyam ID) for employer verification.');
+      }
       const pw = document.getElementById('orgPassword').value;
       if (pw !== document.getElementById('orgConfirmPassword').value) {
         return showError('Passwords do not match.');
       }
       const res = HireBridge.registerEmployer({
         companyName: document.getElementById('orgCompany').value,
+        legalName: document.getElementById('orgLegalName').value,
+        companyType,
         industry: document.getElementById('orgIndustry').value,
         recruiterName: document.getElementById('orgRecruiter').value,
         designation: document.getElementById('orgDesignation').value,
-        email: document.getElementById('orgEmail').value,
+        teamRole: document.getElementById('orgTeamRole').value,
+        email,
         phone: document.getElementById('orgPhone').value,
         password: pw,
+        kycDocType: document.getElementById('orgKycType').value,
+        gstin: kycNum,
         city: document.getElementById('orgCity').value,
         state: document.getElementById('orgState').value,
-        gstin: document.getElementById('orgGstin').value,
         companySize: document.getElementById('orgSize').value,
-        website: document.getElementById('orgWebsite').value
+        foundedYear: document.getElementById('orgFounded').value,
+        website: document.getElementById('orgWebsite').value,
+        linkedinUrl: document.getElementById('orgLinkedin').value,
+        hqAddress: document.getElementById('orgHqAddress').value,
+        branchLocations: document.getElementById('orgBranches').value,
+        aboutUs: document.getElementById('orgAbout').value
       });
       if (!res.ok) return showError(res.error);
-      HireBridge.showToast(`Employer account created for ${res.user.companyName}!`);
+      HireBridge.showToast(`KYC Verified! Employer account created for ${res.user.companyName}.`);
       setTimeout(() => { window.location.href = 'employer-dashboard.html'; }, 500);
     });
     if (new URLSearchParams(window.location.search).get('tab') === 'forgot') {

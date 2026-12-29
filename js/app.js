@@ -85,6 +85,15 @@
       initials: 'MR',
       location: 'Puducherry & Tamil Nadu Plants',
       state: 'Tamil Nadu',
+      pinCode: '605106',
+      workMode: 'On-site',
+      employmentType: 'Full-Time',
+      department: 'Plant Maintenance & Production',
+      companyType: 'MNC',
+      minExp: 0,
+      maxExp: 10,
+      postedIso: '2026-12-28T15:02:27+05:30',
+      views: 412,
       type: 'Walk-in Interview',
       category: 'Diploma & Degree',
       qualification: 'Diploma, BE, B.Tech, B.Sc, M.Sc',
@@ -94,8 +103,14 @@
       vacancies: 'Multiple Posts',
       ageLimit: 'As per Company Norms',
       interviewDate: '9 January 2027 (9:00 AM – 1:00 PM)',
+      joiningTimeline: 'Within 30 Days',
       posted: '28 Dec 2026',
       skills: ['PLC Operation', 'VFD Setup', 'Plant Maintenance', 'Production Planning', 'QA'],
+      goodToHaveSkills: ['TPM', 'SAP PM'],
+      screeningQuestions: [
+        'Are you willing to work in Puducherry or Tamil Nadu manufacturing plants?',
+        'Do you have hands-on experience with PLC/VFD or plant maintenance?'
+      ],
       facilities: 'Manufacturing Plant Benefits, Shift Allowance, Canteen',
       description: 'MRF Ltd., India\'s No.1 tyre manufacturer, is holding a walk-in interview for Engineer and Supervisor roles in Maintenance, Production & Planning, Quality Assurance, and Plant Technical departments.',
       sourceUrl: 'https://sarkaritantra.in/mrf-walk-in-interview-2027-for-diploma-be-b-tech-b-sc-m-sc/'
@@ -365,9 +380,25 @@
         experienceYears: '3 Years',
         city: 'Pune',
         state: 'Maharashtra',
+        pinCode: '411018',
         location: 'Pune, Maharashtra',
         availability: 'Immediate',
+        noticePeriod: 'Immediate',
+        immediatelyAvailable: true,
+        currentCtc: '₹3.1 LPA',
         expectedSalary: '₹32,000 / month',
+        languages: ['English', 'Hindi', 'Marathi'],
+        linkedinUrl: 'https://linkedin.com/in/rohan-deshmukh-mech',
+        portfolioUrl: '',
+        preferredRoles: 'Maintenance Engineer, Production Supervisor',
+        preferredLocations: 'Pune, Mumbai, Bharuch',
+        willingToRelocate: true,
+        preferredWorkMode: 'On-site',
+        preferredEmploymentType: 'Full-Time',
+        hideFromEmployer: 'Precision Auto Components',
+        profileVisible: true,
+        defaultCoverLetter: 'I am a hands-on Diploma Mechanical Engineer ready for immediate plant operations and preventive maintenance roles.',
+        photoDataUrl: '',
         napsId: 'NATS-MH-2023-8841',
         title: 'Diploma Mechanical Maintenance & Production Engineer',
         summary: 'Hands-on mechanical technician & diploma engineer experienced in PLC/VFD basics, preventive plant maintenance, 5S standards, and automotive assembly lines.',
@@ -513,19 +544,33 @@
       {
         id: 'org-demo-1',
         companyName: 'Aarti & Industrial Hiring Desk',
+        legalName: 'Aarti Industries Limited (Speciality Chemicals)',
         initials: 'AI',
         recruiterName: 'Rajesh Mehta',
         designation: 'Senior Talent Acquisition Manager',
+        teamRole: 'HR Manager',
         email: 'hr@aarti-hiring.example.in',
         phone: '+91 98201 44510',
         passwordHash: hashPassword('hr@aarti-hiring.example.in', 'Employer@123'),
         industry: 'Manufacturing, Chemicals & Engineering',
+        companyType: 'MNC',
         companySize: '1,000+ Employees',
+        foundedYear: '1984',
         city: 'Bharuch',
         state: 'Gujarat',
+        hqAddress: 'Zone-4, GIDC Industrial Estate, Jhagadia, Bharuch, Gujarat 393110',
+        branchLocations: 'Vapi, Dahej, Tarapur, Navi Mumbai',
         location: 'Bharuch, Gujarat & Pan-India Plants',
+        kycDocType: 'GSTIN',
         gstin: '24AAACA4589K1Z5',
         website: 'https://sarkaritantra.in/',
+        linkedinUrl: 'https://linkedin.com/company/aarti-industries',
+        aboutUs: 'Leading Indian speciality chemicals and industrial manufacturing employer offering safe plant operations, structured technical growth, subsidised canteens, and comprehensive employee benefits.',
+        benefits: ['Subsidised Canteen & Bus Transport', 'PF, Gratuity & Family Medical Insurance', 'Shift & Overtime Allowances', 'Technical Upskilling & Safety Training'],
+        teamMembers: [
+          { name: 'Rajesh Mehta', role: 'HR Manager', email: 'hr@aarti-hiring.example.in' },
+          { name: 'Deepak Joshi', role: 'Hiring Lead (Plant Maintenance)', email: 'deepak.plant@aarti-hiring.example.in' }
+        ],
         verified: true,
         status: 'Active',
         shortlistedEmployeeIds: ['emp-demo-1', 'emp-demo-6'],
@@ -534,19 +579,32 @@
       {
         id: 'org-demo-2',
         companyName: 'BKT & Automotive Campus Recruiters',
+        legalName: 'Balkrishna Industries Limited (BKT Tyres)',
         initials: 'BK',
         recruiterName: 'Priya Nair',
         designation: 'Campus & Apprenticeship Lead',
+        teamRole: 'Hiring Lead',
         email: 'campus@bkt-hiring.example.in',
         phone: '+91 98112 77320',
         passwordHash: hashPassword('campus@bkt-hiring.example.in', 'Employer@123'),
         industry: 'Automotive, Tyres & EV Manufacturing',
+        companyType: 'MNC',
         companySize: '500–1,000 Employees',
+        foundedYear: '1987',
         city: 'Bhuj',
         state: 'Gujarat',
+        hqAddress: 'BKT Tyre Manufacturing Campus, Bhuj, Kutch, Gujarat 370105',
+        branchLocations: 'Waluj (Aurangabad), Bhiwadi, Chopanki, Deoria Campus Hub',
         location: 'Bhuj, Gujarat & Manesar, Haryana',
+        kycDocType: 'GSTIN',
         gstin: '24AABCB2941E1Z2',
         website: 'https://sarkaritantra.in/',
+        linkedinUrl: 'https://linkedin.com/company/bkt-tires',
+        aboutUs: 'Global off-highway tyre manufacturer conducting pan-India ITI campus placements and NAPS/NATS technical apprenticeships with transparent ₹25,443/month CTC and 8-hour structured shifts.',
+        benefits: ['8-Hour Duty (26 Days/Month)', '₹25,443/mo Transparent CTC', 'Safe Plant Campus & Accommodation Support', 'Annual Performance Bonus'],
+        teamMembers: [
+          { name: 'Priya Nair', role: 'HR Manager', email: 'campus@bkt-hiring.example.in' }
+        ],
         verified: true,
         status: 'Active',
         shortlistedEmployeeIds: ['emp-demo-3'],
@@ -714,7 +772,63 @@
           time: '2026-12-28T16:25:00+05:30'
         }
       ]
-    }
+    },
+    jobAlerts: [
+      {
+        id: 'alert-seed-1',
+        employeeId: 'emp-demo-1',
+        label: 'Diploma Mechanical • Maharashtra / Gujarat',
+        keyword: 'Mechanical',
+        category: 'Diploma & Degree',
+        workMode: '',
+        type: '',
+        channel: 'In-App + Email/WhatsApp Alert',
+        active: true,
+        createdAt: '2026-12-28T10:00:00+05:30'
+      }
+    ],
+    companyReviews: [
+      {
+        id: 'rev-1',
+        companyKey: 'MRF Ltd.',
+        authorName: 'Karthik Subramanian',
+        authorRole: 'Maintenance Engineer (3 yrs)',
+        rating: 5,
+        pros: 'Strong job stability, structured plant safety training, good shift allowances and annual increments.',
+        cons: 'Strict rotational shift discipline during peak production.',
+        date: '2026-12-18'
+      },
+      {
+        id: 'rev-2',
+        companyKey: 'Aarti Industries Ltd.',
+        authorName: 'Prakash Patel',
+        authorRole: 'DCS Operation Executive',
+        rating: 4,
+        pros: 'Modern chemical automation systems, bus transport from Bharuch, good medical coverage and learning curve.',
+        cons: 'Zone-4 industrial plant requires strict PPE compliance at all times.',
+        date: '2026-12-21'
+      },
+      {
+        id: 'rev-3',
+        companyKey: 'BKT Tyres (Balkrishna Industries Ltd.)',
+        authorName: 'Mahesh Yadav',
+        authorRole: 'ITI Technician (Bhuj Plant)',
+        rating: 5,
+        pros: 'Exact ₹25,443 CTC as promised in campus drive, clean canteen, 8-hour shift and great growth for ITI freshers.',
+        cons: 'Bhuj summers are hot, though plant ventilation is well maintained.',
+        date: '2026-12-24'
+      },
+      {
+        id: 'rev-4',
+        companyKey: 'Maruti Suzuki India Ltd. (Project)',
+        authorName: 'Rohit Singh',
+        authorRole: 'NATS Diploma Trainee',
+        rating: 4,
+        pros: 'High monthly earning with overtime, 3x canteen meals & tea, huge brand value on resume.',
+        cons: '12-hour shifts with overtime require high stamina.',
+        date: '2026-12-26'
+      }
+    ]
   };
 
   let stateCache = null;
@@ -848,6 +962,8 @@
         if (remote && remote.version === 2) {
           if (!Array.isArray(remote.notifications)) remote.notifications = clone(DEFAULT_STATE.notifications);
           if (!remote.conversations || typeof remote.conversations !== 'object') remote.conversations = clone(DEFAULT_STATE.conversations);
+          if (!Array.isArray(remote.jobAlerts)) remote.jobAlerts = clone(DEFAULT_STATE.jobAlerts);
+          if (!Array.isArray(remote.companyReviews)) remote.companyReviews = clone(DEFAULT_STATE.companyReviews);
           const local = getState();
           const remoteTs = Date.parse(remote.lastUpdated || 0) || 0;
           const localTs = Date.parse(local.lastUpdated || 0) || 0;
@@ -1066,20 +1182,31 @@
     const newOrg = {
       id: 'org-' + Date.now(),
       companyName: data.companyName.trim(),
+      legalName: (data.legalName || data.companyName).trim(),
       initials,
       recruiterName: data.recruiterName.trim(),
       designation: data.designation.trim() || 'HR Manager',
+      teamRole: data.teamRole || 'HR Manager',
       email,
       phone: data.phone.trim(),
       passwordHash: hashPassword(email, data.password),
       industry: data.industry,
+      companyType: data.companyType || 'Manufacturing',
       companySize: data.companySize || '100–500 Employees',
+      foundedYear: (data.foundedYear || '2018').trim(),
       city: data.city.trim(),
       state: data.state,
+      hqAddress: (data.hqAddress || `${data.city.trim()}, ${data.state}`).trim(),
+      branchLocations: (data.branchLocations || '').trim(),
       location: `${data.city.trim()}, ${data.state}`,
+      kycDocType: data.kycDocType || 'GSTIN',
       gstin: (data.gstin || '').trim().toUpperCase(),
       website: (data.website || '').trim(),
-      verified: Boolean((data.gstin || '').trim()),
+      linkedinUrl: (data.linkedinUrl || '').trim(),
+      aboutUs: (data.aboutUs || `${data.companyName.trim()} is hiring technical and engineering talent across India.`).trim(),
+      benefits: ['PF & Medical Coverage', 'Safe Workplace', 'Career Progression'],
+      teamMembers: [{ name: data.recruiterName.trim(), role: data.teamRole || 'HR Manager', email }],
+      verified: Boolean((data.gstin || '').trim().length >= 8),
       status: 'Active',
       shortlistedEmployeeIds: [],
       createdAt: new Date().toISOString()
@@ -1148,6 +1275,7 @@
       'Offer': 'badge-green',
       'Shortlisted': 'badge-blue',
       'Interview Scheduled': 'badge-purple',
+      'Viewed by Recruiter': 'badge-blue',
       'Under Review': 'badge-amber',
       'Reviewing': 'badge-amber',
       'On Hold': 'badge-saffron',
@@ -1155,6 +1283,67 @@
       'Applied': 'badge-gray'
     };
     return map[status] || 'badge-gray';
+  }
+
+  // Automated AI Match Relevance Scoring (0–100%)
+  function computeMatchScore(job, candidateOrApp) {
+    if (!job || !candidateOrApp) return 72;
+    let score = 45;
+    const jobText = [job.title, job.qualification, job.trade, job.category, job.location, job.state, ...(job.skills || [])]
+      .filter(Boolean).join(' ').toLowerCase();
+
+    const qual = String(candidateOrApp.qualification || '').toLowerCase();
+    if (qual && jobText.includes(qual.split('/')[0].trim())) score += 16;
+
+    const tradeWords = String(candidateOrApp.trade || '').toLowerCase().split(/[\s/,&-]+/).filter((w) => w.length > 2);
+    if (tradeWords.some((w) => jobText.includes(w))) score += 15;
+
+    const candSkills = (candidateOrApp.skills || []).map((s) => s.toLowerCase());
+    if (candSkills.length) {
+      const matched = candSkills.filter((s) => jobText.includes(s)).length;
+      score += Math.min(16, matched * 5);
+    } else if (candidateOrApp.coverNote) {
+      const note = candidateOrApp.coverNote.toLowerCase();
+      const matched = (job.skills || []).filter((s) => note.includes(s.toLowerCase())).length;
+      score += Math.min(14, matched * 5 + 6);
+    }
+
+    const answers = candidateOrApp.screeningAnswers || [];
+    if (answers.length) {
+      const yesCount = answers.filter((a) => /^yes/i.test(String(a.answer || '').trim())).length;
+      score += Math.round((yesCount / answers.length) * 8);
+    } else {
+      score += 5;
+    }
+
+    return Math.max(52, Math.min(99, score));
+  }
+
+  // Generate downloadable .ics Calendar Invite for scheduled interviews
+  function downloadInterviewICS(app, schedule) {
+    const dt = (schedule && schedule.date ? schedule.date.replace(/-/g, '') : '20270109');
+    const tm = (schedule && schedule.time ? schedule.time.replace(/:/g, '') + '00' : '100000');
+    const ics = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//HireBridge India//Interview Scheduler//EN',
+      'BEGIN:VEVENT',
+      `UID:${app.id}@hirebridge.in`,
+      `DTSTAMP:${dt}T${tm}`,
+      `DTSTART:${dt}T${tm}`,
+      `SUMMARY:Interview: ${app.jobTitle} — ${app.company}`,
+      `DESCRIPTION:Candidate: ${app.employeeName} | Mode: ${(schedule && schedule.mode) || 'In-Person'} | Notes: ${(schedule && schedule.notes) || app.employerRemark || ''}`,
+      `LOCATION:${(schedule && schedule.venue) || app.location}`,
+      'END:VEVENT',
+      'END:VCALENDAR'
+    ].join('\r\n');
+    const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `HireBridge-Interview-${app.id}.ics`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
   }
 
   function pushNotification(recipientRole, recipientId, title, body, link) {
@@ -1383,6 +1572,7 @@
             ${employeeNavHtml}
             ${employerNavHtml}
             <a href="pricing.html" class="nav-link ${activePage === 'pricing' ? 'active' : ''}">Pricing</a>
+            <a href="company-profile.html" class="nav-link ${activePage === 'company-profile' ? 'active' : ''}">Companies</a>
             <a href="about.html" class="nav-link ${activePage === 'about' ? 'active' : ''}">About</a>
             <a href="support.html" class="nav-link ${activePage === 'support' ? 'active' : ''}">Support</a>
             <a href="resources.html" class="nav-link ${activePage === 'resources' ? 'active' : ''}">Resources</a>
@@ -1551,8 +1741,33 @@
       if (org) job.ownerEmployerId = org.id;
       st.jobs.unshift(job);
       saveState(st);
+      // Trigger live Job Alerts for matching Employees
+      (st.jobAlerts || []).filter((al) => al.active).forEach((al) => {
+        const hay = [job.title, job.company, job.location, job.state, job.qualification, job.trade, job.workMode, job.type, ...(job.skills || [])]
+          .filter(Boolean).join(' ').toLowerCase();
+        const kwOk = !al.keyword || hay.includes(al.keyword.toLowerCase());
+        const catOk = !al.category || job.category === al.category;
+        const modeOk = !al.workMode || (job.workMode || 'On-site') === al.workMode;
+        if (kwOk && catOk && modeOk) {
+          pushNotification(
+            'employee',
+            al.employeeId,
+            `Job Alert Match: ${job.title}`,
+            `${job.company} posted a new ${job.workMode || 'On-site'} role in ${job.location} matching your alert "${al.label}".`,
+            `index.html`
+          );
+        }
+      });
       logActivity('JOB_POST', actorName || (org ? org.companyName : job.company), `Published new job: ${job.title} (${job.location})`);
       return { ok: true, job };
+    },
+    incrementJobView: (jobId) => {
+      const st = getState();
+      const job = (st.jobs || []).find((j) => j.id === jobId);
+      if (job) {
+        job.views = (job.views || 120) + 1;
+        saveState(st);
+      }
     },
     deleteJob: (jobId, actorName) => {
       if (!getCurrentEmployer() && !isSuperuser()) {
@@ -1628,11 +1843,18 @@
         trade: formDetails.trade || emp.trade || 'Technical',
         experience: formDetails.experience || emp.experienceYears || 'Fresher',
         passingYear: formDetails.passingYear || emp.passingYear || '2026',
-        coverNote: formDetails.coverNote || 'Applied via HireBridge India portal.',
+        noticePeriod: emp.noticePeriod || emp.availability || 'Immediate',
+        expectedSalary: emp.expectedSalary || '',
+        resumeName: emp.resumeFile ? emp.resumeFile.name : 'HireBridge Profile Resume',
+        screeningAnswers: formDetails.screeningAnswers || [],
+        coverNote: formDetails.coverNote || emp.defaultCoverLetter || 'One-Click Applied via HireBridge India profile.',
         appliedDate: new Date().toISOString().slice(0, 10),
         updatedAt: new Date().toISOString(),
         status: 'Applied',
+        matchScore: computeMatchScore(job, { ...emp, screeningAnswers: formDetails.screeningAnswers || [], coverNote: formDetails.coverNote }),
         employerRemark: 'Application received. Waiting for employer screening.',
+        internalNotes: [],
+        interviewSchedule: null,
         reviewedBy: ''
       };
       st.applications.unshift(app);
@@ -1785,6 +2007,155 @@
       return { ok: true, message: msg };
     },
 
+    // Private Internal Recruiter Notes & Team Tags (NEVER visible to employees)
+    addInternalRecruiterNote: (appId, noteText, taggedMember) => {
+      const org = getCurrentEmployer();
+      if (!org && !isSuperuser()) return { ok: false, error: 'Employer login required.' };
+      const st = getState();
+      const app = st.applications.find((a) => a.id === appId);
+      if (!app) return { ok: false, error: 'Application not found.' };
+      app.internalNotes = app.internalNotes || [];
+      app.internalNotes.unshift({
+        id: 'inote-' + Date.now(),
+        author: org ? `${org.recruiterName} (${org.teamRole || 'HR'})` : 'Superuser Root',
+        taggedMember: (taggedMember || '').trim(),
+        text: String(noteText || '').trim(),
+        time: new Date().toISOString()
+      });
+      saveState(st);
+      return { ok: true };
+    },
+    // Integrated Interview Scheduler (updates status, sends chat + live notification, supports .ics calendar export)
+    scheduleInterview: (appId, schedule) => {
+      const org = getCurrentEmployer();
+      if (!org && !isSuperuser()) return { ok: false, error: 'Employer login required.' };
+      const st = getState();
+      const app = st.applications.find((a) => a.id === appId);
+      if (!app) return { ok: false, error: 'Application not found.' };
+      const reviewer = org ? `${org.recruiterName} (${org.companyName})` : 'Superuser Root';
+      app.interviewSchedule = {
+        date: schedule.date,
+        time: schedule.time,
+        mode: schedule.mode || 'In-Person / Walk-in',
+        venue: schedule.venue || app.location,
+        notes: schedule.notes || ''
+      };
+      app.status = 'Interview Scheduled';
+      app.employerRemark = `Interview scheduled on ${schedule.date} at ${schedule.time} (${app.interviewSchedule.mode}) — ${app.interviewSchedule.venue}. ${app.interviewSchedule.notes}`.trim();
+      app.reviewedBy = reviewer;
+      app.updatedAt = new Date().toISOString();
+      st.conversations = st.conversations || {};
+      st.conversations[appId] = st.conversations[appId] || [];
+      st.conversations[appId].push({
+        id: 'msg-' + Date.now(),
+        senderRole: 'employer',
+        senderId: org ? org.id : 'root-admin',
+        senderName: reviewer,
+        text: `📅 Interview Scheduled: ${schedule.date} at ${schedule.time} (${app.interviewSchedule.mode}) | Venue/Link: ${app.interviewSchedule.venue}. ${app.interviewSchedule.notes}`,
+        time: new Date().toISOString()
+      });
+      saveState(st);
+      pushNotification(
+        'employee',
+        app.employeeId,
+        `Interview Scheduled — ${app.company}`,
+        `${app.jobTitle} on ${schedule.date} at ${schedule.time} (${app.interviewSchedule.mode}). Download calendar invite in My Applications!`,
+        `employee-applications.html?chat=${encodeURIComponent(appId)}`
+      );
+      logActivity('INTERVIEW', reviewer, `Scheduled ${app.interviewSchedule.mode} interview for ${app.employeeName} on ${schedule.date}`);
+      return { ok: true, application: app };
+    },
+    // Employee Job Alerts & Saved Searches
+    getMyJobAlerts: () => {
+      const emp = getCurrentEmployee();
+      if (!emp) return [];
+      return (getState().jobAlerts || []).filter((a) => a.employeeId === emp.id);
+    },
+    saveJobAlert: (alertData) => {
+      const emp = getCurrentEmployee();
+      if (!emp) return { ok: false, error: 'Please sign in as an Employee to save Job Alerts.' };
+      const st = getState();
+      st.jobAlerts = st.jobAlerts || [];
+      const newAlert = {
+        id: 'alert-' + Date.now(),
+        employeeId: emp.id,
+        label: alertData.label || 'Custom Job Alert',
+        keyword: alertData.keyword || '',
+        category: alertData.category || '',
+        workMode: alertData.workMode || '',
+        type: alertData.type || '',
+        channel: alertData.channel || 'In-App + Email/WhatsApp',
+        active: true,
+        createdAt: new Date().toISOString()
+      };
+      st.jobAlerts.unshift(newAlert);
+      saveState(st);
+      logActivity('ALERT', `${emp.name} (Employee)`, `Created job alert: "${newAlert.label}"`);
+      return { ok: true, alert: newAlert };
+    },
+    deleteJobAlert: (alertId) => {
+      const emp = getCurrentEmployee();
+      if (!emp) return false;
+      const st = getState();
+      st.jobAlerts = (st.jobAlerts || []).filter((a) => !(a.id === alertId && a.employeeId === emp.id));
+      saveState(st);
+      return true;
+    },
+    // Company Branding & Employee Reviews
+    getCompanyReviews: (companyName) => {
+      const list = getState().companyReviews || [];
+      if (!companyName) return list;
+      const key = companyName.trim().toLowerCase();
+      return list.filter((r) => r.companyKey.toLowerCase().includes(key) || key.includes(r.companyKey.toLowerCase()));
+    },
+    addCompanyReview: (companyKey, rating, pros, cons, roleLabel) => {
+      const emp = getCurrentEmployee();
+      if (!emp) return { ok: false, error: 'Please sign in as an Employee to submit a verified company review.' };
+      const st = getState();
+      st.companyReviews = st.companyReviews || [];
+      st.companyReviews.unshift({
+        id: 'rev-' + Date.now(),
+        companyKey: companyKey.trim(),
+        authorName: emp.name,
+        authorRole: roleLabel || `${emp.qualification} • ${emp.trade}`,
+        rating: Math.max(1, Math.min(5, Number(rating) || 5)),
+        pros: pros.trim(),
+        cons: cons.trim(),
+        date: new Date().toISOString().slice(0, 10)
+      });
+      saveState(st);
+      logActivity('REVIEW', `${emp.name} (Employee)`, `Submitted ${rating}★ company review for ${companyKey}`);
+      return { ok: true };
+    },
+    updateEmployerBranding: (updates) => {
+      const org = getCurrentEmployer();
+      if (!org) return null;
+      const st = getState();
+      const target = st.employers.find((o) => o.id === org.id);
+      if (!target) return null;
+      const allowed = ['companyName', 'legalName', 'companyType', 'companySize', 'foundedYear', 'hqAddress', 'branchLocations', 'website', 'linkedinUrl', 'aboutUs', 'benefits', 'teamMembers', 'teamRole'];
+      allowed.forEach((k) => { if (updates[k] !== undefined) target[k] = updates[k]; });
+      saveState(st);
+      logActivity('BRANDING', target.companyName, 'Updated Employer Branding page & team details');
+      return target;
+    },
+    // Phone OTP Quick Sign-In for Employees
+    loginEmployeeByOtp: (otpInput) => {
+      let pending = null;
+      try { pending = JSON.parse(sessionStorage.getItem('hb_reset_employee') || 'null'); } catch (e) {}
+      if (!pending) return { ok: false, error: 'Request a 6-digit OTP first.' };
+      if (Date.now() > pending.expiresAt) return { ok: false, error: 'OTP expired. Request a new one.' };
+      if (String(otpInput || '').trim() !== pending.otp) return { ok: false, error: 'Incorrect 6-digit OTP.' };
+      const emp = getState().employees.find((e) => e.id === pending.userId);
+      if (!emp) return { ok: false, error: 'Employee account not found.' };
+      if (emp.status === 'Suspended') return { ok: false, error: 'Account suspended.' };
+      try { sessionStorage.removeItem('hb_reset_employee'); } catch (e) {}
+      setSession({ role: 'employee', userId: emp.id, name: emp.name, email: emp.email, loginAt: new Date().toISOString() });
+      logActivity('LOGIN', `${emp.name} (Employee)`, 'Signed in via Phone/Email OTP');
+      return { ok: true, user: emp };
+    },
+    computeMatchScore,
+    downloadInterviewICS,
     // Role-Isolated Forgot Password OTP Flow (Email OR 10-digit Indian Phone for BOTH Employee & Employer)
     requestPasswordReset: (role, identifier) => {
       const st = getState();
@@ -1839,13 +2210,26 @@
       return getState().employees || [];
     },
     getPublicTalentProfiles: () => {
-      if (!getCurrentEmployer() && !isSuperuser()) return [];
+      const org = getCurrentEmployer();
+      const root = isSuperuser();
+      if (!org && !root) return [];
+      const orgNames = org ? [org.companyName, org.legalName].filter(Boolean).map((s) => s.toLowerCase()) : [];
       return (getState().employees || [])
-        .filter((e) => e.status !== 'Suspended')
+        .filter((e) => {
+          if (e.status === 'Suspended') return false;
+          if (!root && e.profileVisible === false) return false;
+          // Enforce Employee "Hide Profile from Current Employer" privacy setting
+          if (!root && e.hideFromEmployer && orgNames.length) {
+            const blocked = e.hideFromEmployer.trim().toLowerCase();
+            if (blocked && orgNames.some((n) => n.includes(blocked) || blocked.includes(n))) return false;
+          }
+          return true;
+        })
         .map((e) => ({
           id: e.id,
           name: e.name,
           initials: e.initials,
+          photoDataUrl: e.photoDataUrl || '',
           title: e.title,
           qualification: e.qualification,
           trade: e.trade,
@@ -1853,15 +2237,23 @@
           experienceYears: e.experienceYears,
           city: e.city,
           state: e.state,
+          pinCode: e.pinCode || '',
           location: e.location,
           availability: e.availability,
+          noticePeriod: e.noticePeriod || e.availability || 'Immediate',
+          immediatelyAvailable: e.immediatelyAvailable !== false,
+          currentCtc: e.currentCtc || '',
           expectedSalary: e.expectedSalary,
+          languages: e.languages || ['English', 'Hindi'],
+          linkedinUrl: e.linkedinUrl || '',
+          portfolioUrl: e.portfolioUrl || '',
+          preferredWorkMode: e.preferredWorkMode || 'On-site',
           napsId: e.napsId ? 'Registered' : 'Not Linked',
           summary: e.summary,
           skills: e.skills || [],
           email: e.email,
           phone: e.phone
-          // Private fields intentionally excluded: passwordHash, savedJobIds, job applications
+          // Private fields excluded: passwordHash, savedJobIds, job applications, hideFromEmployer
         }));
     },
     updateEmployeeProfile: (empId, updates) => {
@@ -1874,8 +2266,12 @@
       if (!emp) return null;
       const safeFields = [
         'name', 'title', 'qualification', 'trade', 'college', 'percentage',
-        'city', 'state', 'phone', 'availability', 'experienceYears',
-        'expectedSalary', 'passingYear', 'napsId', 'skills', 'summary',
+        'city', 'state', 'pinCode', 'phone', 'availability', 'noticePeriod',
+        'immediatelyAvailable', 'currentCtc', 'experienceYears', 'expectedSalary',
+        'passingYear', 'napsId', 'skills', 'languages', 'linkedinUrl', 'portfolioUrl',
+        'preferredRoles', 'preferredLocations', 'willingToRelocate', 'preferredWorkMode',
+        'preferredEmploymentType', 'hideFromEmployer', 'profileVisible',
+        'defaultCoverLetter', 'photoDataUrl', 'summary',
         'experiences', 'certifications', 'templateStyle', 'resumeFile'
       ];
       safeFields.forEach((k) => {

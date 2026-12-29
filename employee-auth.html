@@ -51,8 +51,9 @@
           <!-- Right Auth Card -->
           <div class="card">
             <div class="tabs" id="empAuthTabs">
-              <button type="button" class="tab-btn active" data-tab="login">Employee Login</button>
-              <button type="button" class="tab-btn" data-tab="signup">New Employee Sign Up</button>
+              <button type="button" class="tab-btn active" data-tab="login">Password Login</button>
+              <button type="button" class="tab-btn" data-tab="otp">Phone OTP Login</button>
+              <button type="button" class="tab-btn" data-tab="signup">Sign Up</button>
               <button type="button" class="tab-btn" data-tab="forgot">Forgot Password</button>
             </div>
 
@@ -81,6 +82,26 @@
                 New job seeker? <a href="#" id="goToEmpSignup" style="color:var(--primary);font-weight:600;">Create Free Employee Account</a>
               </p>
             </form>
+
+            <!-- Phone OTP Quick Sign-In -->
+            <div id="empQuickOtpBox" style="display:none;">
+              <form id="empQuickOtpReqForm">
+                <p class="text-sm text-muted mb-2">Fast passwordless sign-in for Indian job seekers using your registered 10-digit mobile number or email.</p>
+                <div class="form-group">
+                  <label class="form-label" for="quickOtpId">Registered Mobile (+91 / 10 digits) or Email *</label>
+                  <input type="text" id="quickOtpId" class="form-control" placeholder="e.g. 9823451029 or rohan.iti@example.in" required />
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;">Send Login OTP</button>
+              </form>
+              <form id="empQuickOtpVerifyForm" style="display:none;margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border);">
+                <div id="empQuickOtpInfo" class="alert alert-info text-sm"></div>
+                <div class="form-group">
+                  <label class="form-label" for="quickOtpCode">Enter 6-Digit Login OTP *</label>
+                  <input type="text" id="quickOtpCode" class="form-control" maxlength="6" placeholder="6-digit OTP" required />
+                </div>
+                <button type="submit" class="btn btn-success" style="width:100%;">Verify OTP &amp; Sign In</button>
+              </form>
+            </div>
 
             <!-- Employee Forgot Password Form -->
             <div id="empForgotBox" style="display:none;">
@@ -233,6 +254,7 @@
     const errBox = document.getElementById('empAuthError');
     const okBox = document.getElementById('empAuthSuccess');
     const loginForm = document.getElementById('empLoginForm');
+    const quickOtpBox = document.getElementById('empQuickOtpBox');
     const signupForm = document.getElementById('empSignupForm');
     const forgotBox = document.getElementById('empForgotBox');
 
@@ -255,9 +277,29 @@
       clearError();
       document.querySelectorAll('#empAuthTabs .tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
       loginForm.style.display = tab === 'login' ? 'block' : 'none';
+      quickOtpBox.style.display = tab === 'otp' ? 'block' : 'none';
       signupForm.style.display = tab === 'signup' ? 'block' : 'none';
       forgotBox.style.display = tab === 'forgot' ? 'block' : 'none';
     }
+
+    document.getElementById('empQuickOtpReqForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      clearError();
+      const res = HireBridge.requestPasswordReset('employee', document.getElementById('quickOtpId').value);
+      if (!res.ok) return showError(res.error);
+      document.getElementById('empQuickOtpInfo').innerHTML =
+        `Login OTP sent to <strong>${res.phone || res.email}</strong>. Code: <strong style="font-size:1.1rem;letter-spacing:0.12em;">${res.otp}</strong>`;
+      document.getElementById('empQuickOtpVerifyForm').style.display = 'block';
+    });
+
+    document.getElementById('empQuickOtpVerifyForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      clearError();
+      const res = HireBridge.loginEmployeeByOtp(document.getElementById('quickOtpCode').value);
+      if (!res.ok) return showError(res.error);
+      HireBridge.showToast(`Signed in via OTP as ${res.user.name}!`);
+      setTimeout(() => { window.location.href = 'employee-profile.html'; }, 450);
+    });
 
     document.querySelectorAll('#empAuthTabs .tab-btn').forEach((btn) => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));

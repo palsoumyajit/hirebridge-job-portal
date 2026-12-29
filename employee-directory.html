@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Employer Talent Directory — HireBridge India</title>
-  <link rel="stylesheet" href="css/styles.css" />
+  <title>Employer Boolean Talent Search — HireBridge India</title>
+  <link rel="stylesheet" href="css/styles.css?v=7" />
 </head>
 <body>
   <div id="site-header"></div>
@@ -13,35 +13,33 @@
     <section class="page-header">
       <div class="container flex-between">
         <div>
-          <span class="eyebrow">Employer Portal &bull; Candidate Discovery</span>
-          <h1>Indian Technical Talent Directory</h1>
-          <p>Employer-only directory to discover public ITI, Diploma, B.E./B.Tech &amp; B.Sc/M.Sc candidate profiles, shortlist talent, and send interview invites.</p>
+          <span class="eyebrow">Employer Portal &bull; Candidate Database Search</span>
+          <h1>Boolean Talent Database Search</h1>
+          <p>Search verified Indian ITI, Diploma &amp; Degree candidates using Boolean keywords (<code>AND</code> / <code>OR</code>), notice period, expected CTC, and state.</p>
         </div>
-        <a href="employer-dashboard.html" class="btn btn-outline" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.25);">&larr; Employer Dashboard</a>
+        <a href="employer-dashboard.html" class="btn btn-outline" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.25);">&larr; ATS Dashboard</a>
       </div>
     </section>
 
     <section class="section">
       <div class="container">
-        <!-- Access Restricted Gate (for Employees & Logged-out Guests) -->
+        <!-- Access Gate -->
         <div id="dirAccessGate" class="card text-center" style="display:none;max-width:650px;margin:1rem auto;padding:2.5rem;">
           <span class="badge badge-red mb-1" id="dirGateBadge">Employer Access Only</span>
           <h2 class="mb-1" id="dirGateTitle">Employer Login Required</h2>
-          <p class="text-muted text-sm mb-2" id="dirGateMessage">
-            Only verified Employers can browse the Talent Directory, shortlist candidates, or send interview invites.
-          </p>
+          <p class="text-muted text-sm mb-2" id="dirGateMessage"></p>
           <div class="flex-gap" style="justify-content:center;" id="dirGateActions"></div>
         </div>
 
-        <!-- Authorized Employer Directory Workspace -->
+        <!-- Authorized Employer Boolean Search Workspace -->
         <div id="dirWorkspace" style="display:none;">
           <div class="alert alert-info text-sm mb-2">
-            <strong>Candidate Privacy Notice:</strong> Employers can view public skills, qualifications, and contact info here. Private candidate activity (such as other jobs a candidate has applied to or saved) is strictly hidden.
+            <strong>Candidate Privacy Enforced:</strong> Profiles hidden from your company or set to Private are excluded automatically. Private candidate data (applied jobs &amp; saved bookmarks) is never shown to employers.
           </div>
 
           <div class="card mb-3">
             <div class="search-bar" style="box-shadow:none;padding:0;">
-              <input type="text" id="talentSearch" placeholder="Search name, trade, skill, or city (e.g. Fitter, PLC, Pune)" />
+              <input type="text" id="talentSearch" placeholder="Boolean search: e.g. PLC AND Mechanical, or Fitter OR Electrician" />
               <select id="talentQual">
                 <option value="">All Qualifications</option>
                 <option value="ITI">ITI</option>
@@ -49,7 +47,18 @@
                 <option value="B.E. / B.Tech">B.E. / B.Tech</option>
                 <option value="B.Sc / M.Sc">B.Sc / M.Sc</option>
               </select>
-              <select id="talentState">
+              <select id="talentNotice">
+                <option value="">Any Notice Period</option>
+                <option value="Immediate">Immediate Joiner</option>
+                <option value="15 Days">15 Days Notice</option>
+                <option value="1 Month">30 Days / 1 Month</option>
+                <option value="60+ Days">60+ Days</option>
+              </select>
+              <button type="button" id="resetTalentBtn" class="btn btn-outline">Reset</button>
+            </div>
+
+            <div class="filter-grid-extended">
+              <select id="talentState" class="form-control">
                 <option value="">All Indian States</option>
                 <option value="Maharashtra">Maharashtra</option>
                 <option value="Gujarat">Gujarat</option>
@@ -58,7 +67,22 @@
                 <option value="Madhya Pradesh">Madhya Pradesh</option>
                 <option value="Tamil Nadu">Tamil Nadu</option>
               </select>
-              <button type="button" id="resetTalentBtn" class="btn btn-outline">Reset</button>
+              <select id="talentMaxSalary" class="form-control">
+                <option value="">Any Expected Salary</option>
+                <option value="25000">Up to ₹25,000 / month</option>
+                <option value="40000">Up to ₹40,000 / month</option>
+                <option value="60000">Up to ₹60,000 / month</option>
+                <option value="100000">Up to ₹1,00,000 / month</option>
+              </select>
+              <select id="talentExp" class="form-control">
+                <option value="">Any Experience</option>
+                <option value="fresher">Fresher (0–1 yr)</option>
+                <option value="mid">2–4 Years</option>
+                <option value="senior">5+ Years</option>
+              </select>
+              <label class="form-control flex-gap" style="cursor:pointer;font-size:0.86rem;">
+                <input type="checkbox" id="onlyImmediateChk" /> Immediately Available Only
+              </label>
             </div>
           </div>
 
@@ -95,7 +119,7 @@
         <tbody id="cmMetaTable"></tbody>
       </table>
       <div class="tags mb-2" id="cmSkills"></div>
-      <p class="text-sm text-light mb-2"><em>Private application history and saved jobs are not visible to employers.</em></p>
+      <p class="text-sm text-light mb-2"><em>Private application history and saved jobs are strictly hidden.</em></p>
       <div class="flex-between" style="border-top:1px solid var(--border);padding-top:0.85rem;">
         <button type="button" class="btn btn-outline btn-sm" id="cmShortlistBtn">Shortlist Candidate</button>
         <button type="button" class="btn btn-primary btn-sm" id="cmContactBtn">Send Walk-in / Interview Invite</button>
@@ -104,13 +128,31 @@
   </div>
 
   <div id="site-footer"></div>
-  <script src="js/cloud-config.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/cloud-config.js?v=7"></script>
+  <script src="js/app.js?v=7"></script>
   <script>
     HireBridge.renderLayout('employee-directory');
     const talentGrid = document.getElementById('talentGrid');
     const candidateModal = document.getElementById('candidateModal');
     let activeCandidate = null;
+
+    function parseMonthlySalaryNum(str) {
+      const m = String(str || '').replace(/,/g, '').match(/\d+/);
+      return m ? Number(m[0]) : 0;
+    }
+
+    function matchesBooleanQuery(haystack, rawQuery) {
+      const q = rawQuery.trim();
+      if (!q) return true;
+      const hay = haystack.toLowerCase();
+      if (/\s+OR\s+/i.test(q)) {
+        return q.split(/\s+OR\s+/i).some((part) => matchesBooleanQuery(hay, part));
+      }
+      if (/\s+AND\s+/i.test(q)) {
+        return q.split(/\s+AND\s+/i).every((part) => hay.includes(part.trim().toLowerCase()));
+      }
+      return hay.includes(q.toLowerCase());
+    }
 
     function renderDirectory() {
       const org = HireBridge.getCurrentEmployer();
@@ -126,20 +168,13 @@
           document.getElementById('dirGateBadge').textContent = 'Access Restricted for Employees';
           document.getElementById('dirGateTitle').textContent = 'Talent Directory is Employer-Only';
           document.getElementById('dirGateMessage').textContent =
-            'As a logged-in Employee, you cannot browse other candidates\' profiles, shortlist applicants, or send interview invites. Use My Profile and My Applications to manage your own job search.';
-          document.getElementById('dirGateActions').innerHTML = `
-            <a href="employee-applications.html" class="btn btn-primary">Go to My Applications</a>
-            <a href="employee-profile.html" class="btn btn-outline">My Employee Profile</a>
-          `;
+            'As a logged-in Employee, you cannot browse other candidates\' profiles, shortlist applicants, or send interview invites.';
+          document.getElementById('dirGateActions').innerHTML = `<a href="employee-applications.html" class="btn btn-primary">My Applications</a><a href="employee-profile.html" class="btn btn-outline">My Profile</a>`;
         } else {
           document.getElementById('dirGateBadge').textContent = 'Employer Credentials Required';
-          document.getElementById('dirGateTitle').textContent = 'Sign In as an Employer to Explore Talent';
-          document.getElementById('dirGateMessage').textContent =
-            'The Talent Directory is restricted to verified Employer accounts. Please sign in with your company credentials to search profiles and shortlist candidates.';
-          document.getElementById('dirGateActions').innerHTML = `
-            <a href="employer-auth.html" class="btn btn-success btn-lg">Employer Login / Sign Up</a>
-            <a href="index.html" class="btn btn-outline">Back to Jobs</a>
-          `;
+          document.getElementById('dirGateTitle').textContent = 'Sign In as an Employer to Search Talent';
+          document.getElementById('dirGateMessage').textContent = 'Please sign in with your verified Employer credentials to search candidates.';
+          document.getElementById('dirGateActions').innerHTML = `<a href="employer-auth.html" class="btn btn-success btn-lg">Employer Login / KYC</a><a href="index.html" class="btn btn-outline">Back to Jobs</a>`;
         }
         return;
       }
@@ -147,24 +182,40 @@
       gate.style.display = 'none';
       ws.style.display = 'block';
 
-      const q = document.getElementById('talentSearch').value.trim().toLowerCase();
+      const q = document.getElementById('talentSearch').value.trim();
       const qual = document.getElementById('talentQual').value;
+      const notice = document.getElementById('talentNotice').value;
       const st = document.getElementById('talentState').value;
+      const maxSal = Number(document.getElementById('talentMaxSalary').value || 0);
+      const expF = document.getElementById('talentExp').value;
+      const immOnly = document.getElementById('onlyImmediateChk').checked;
 
       const all = HireBridge.getPublicTalentProfiles();
       const shortlisted = HireBridge.getShortlistedTalent();
       document.getElementById('shortlistCountBadge').textContent = `Shortlisted: ${shortlisted.length}`;
 
       const filtered = all.filter((cand) => {
-        const hay = [cand.name, cand.title, cand.trade, cand.qualification, cand.location, ...(cand.skills || [])]
-          .filter(Boolean).join(' ').toLowerCase();
-        return (!q || hay.includes(q)) && (!qual || cand.qualification === qual) && (!st || cand.state === st);
+        const hay = [cand.name, cand.title, cand.trade, cand.qualification, cand.location, cand.pinCode, ...(cand.skills || []), ...(cand.languages || [])]
+          .filter(Boolean).join(' ');
+        if (!matchesBooleanQuery(hay, q)) return false;
+        if (qual && cand.qualification !== qual) return false;
+        if (st && cand.state !== st) return false;
+        if (notice && !(cand.noticePeriod || '').toLowerCase().includes(notice.toLowerCase())) return false;
+        if (immOnly && !cand.immediatelyAvailable) return false;
+        if (maxSal && parseMonthlySalaryNum(cand.expectedSalary) > maxSal) return false;
+        if (expF) {
+          const ex = (cand.experienceYears || '').toLowerCase();
+          if (expF === 'fresher' && !/fresher|0|1/.test(ex)) return false;
+          if (expF === 'mid' && !/[2-4]/.test(ex)) return false;
+          if (expF === 'senior' && !/[5-9]|1\d/.test(ex)) return false;
+        }
+        return true;
       });
 
-      document.getElementById('talentResultText').textContent = `Showing ${filtered.length} of ${all.length} public Indian candidate profiles`;
+      document.getElementById('talentResultText').textContent = `Showing ${filtered.length} of ${all.length} visible Indian candidate profiles`;
 
       if (filtered.length === 0) {
-        talentGrid.innerHTML = `<div class="card text-center" style="grid-column:1/-1;padding:2.5rem;"><h3>No candidates match these filters</h3></div>`;
+        talentGrid.innerHTML = `<div class="card text-center" style="grid-column:1/-1;padding:2.5rem;"><h3>No candidates match these Boolean / filter criteria</h3></div>`;
         return;
       }
 
@@ -174,13 +225,13 @@
           <article class="card card-hover job-card">
             <div class="flex-between" style="align-items:flex-start;">
               <div class="flex-gap" style="flex-wrap:nowrap;">
-                <div class="avatar-md">${cand.initials || 'EM'}</div>
+                ${cand.photoDataUrl ? `<img src="${cand.photoDataUrl}" class="avatar-md" style="object-fit:cover;" alt="" />` : `<div class="avatar-md">${cand.initials || 'EM'}</div>`}
                 <div>
                   <h3 class="job-title">${cand.name}</h3>
                   <div class="job-company">${cand.qualification} &bull; ${cand.trade}</div>
                 </div>
               </div>
-              <span class="badge ${cand.availability === 'Immediate' ? 'badge-green' : 'badge-amber'}">${cand.availability}</span>
+              <span class="badge ${cand.immediatelyAvailable ? 'badge-green' : 'badge-amber'}">${cand.noticePeriod}</span>
             </div>
 
             <div class="job-meta">
@@ -216,9 +267,7 @@
       document.querySelectorAll('.view-profile-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           const cand = all.find((e) => e.id === btn.dataset.id);
-          if (!cand) return;
-          activeCandidate = cand;
-          openModal(cand);
+          if (cand) { activeCandidate = cand; openModal(cand); }
         });
       });
     }
@@ -229,15 +278,18 @@
       document.getElementById('cmName').textContent = cand.name;
       document.getElementById('cmTitle').textContent = cand.title || `${cand.qualification} — ${cand.trade}`;
       document.getElementById('cmQual').textContent = `${cand.qualification} (${cand.passingYear || 'N/A'})`;
-      document.getElementById('cmAvail').textContent = cand.availability;
+      document.getElementById('cmAvail').textContent = cand.noticePeriod;
       document.getElementById('cmSalary').textContent = cand.expectedSalary;
       document.getElementById('cmBio').textContent = cand.summary;
       document.getElementById('cmMetaTable').innerHTML = `
         <tr><th>Trade / Branch</th><td>${cand.trade}</td></tr>
-        <tr><th>Location</th><td>${cand.location}</td></tr>
-        <tr><th>Experience</th><td>${cand.experienceYears}</td></tr>
+        <tr><th>Location / PIN</th><td>${cand.location}${cand.pinCode ? ` (${cand.pinCode})` : ''}</td></tr>
+        <tr><th>Experience &amp; Current CTC</th><td>${cand.experienceYears}${cand.currentCtc ? ` • Current CTC: ${cand.currentCtc}` : ''}</td></tr>
+        <tr><th>Preferred Work Mode</th><td>${cand.preferredWorkMode}</td></tr>
+        <tr><th>Languages Known</th><td>${(cand.languages || ['English', 'Hindi']).join(', ')}</td></tr>
         <tr><th>NAPS / NATS Status</th><td>${cand.napsId}</td></tr>
         <tr><th>Recruiter Contact</th><td>${cand.phone} &bull; ${cand.email}</td></tr>
+        ${cand.linkedinUrl ? `<tr><th>LinkedIn / Portfolio</th><td><a href="${cand.linkedinUrl}" target="_blank" rel="noopener" style="color:var(--primary);text-decoration:underline;">View Profile &#8599;</a></td></tr>` : ''}
       `;
       document.getElementById('cmSkills').innerHTML = (cand.skills || []).map((s) => `<span class="tag">${s}</span>`).join('');
       document.getElementById('cmShortlistBtn').textContent = isShort ? 'Remove Shortlist ★' : 'Shortlist Candidate';
@@ -261,13 +313,13 @@
     document.getElementById('closeCandidateModal').addEventListener('click', () => candidateModal.classList.remove('open'));
     candidateModal.addEventListener('click', (e) => { if (e.target === candidateModal) candidateModal.classList.remove('open'); });
 
-    ['talentSearch', 'talentQual', 'talentState'].forEach((id) => {
-      document.getElementById(id).addEventListener(id === 'talentSearch' ? 'input' : 'change', renderDirectory);
+    ['talentSearch', 'talentQual', 'talentNotice', 'talentState', 'talentMaxSalary', 'talentExp', 'onlyImmediateChk'].forEach((id) => {
+      const el = document.getElementById(id);
+      el.addEventListener(id === 'talentSearch' ? 'input' : 'change', renderDirectory);
     });
     document.getElementById('resetTalentBtn').addEventListener('click', () => {
-      document.getElementById('talentSearch').value = '';
-      document.getElementById('talentQual').value = '';
-      document.getElementById('talentState').value = '';
+      ['talentSearch', 'talentQual', 'talentNotice', 'talentState', 'talentMaxSalary', 'talentExp'].forEach((id) => { document.getElementById(id).value = ''; });
+      document.getElementById('onlyImmediateChk').checked = false;
       renderDirectory();
     });
 

@@ -4,40 +4,64 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>HireBridge India — Live ITI, Diploma &amp; Degree Jobs 2026–2027</title>
-  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/styles.css?v=7" />
 </head>
 <body>
   <div id="site-header"></div>
 
   <main>
-    <!-- Hero Section -->
+    <!-- Hero Section with Smart Search & Granular Filters -->
     <section class="hero">
       <div class="container">
         <div class="hero-content">
-          <span class="hero-badge">&#127470;&#127475; Live Indian Technical Jobs &bull; Powered by SarkariTantra.in Data</span>
+          <span class="hero-badge">&#127470;&#127475; Live Indian Technical Jobs &bull; Smart Filters &amp; 1-Click Apply</span>
           <h1>Latest ITI, Diploma &amp; Degree Jobs, Walk-In Interviews &amp; Campus Drives</h1>
           <p>
-            Apply online to verified manufacturing, automotive, EV, chemical, pharma &amp; construction openings across India — and track live Employer Accept, Shortlist, Reviewing &amp; Interview updates.
+            Search by role, city/PIN, work mode, experience, or company type — apply in 1 click using your saved profile, save job alerts, and track real-time ATS updates.
           </p>
         </div>
 
-        <form id="jobSearchForm" class="search-bar" aria-label="Search Indian jobs">
-          <input type="text" id="searchKeyword" placeholder="Company, trade, branch, or city (e.g. MRF, ITI Fitter, Gujarat)" />
-          <select id="searchCategory">
-            <option value="">All Qualifications</option>
-            <option value="ITI Jobs">ITI Jobs</option>
-            <option value="ITI & Diploma">ITI &amp; Diploma</option>
-            <option value="Diploma & Degree">Diploma &amp; Degree (BE/B.Tech)</option>
-            <option value="ITI, Diploma & Degree">ITI, Diploma &amp; Degree</option>
-          </select>
-          <select id="searchType">
-            <option value="">All Drive Types</option>
-            <option value="Walk-in Interview">Walk-in Interview</option>
-            <option value="Campus Placement">Campus Placement</option>
-            <option value="Apprenticeship">Apprenticeship (NAPS/NATS)</option>
-            <option value="Direct Recruitment">Direct Recruitment</option>
-          </select>
-          <button type="submit" class="btn btn-primary">Search Jobs</button>
+        <form id="jobSearchForm" aria-label="Search Indian jobs">
+          <div class="search-bar">
+            <input type="text" id="searchKeyword" placeholder="Job role, skill, company, or trade (e.g. MRF, PLC, Fitter)" />
+            <input type="text" id="searchCityPin" placeholder="City, State, or PIN Code (e.g. Pune, Gujarat, 411018)" />
+            <select id="searchCategory">
+              <option value="">All Qualifications</option>
+              <option value="ITI Jobs">ITI Jobs</option>
+              <option value="ITI & Diploma">ITI &amp; Diploma</option>
+              <option value="Diploma & Degree">Diploma &amp; Degree (BE/B.Tech)</option>
+              <option value="ITI, Diploma & Degree">ITI, Diploma &amp; Degree</option>
+            </select>
+            <button type="submit" class="btn btn-primary">Search Jobs</button>
+          </div>
+
+          <div class="filter-grid-extended">
+            <select id="searchType" class="form-control">
+              <option value="">All Drive Types</option>
+              <option value="Walk-in Interview">Walk-in Interview</option>
+              <option value="Campus Placement">Campus Placement</option>
+              <option value="Apprenticeship">Apprenticeship (NAPS/NATS)</option>
+              <option value="Direct Recruitment">Direct Recruitment</option>
+            </select>
+            <select id="searchWorkMode" class="form-control">
+              <option value="">All Work Modes</option>
+              <option value="On-site">On-site (Plant / Office)</option>
+              <option value="Hybrid">Hybrid</option>
+              <option value="Remote">Remote / Virtual</option>
+            </select>
+            <select id="searchExpLevel" class="form-control">
+              <option value="">Any Experience</option>
+              <option value="fresher">Freshers (0–1 yr)</option>
+              <option value="mid">Experienced (2–5 yrs)</option>
+              <option value="senior">Senior (5+ yrs)</option>
+            </select>
+            <select id="searchDatePosted" class="form-control">
+              <option value="">Any Date Posted</option>
+              <option value="1">Last 24 Hours</option>
+              <option value="7">Last 7 Days</option>
+              <option value="30">Last 30 Days</option>
+            </select>
+          </div>
         </form>
       </div>
     </section>
@@ -60,7 +84,7 @@
           </div>
           <div class="stat-card">
             <div class="stat-value" id="statOrgCount">2</div>
-            <div class="stat-label">Active Employers</div>
+            <div class="stat-label">Verified Employers</div>
           </div>
         </div>
       </div>
@@ -75,7 +99,8 @@
             <p class="section-subtitle" id="jobsResultMeta">Loading live job listings...</p>
           </div>
           <div class="flex-gap">
-            <button type="button" id="refreshLiveBtn" class="btn btn-soft btn-sm">&#8635; Sync Live Jobs</button>
+            <button type="button" id="saveAlertBtn" class="btn btn-soft btn-sm">&#128276; Save Search Alert</button>
+            <button type="button" id="refreshLiveBtn" class="btn btn-outline btn-sm">&#8635; Sync Live Jobs</button>
             <button type="button" id="resetFiltersBtn" class="btn btn-outline btn-sm">Reset Filters</button>
             <a href="employer-post-job.html" id="homePostJobCta" class="btn btn-primary btn-sm">+ Post a Job</a>
           </div>
@@ -90,35 +115,35 @@
       <div class="container">
         <div class="section-header">
           <div>
-            <h2 class="section-title">Separate Employee &amp; Employer Portals</h2>
-            <p class="section-subtitle">Dedicated login credentials and live application review workflows built for Indian hiring.</p>
+            <h2 class="section-title">Built for Modern Indian Hiring</h2>
+            <p class="section-subtitle">Low-friction 1-click applications for job seekers; KYC verification, AI match scoring, and ATS pipelines for recruiters.</p>
           </div>
         </div>
 
         <div class="grid grid-2">
           <div class="card">
             <span class="badge badge-blue mb-1">For Employees / Job Seekers</span>
-            <h3 class="mb-1">Apply to ITI, Diploma &amp; Degree Drives</h3>
+            <h3 class="mb-1">Resume Auto-Fill, 1-Click Apply &amp; Job Alerts</h3>
             <p class="text-muted text-sm mb-2">
-              Register with your qualification, trade/branch, passing year &amp; NAPS/NATS ID, apply to walk-in and campus drives, and privately track your own application statuses.
+              Upload your PDF/DOCX resume to auto-populate your profile, set job alerts, check company reviews &amp; salary insights, and track live recruiter statuses.
             </p>
             <div class="flex-gap">
-              <a href="employee-auth.html" class="btn btn-primary btn-sm">Employee Login / Sign Up</a>
-              <a href="employee-profile.html" class="btn btn-outline btn-sm">My Profile</a>
-              <a href="employee-applications.html" class="btn btn-outline btn-sm">My Applications</a>
+              <a href="employee-auth.html" class="btn btn-primary btn-sm">Employee Login / OTP</a>
+              <a href="employee-profile.html" class="btn btn-outline btn-sm">Smart Profile</a>
+              <a href="company-profile.html" class="btn btn-soft btn-sm">Company Reviews</a>
             </div>
           </div>
 
           <div class="card">
             <span class="badge badge-green mb-1">For Employers &amp; Plant HR</span>
-            <h3 class="mb-1">Explore Talent &amp; Review Applicants</h3>
+            <h3 class="mb-1">ATS Kanban, Boolean Search &amp; Interview Scheduler</h3>
             <p class="text-muted text-sm mb-2">
-              Sign in with separate Employer credentials to explore the Talent Directory, publish walk-in or campus drives, and Accept, Shortlist, Reviewing, or Reject candidates.
+              Verify via GSTIN/CIN KYC, post jobs with screening questions, search candidates with Boolean filters, schedule interviews with `.ics` invites, and chat live.
             </p>
             <div class="flex-gap">
-              <a href="employer-auth.html" class="btn btn-success btn-sm">Employer Login / Sign Up</a>
-              <a href="employer-dashboard.html" class="btn btn-outline btn-sm">Employer Dashboard</a>
-              <a href="employee-directory.html" class="btn btn-soft btn-sm">Talent Directory</a>
+              <a href="employer-auth.html" class="btn btn-success btn-sm">Employer Login / KYC</a>
+              <a href="employer-dashboard.html" class="btn btn-outline btn-sm">ATS Dashboard</a>
+              <a href="employee-directory.html" class="btn btn-soft btn-sm">Talent Search</a>
             </div>
           </div>
         </div>
@@ -126,9 +151,9 @@
     </section>
   </main>
 
-  <!-- Full Job Overview Modal (SarkariTantra-style table) -->
+  <!-- Full Job Overview Modal -->
   <div class="modal-backdrop" id="detailModal">
-    <div class="modal" style="max-width:650px;">
+    <div class="modal" style="max-width:660px;">
       <div class="modal-header">
         <div>
           <h3 id="detTitle">Job Details</h3>
@@ -142,16 +167,19 @@
       </table>
       <div class="tags mb-2" id="detSkills"></div>
       <div class="flex-between" style="border-top:1px solid var(--border);padding-top:0.9rem;">
-        <a href="#" id="detSourceLink" target="_blank" rel="noopener" class="text-sm" style="color:var(--primary);text-decoration:underline;">View Original Notice on SarkariTantra.in &#8599;</a>
+        <div class="flex-gap">
+          <a href="#" id="detCompanyLink" class="text-sm" style="color:var(--primary);font-weight:600;">Company Reviews &amp; Profile &rarr;</a>
+          <a href="#" id="detSourceLink" target="_blank" rel="noopener" class="text-sm text-muted" style="text-decoration:underline;">SarkariTantra Notice &#8599;</a>
+        </div>
         <div class="flex-gap">
           <button type="button" class="btn btn-outline btn-sm" id="detCloseBtn">Close</button>
-          <button type="button" class="btn btn-primary btn-sm" id="detApplyBtn">Apply Now</button>
+          <button type="button" class="btn btn-primary btn-sm" id="detApplyBtn">&#9889; Apply Now</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Apply Modal -->
+  <!-- Apply & Pre-Screening Modal -->
   <div class="modal-backdrop" id="applyModal">
     <div class="modal" style="max-width:580px;">
       <div class="modal-header">
@@ -162,58 +190,19 @@
         <button type="button" class="modal-close" id="closeApplyModal">&times;</button>
       </div>
 
-      <div id="applyAuthHint" class="alert alert-info text-sm" style="display:none;">
-        Tip: <a href="employee-auth.html" style="text-decoration:underline;font-weight:700;">Sign in as an Employee</a> to auto-fill your profile &amp; track live employer decisions under My Applications.
-      </div>
-
       <form id="quickApplyForm">
         <input type="hidden" id="applyJobId" />
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label" for="applicantName">Full Name *</label>
-            <input type="text" id="applicantName" class="form-control" required />
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="applicantPhone">Mobile Number (+91) *</label>
-            <input type="tel" id="applicantPhone" class="form-control" placeholder="+91 98765 43210" required />
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label" for="applicantEmail">Email Address *</label>
-            <input type="email" id="applicantEmail" class="form-control" required />
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="applicantQual">Qualification *</label>
-            <select id="applicantQual" class="form-control" required>
-              <option>ITI</option>
-              <option>Diploma</option>
-              <option>B.E. / B.Tech</option>
-              <option>B.Sc / M.Sc</option>
-              <option>10th / 12th Pass</option>
-              <option>Graduate / Other</option>
-            </select>
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label" for="applicantTrade">Trade / Branch *</label>
-            <input type="text" id="applicantTrade" class="form-control" placeholder="e.g. Fitter, Mechanical, Electrical" required />
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="applicantExp">Experience &amp; Passing Year</label>
-            <input type="text" id="applicantExp" class="form-control" placeholder="e.g. Fresher (2025) or 3 Years" />
-          </div>
-        </div>
+        <div class="alert alert-info text-sm" id="applyProfileSummary"></div>
+        <div id="screeningQuestionsBox"></div>
         <div class="form-group">
-          <label class="form-label" for="applicantNote">Cover Note / Walk-in Availability</label>
-          <textarea id="applicantNote" class="form-control" placeholder="Mention your trade/branch highlights, location readiness, and joining availability..."></textarea>
+          <label class="form-label" for="applicantNote">Optional Cover Note</label>
+          <textarea id="applicantNote" class="form-control" style="min-height:80px;" placeholder="Add any note for the recruiter..."></textarea>
         </div>
         <div class="flex-between">
-          <span class="text-sm text-light">Live review by Employer Desk</span>
+          <a href="employee-profile.html" class="text-sm" style="color:var(--primary);">Edit Saved Profile &rarr;</a>
           <div class="flex-gap">
             <button type="button" class="btn btn-outline btn-sm" id="cancelApplyBtn">Cancel</button>
-            <button type="submit" class="btn btn-primary btn-sm">Submit Application</button>
+            <button type="submit" class="btn btn-primary btn-sm">Confirm &amp; Submit Application</button>
           </div>
         </div>
       </form>
@@ -222,8 +211,8 @@
 
   <div id="site-footer"></div>
 
-  <script src="js/cloud-config.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/cloud-config.js?v=7"></script>
+  <script src="js/app.js?v=7"></script>
   <script>
     HireBridge.renderLayout('index');
 
@@ -235,88 +224,129 @@
 
     function openDetailModal(job) {
       selectedJobForModal = job;
+      HireBridge.incrementJobView(job.id);
       document.getElementById('detTitle').textContent = job.title;
       document.getElementById('detCompany').textContent = `${job.company} • ${job.location}`;
       document.getElementById('detDesc').textContent = job.description;
       document.getElementById('detTableBody').innerHTML = `
-        <tr><th>Company Name</th><td>${job.company}</td></tr>
-        <tr><th>Drive / Job Type</th><td><span class="badge badge-blue">${job.type}</span></td></tr>
+        <tr><th>Company &amp; Type</th><td>${job.company} <span class="badge badge-gray">${job.companyType || 'Industrial'}</span></td></tr>
+        <tr><th>Drive / Work Mode</th><td><span class="badge badge-blue">${job.type}</span> <span class="badge badge-green">${job.workMode || 'On-site'}</span></td></tr>
         <tr><th>Qualification</th><td>${job.qualification || job.category}</td></tr>
         <tr><th>Trade / Branch</th><td>${job.trade || 'Technical / Industrial'}</td></tr>
         <tr><th>Vacancies</th><td>${job.vacancies || 'Multiple Posts'}</td></tr>
         <tr><th>Experience</th><td>${job.experience || 'Freshers / Experienced'}</td></tr>
-        <tr><th>Age Limit</th><td>${job.ageLimit || 'As per Company Norms'}</td></tr>
-        <tr><th>Salary / Stipend</th><td><strong>${job.salary}</strong></td></tr>
+        <tr><th>Salary / CTC</th><td><strong>${job.salary}</strong></td></tr>
         <tr><th>Interview / Last Date</th><td>${job.interviewDate || 'Apply ASAP'}</td></tr>
-        <tr><th>Location / Venue</th><td>${job.location}</td></tr>
+        <tr><th>Location / PIN</th><td>${job.location}${job.pinCode ? ` (PIN: ${job.pinCode})` : ''}</td></tr>
         <tr><th>Facilities &amp; Perks</th><td>${job.facilities || 'Standard Benefits'}</td></tr>
+        <tr><th>Joining Timeline</th><td>${job.joiningTimeline || 'Immediate / As per Notice'}</td></tr>
       `;
-      document.getElementById('detSkills').innerHTML = (job.skills || []).map((s) => `<span class="tag">${s}</span>`).join('');
+      document.getElementById('detSkills').innerHTML =
+        (job.skills || []).map((s) => `<span class="tag" style="background:var(--primary-light);color:var(--primary);">Mandatory: ${s}</span>`).join('') +
+        (job.goodToHaveSkills || []).map((s) => `<span class="tag">Good to have: ${s}</span>`).join('');
+      document.getElementById('detCompanyLink').href = `company-profile.html?company=${encodeURIComponent(job.company)}`;
       const srcLink = document.getElementById('detSourceLink');
-      if (job.sourceUrl) {
-        srcLink.href = job.sourceUrl;
-        srcLink.style.display = 'inline';
-      } else {
-        srcLink.style.display = 'none';
-      }
+      if (job.sourceUrl) { srcLink.href = job.sourceUrl; srcLink.style.display = 'inline'; }
+      else { srcLink.style.display = 'none'; }
       detailModal.classList.add('open');
     }
 
-    function openApplyModal(job) {
+    function executeOneClickOrModalApply(job, forceModal) {
       const emp = HireBridge.getCurrentEmployee();
       const org = HireBridge.getCurrentEmployer();
       if (org) {
-        HireBridge.showToast('Employer accounts cannot apply to jobs. Sign in with an Employee account to apply.');
+        HireBridge.showToast('Employer accounts cannot apply to jobs.');
         return;
       }
       if (!emp) {
-        HireBridge.showToast('Please sign in with your Employee account to apply for jobs.');
-        setTimeout(() => { window.location.href = 'employee-auth.html'; }, 750);
+        HireBridge.showToast('Please sign in with your Employee account for 1-Click Apply.');
+        setTimeout(() => { window.location.href = 'employee-auth.html'; }, 700);
         return;
       }
+
+      const hasScreening = Array.isArray(job.screeningQuestions) && job.screeningQuestions.length > 0;
+      if (!hasScreening && !forceModal) {
+        const res = HireBridge.submitApplication(job, {
+          name: emp.name,
+          phone: emp.phone,
+          email: emp.email,
+          qualification: emp.qualification,
+          trade: emp.trade,
+          experience: emp.experienceYears,
+          passingYear: emp.passingYear,
+          coverNote: emp.defaultCoverLetter || 'One-Click Applied using verified HireBridge profile.'
+        });
+        if (!res.ok) return HireBridge.showToast(res.error);
+        HireBridge.showToast(`⚡ 1-Click Applied to ${job.company}! Match Score: ${res.application.matchScore}%`);
+        renderJobs();
+        return;
+      }
+
       document.getElementById('applyJobId').value = job.id;
       document.getElementById('modalJobTitle').textContent = `Apply: ${job.title}`;
       document.getElementById('modalJobCompany').textContent = `${job.company} — ${job.location}`;
-      document.getElementById('applyAuthHint').style.display = 'none';
+      document.getElementById('applyProfileSummary').innerHTML =
+        `Applying with saved profile: <strong>${emp.name}</strong> (${emp.qualification} • ${emp.trade}, ${emp.phone}) &bull; Resume: <strong>${emp.resumeFile ? emp.resumeFile.name : 'HireBridge Profile Resume'}</strong>`;
 
-      document.getElementById('applicantName').value = emp.name;
-      document.getElementById('applicantPhone').value = emp.phone;
-      const emailEl = document.getElementById('applicantEmail');
-      emailEl.value = emp.email;
-      emailEl.readOnly = true;
-      document.getElementById('applicantQual').value = emp.qualification;
-      document.getElementById('applicantTrade').value = emp.trade;
-      document.getElementById('applicantExp').value = `${emp.experienceYears} (${emp.passingYear})`;
-      document.getElementById('applicantNote').value = '';
+      const qBox = document.getElementById('screeningQuestionsBox');
+      if (hasScreening) {
+        qBox.innerHTML = `<div class="mb-2"><strong class="text-sm">Employer Pre-Screening Questions *</strong></div>` +
+          job.screeningQuestions.map((q, idx) => `
+            <div class="form-group">
+              <label class="form-label" for="sq-${idx}">${idx + 1}. ${q}</label>
+              <select id="sq-${idx}" class="form-control sq-answer" data-q="${q.replace(/"/g, '&quot;')}" required>
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+              </select>
+            </div>
+          `).join('');
+      } else {
+        qBox.innerHTML = '';
+      }
+      document.getElementById('applicantNote').value = emp.defaultCoverLetter || '';
       applyModal.classList.add('open');
+    }
+
+    function matchesExperienceFilter(job, expFilter) {
+      if (!expFilter) return true;
+      const text = (job.experience || '').toLowerCase();
+      if (expFilter === 'fresher') return /fresher|0\s*to|0–1|1\s*year/i.test(text);
+      if (expFilter === 'mid') return /[2-5]\s*(to|–|-|\+)|experienced/i.test(text);
+      if (expFilter === 'senior') return /[5-9]\s*(to|–|-|\+)|10|15/i.test(text);
+      return true;
+    }
+
+    function matchesDateFilter(job, daysStr) {
+      if (!daysStr) return true;
+      const days = Number(daysStr);
+      const postedTs = Date.parse(job.postedIso || job.posted || '') || Date.now();
+      return (Date.now() - postedTs) <= days * 86400 * 1000 + 86400 * 1000;
     }
 
     function renderJobs() {
       const keyword = document.getElementById('searchKeyword').value.trim().toLowerCase();
+      const cityPin = document.getElementById('searchCityPin').value.trim().toLowerCase();
       const category = document.getElementById('searchCategory').value;
       const type = document.getElementById('searchType').value;
+      const workMode = document.getElementById('searchWorkMode').value;
+      const expLevel = document.getElementById('searchExpLevel').value;
+      const datePosted = document.getElementById('searchDatePosted').value;
 
       const st = HireBridge.getState();
       const allJobs = st.jobs || [];
       const savedIds = HireBridge.getSavedJobIds();
       const emp = HireBridge.getCurrentEmployee();
       const org = HireBridge.getCurrentEmployer();
+
       const postCta = document.getElementById('homePostJobCta');
       if (postCta) {
-        if (emp) {
-          postCta.href = 'employee-applications.html';
-          postCta.textContent = 'My Applied Jobs';
-        } else {
-          postCta.href = 'employer-post-job.html';
-          postCta.textContent = '+ Post a Job';
-        }
+        postCta.href = emp ? 'employee-applications.html' : 'employer-post-job.html';
+        postCta.textContent = emp ? 'My Applied Jobs' : '+ Post a Job';
       }
-      const detApplyBtn = document.getElementById('detApplyBtn');
-      if (detApplyBtn) detApplyBtn.style.display = org ? 'none' : 'inline-flex';
+      document.getElementById('saveAlertBtn').style.display = org ? 'none' : 'inline-flex';
+      document.getElementById('detApplyBtn').style.display = org ? 'none' : 'inline-flex';
 
-      const myAppliedIds = emp
-        ? HireBridge.getMyApplications().map((a) => a.jobId)
-        : [];
+      const myAppliedIds = emp ? HireBridge.getMyApplications().map((a) => a.jobId) : [];
 
       document.getElementById('statJobsCount').textContent = allJobs.length;
       document.getElementById('statAppsCount').textContent = (st.applications || []).length;
@@ -324,41 +354,40 @@
       document.getElementById('statOrgCount').textContent = (st.employers || []).length;
 
       const filtered = allJobs.filter((job) => {
-        const hay = [job.title, job.company, job.location, job.state, job.qualification, job.trade, ...(job.skills || [])]
+        const hay = [job.title, job.company, job.qualification, job.trade, job.department, ...(job.skills || [])]
           .filter(Boolean).join(' ').toLowerCase();
-        const matchesKeyword = !keyword || hay.includes(keyword);
-        const matchesCategory = !category || job.category === category;
-        const matchesType = !type || job.type === type;
-        return matchesKeyword && matchesCategory && matchesType;
+        const locHay = [job.location, job.state, job.pinCode].filter(Boolean).join(' ').toLowerCase();
+        return (!keyword || hay.includes(keyword))
+          && (!cityPin || locHay.includes(cityPin))
+          && (!category || job.category === category)
+          && (!type || job.type === type)
+          && (!workMode || (job.workMode || 'On-site') === workMode)
+          && matchesExperienceFilter(job, expLevel)
+          && matchesDateFilter(job, datePosted);
       });
 
       const info = HireBridge.getLiveInfo();
       jobsResultMeta.textContent = `Showing ${filtered.length} of ${allJobs.length} live Indian openings • Mode: ${info.mode}`;
 
       if (filtered.length === 0) {
-        jobsGrid.innerHTML = `
-          <div class="card text-center" style="grid-column:1/-1;padding:2.5rem;">
-            <h3>No matching Indian jobs found</h3>
-            <p class="text-muted text-sm mt-1">Try searching for ITI, Diploma, Gujarat, Maharashtra, MRF, or Maruti Suzuki.</p>
-          </div>
-        `;
+        jobsGrid.innerHTML = `<div class="card text-center" style="grid-column:1/-1;padding:2.5rem;"><h3>No matching Indian jobs found</h3><p class="text-muted text-sm mt-1">Try broadening your filters or save this search as a Job Alert so we notify you when a matching role posts!</p></div>`;
         return;
       }
 
       jobsGrid.innerHTML = filtered.map((job) => {
         const isSaved = savedIds.includes(job.id);
         const isApplied = myAppliedIds.includes(job.id);
+        const matchPct = emp ? HireBridge.computeMatchScore(job, emp) : null;
         const typeBadge = job.type === 'Walk-in Interview' ? 'badge-saffron'
           : job.type === 'Campus Placement' ? 'badge-purple'
           : job.type === 'Apprenticeship' ? 'badge-green' : 'badge-blue';
+        const hasQs = Array.isArray(job.screeningQuestions) && job.screeningQuestions.length > 0;
         const actionRowHtml = org
-          ? `<div class="flex-between"><span class="badge badge-gray">Employer View</span><a href="employer-dashboard.html" class="btn btn-soft btn-sm">Review Applicants</a></div>`
+          ? `<div class="flex-between"><span class="badge badge-gray">Employer View</span><a href="employer-dashboard.html" class="btn btn-soft btn-sm">Open ATS</a></div>`
           : `<div class="flex-between">
-              <button type="button" class="btn btn-outline btn-sm save-job-btn" data-id="${job.id}">
-                ${isSaved ? 'Saved &#9733;' : 'Save Job'}
-              </button>
+              <button type="button" class="btn btn-outline btn-sm save-job-btn" data-id="${job.id}">${isSaved ? 'Saved &#9733;' : 'Save'}</button>
               <button type="button" class="btn ${isApplied ? 'btn-soft' : 'btn-primary'} btn-sm apply-job-btn" data-id="${job.id}" ${isApplied ? 'disabled' : ''}>
-                ${isApplied ? 'Applied &#10003;' : 'Apply Now'}
+                ${isApplied ? 'Applied &#10003;' : (hasQs ? 'Apply (2 Qs)' : '&#9889; 1-Click Apply')}
               </button>
             </div>`;
         return `
@@ -368,7 +397,7 @@
                 <div class="company-avatar">${job.initials || 'IN'}</div>
                 <div>
                   <h3 class="job-title">${job.title}</h3>
-                  <div class="job-company">${job.company}</div>
+                  <a href="company-profile.html?company=${encodeURIComponent(job.company)}" class="job-company" style="color:var(--primary);text-decoration:underline;">${job.company}</a>
                 </div>
               </div>
               <span class="badge ${typeBadge}">${job.type}</span>
@@ -376,6 +405,7 @@
 
             <div class="job-meta">
               <span>&#128205; ${job.location}</span>
+              <span>&#127970; ${job.workMode || 'On-site'}</span>
               <span>&#127891; ${job.qualification || job.category}</span>
               <span>&#128197; ${job.interviewDate || job.posted}</span>
             </div>
@@ -383,6 +413,7 @@
             <p class="text-sm text-muted">${job.description}</p>
 
             <div class="tags">
+              ${matchPct ? `<span class="match-pill ${matchPct >= 80 ? 'match-high' : 'match-mid'}">&#10024; ${matchPct}% Match</span>` : ''}
               <span class="tag" style="background:var(--accent-light);color:#047857;">${job.vacancies || 'Open Posts'}</span>
               ${(job.skills || []).slice(0, 3).map((s) => `<span class="tag">${s}</span>`).join('')}
             </div>
@@ -410,10 +441,10 @@
           const res = HireBridge.toggleSaveJob(btn.dataset.id);
           if (!res.ok) {
             HireBridge.showToast(res.error);
-            setTimeout(() => { window.location.href = 'employee-auth.html'; }, 750);
+            setTimeout(() => { window.location.href = 'employee-auth.html'; }, 700);
             return;
           }
-          HireBridge.showToast(res.saved ? 'Job saved to My Applications.' : 'Removed from saved jobs.');
+          HireBridge.showToast(res.saved ? 'Saved to My Applications!' : 'Removed from saved jobs.');
           renderJobs();
         });
       });
@@ -421,7 +452,7 @@
       document.querySelectorAll('.apply-job-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           const job = HireBridge.getJobs().find((j) => j.id === btn.dataset.id);
-          if (job) openApplyModal(job);
+          if (job) executeOneClickOrModalApply(job, false);
         });
       });
     }
@@ -432,20 +463,35 @@
       document.getElementById('jobs-section').scrollIntoView({ behavior: 'smooth' });
     });
 
-    ['searchCategory', 'searchType'].forEach((id) => {
-      document.getElementById(id).addEventListener('change', renderJobs);
+    ['searchCityPin', 'searchCategory', 'searchType', 'searchWorkMode', 'searchExpLevel', 'searchDatePosted'].forEach((id) => {
+      const el = document.getElementById(id);
+      el.addEventListener(id === 'searchCityPin' ? 'input' : 'change', renderJobs);
     });
 
     document.getElementById('resetFiltersBtn').addEventListener('click', () => {
-      document.getElementById('searchKeyword').value = '';
-      document.getElementById('searchCategory').value = '';
-      document.getElementById('searchType').value = '';
+      ['searchKeyword', 'searchCityPin', 'searchCategory', 'searchType', 'searchWorkMode', 'searchExpLevel', 'searchDatePosted']
+        .forEach((id) => { document.getElementById(id).value = ''; });
       renderJobs();
     });
 
+    document.getElementById('saveAlertBtn').addEventListener('click', () => {
+      const kw = document.getElementById('searchKeyword').value.trim();
+      const city = document.getElementById('searchCityPin').value.trim();
+      const cat = document.getElementById('searchCategory').value;
+      const mode = document.getElementById('searchWorkMode').value;
+      const type = document.getElementById('searchType').value;
+      const label = [kw || city || cat || 'All Indian Jobs', mode, type].filter(Boolean).join(' • ');
+      const res = HireBridge.saveJobAlert({ label, keyword: kw || city, category: cat, workMode: mode, type });
+      if (!res.ok) {
+        HireBridge.showToast(res.error);
+        setTimeout(() => { window.location.href = 'employee-auth.html'; }, 700);
+        return;
+      }
+      HireBridge.showToast(`🔔 Job Alert saved: "${label}"! We'll notify you when matching jobs post.`);
+    });
+
     document.getElementById('refreshLiveBtn').addEventListener('click', async () => {
-      const ok = await HireBridge.syncGitHubLiveJobs(true);
-      if (!ok) HireBridge.showToast('Using current synced SarkariTantra listings.');
+      await HireBridge.syncGitHubLiveJobs(true);
       renderJobs();
     });
 
@@ -453,11 +499,11 @@
     document.getElementById('detCloseBtn').addEventListener('click', () => detailModal.classList.remove('open'));
     document.getElementById('detApplyBtn').addEventListener('click', () => {
       detailModal.classList.remove('open');
-      if (selectedJobForModal) openApplyModal(selectedJobForModal);
+      if (selectedJobForModal) executeOneClickOrModalApply(selectedJobForModal, false);
     });
     detailModal.addEventListener('click', (e) => { if (e.target === detailModal) detailModal.classList.remove('open'); });
 
-    function closeApply() { applyModal.classList.remove('open'); }
+    const closeApply = () => applyModal.classList.remove('open');
     document.getElementById('closeApplyModal').addEventListener('click', closeApply);
     document.getElementById('cancelApplyBtn').addEventListener('click', closeApply);
     applyModal.addEventListener('click', (e) => { if (e.target === applyModal) closeApply(); });
@@ -465,19 +511,26 @@
     document.getElementById('quickApplyForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const job = HireBridge.getJobs().find((j) => j.id === document.getElementById('applyJobId').value);
-      if (!job) return;
+      const emp = HireBridge.getCurrentEmployee();
+      if (!job || !emp) return;
+      const screeningAnswers = Array.from(document.querySelectorAll('.sq-answer')).map((el) => ({
+        question: el.dataset.q,
+        answer: el.value
+      }));
       const res = HireBridge.submitApplication(job, {
-        name: document.getElementById('applicantName').value,
-        phone: document.getElementById('applicantPhone').value,
-        email: document.getElementById('applicantEmail').value,
-        qualification: document.getElementById('applicantQual').value,
-        trade: document.getElementById('applicantTrade').value,
-        experience: document.getElementById('applicantExp').value || 'Fresher',
+        name: emp.name,
+        phone: emp.phone,
+        email: emp.email,
+        qualification: emp.qualification,
+        trade: emp.trade,
+        experience: emp.experienceYears,
+        passingYear: emp.passingYear,
+        screeningAnswers,
         coverNote: document.getElementById('applicantNote').value.trim()
       });
       closeApply();
       if (!res.ok) return HireBridge.showToast(res.error);
-      HireBridge.showToast(`Applied to ${job.company}! Employer can now review your application.`);
+      HireBridge.showToast(`Applied to ${job.company}! AI Match Score: ${res.application.matchScore}%`);
       renderJobs();
     });
 

@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Employer Review Dashboard — HireBridge India</title>
-  <link rel="stylesheet" href="css/styles.css" />
+  <title>Employer ATS Dashboard, Kanban &amp; Analytics — HireBridge India</title>
+  <link rel="stylesheet" href="css/styles.css?v=7" />
 </head>
 <body>
   <div id="site-header"></div>
@@ -13,143 +13,240 @@
     <section class="page-header">
       <div class="container flex-between">
         <div>
-          <span class="eyebrow">Employer Portal &bull; Page 1 of 2</span>
-          <h1>Employer Dashboard &amp; Applicant Authority</h1>
-          <p>Review incoming Indian applications with full authority to Accept, Shortlist, Move to Reviewing, Schedule Interview, Hold, or Reject.</p>
+          <span class="eyebrow">Employer Portal &bull; Applicant Tracking System (ATS)</span>
+          <h1>Employer ATS Dashboard, Scheduler &amp; Analytics</h1>
+          <p>Switch between List &amp; Kanban pipeline views, rank applicants by AI Match Score, schedule interviews with calendar invites, add private team notes, and manage your branding page.</p>
         </div>
         <div class="flex-gap">
-          <a href="employee-directory.html" class="btn btn-outline" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.25);">Browse Talent</a>
-          <a href="employer-post-job.html" class="btn btn-primary">+ Post a Job / Walk-in</a>
+          <a href="employee-directory.html" class="btn btn-outline" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.25);">Boolean Talent Search</a>
+          <a href="employer-post-job.html" class="btn btn-primary">+ Post a Job / Drive</a>
         </div>
       </div>
     </section>
 
     <section class="section">
       <div class="container">
-        <!-- Employer Login Gate -->
+        <!-- Employer Auth Gate -->
         <div id="employerAuthGate" class="card text-center" style="display:none;max-width:640px;margin:1rem auto;padding:2.5rem;">
           <span class="badge badge-saffron mb-1">Employer Credentials Required</span>
           <h2 class="mb-1">Sign In With Your Employer Account</h2>
           <p class="text-muted text-sm mb-2">
-            To protect hiring integrity, only authenticated Employers can Accept, Reject, Shortlist, or Review candidate applications. Employee credentials cannot access this dashboard.
+            Only authenticated Employers can access the ATS pipeline, internal recruiter notes, and hiring analytics.
           </p>
           <div class="flex-gap" style="justify-content:center;">
-            <a href="employer-auth.html" class="btn btn-success btn-lg">Go to Employer Login / Sign Up</a>
+            <a href="employer-auth.html" class="btn btn-success btn-lg">Employer Login / KYC</a>
             <a href="index.html" class="btn btn-outline">Back to Job Board</a>
           </div>
           <p class="text-sm text-light mt-2">Demo Employer: <code>hr@aarti-hiring.example.in</code> / <code>Employer@123</code></p>
         </div>
 
-        <!-- Authorized Employer Dashboard Content -->
+        <!-- Authorized ATS Workspace -->
         <div id="employerWorkspace" style="display:none;">
-          <!-- KPIs -->
+          <!-- Live Hiring Analytics KPI Strip -->
           <div class="stats-grid mb-3">
             <div class="stat-card">
-              <div class="stat-value" id="empStatJobs">0</div>
-              <div class="stat-label">Active Indian Drives</div>
+              <div class="stat-value" id="empStatViews">0</div>
+              <div class="stat-label">Total Job Views</div>
             </div>
             <div class="stat-card">
               <div class="stat-value" id="empStatApplicants">0</div>
               <div class="stat-label">Total Applications</div>
             </div>
             <div class="stat-card">
-              <div class="stat-value" id="empStatPending">0</div>
-              <div class="stat-label">Needs Review / Applied</div>
+              <div class="stat-value" id="empStatConversion">0%</div>
+              <div class="stat-label">Shortlist / Hire Rate</div>
             </div>
             <div class="stat-card">
-              <div class="stat-value" id="empStatAccepted">0</div>
-              <div class="stat-label">Accepted / Shortlisted</div>
+              <div class="stat-value" id="empStatJobs">0</div>
+              <div class="stat-label">Active Open Drives</div>
             </div>
           </div>
 
-          <div class="layout-sidebar">
-            <!-- Company Profile Sidebar -->
-            <aside class="grid" style="gap:1.25rem;">
-              <div class="card">
-                <div class="flex-gap mb-2">
-                  <div class="company-avatar" id="orgInitials" style="width:56px;height:56px;font-size:1.2rem;">AI</div>
-                  <div>
-                    <h3 id="orgName">Company Name</h3>
-                    <span class="badge badge-green" id="orgVerifyBadge">Verified Employer</span>
+          <!-- Employer Main Workspace Tabs -->
+          <div class="tabs mb-3" id="empWorkspaceTabs">
+            <button type="button" class="tab-btn active" data-tab="ats">&#128203; ATS Applicants</button>
+            <button type="button" class="tab-btn" data-tab="jobs">&#128188; Active Jobs</button>
+            <button type="button" class="tab-btn" data-tab="branding">&#127970; Branding &amp; Team Access</button>
+            <button type="button" class="tab-btn" data-tab="analytics">&#128202; Hiring Analytics</button>
+          </div>
+
+          <!-- TAB 1: ATS Applicants (List + Kanban Toggle) -->
+          <div id="etab-ats" class="emp-tab-pane">
+            <div class="flex-between mb-2">
+              <div class="flex-gap">
+                <button type="button" class="btn btn-primary btn-sm" id="viewListBtn">List View</button>
+                <button type="button" class="btn btn-outline btn-sm" id="viewKanbanBtn">Kanban Board</button>
+                <label class="text-sm flex-gap" style="cursor:pointer;">
+                  <input type="checkbox" id="sortAiMatchChk" checked /> Sort by AI Match %
+                </label>
+              </div>
+              <select id="applicantStageFilter" class="form-control" style="max-width:210px;">
+                <option value="all">All Pipeline Stages</option>
+                <option value="Applied">Applied</option>
+                <option value="Viewed by Recruiter">Viewed by Recruiter</option>
+                <option value="Under Review">Under Review</option>
+                <option value="Shortlisted">Shortlisted</option>
+                <option value="Interview Scheduled">Interview Scheduled</option>
+                <option value="On Hold">On Hold</option>
+                <option value="Accepted">Accepted</option>
+                <option value="Rejected">Rejected</option>
+              </select>
+            </div>
+
+            <div id="employerApplicantsList" class="grid"></div>
+            <div id="employerKanbanBoard" class="kanban-board" style="display:none;"></div>
+          </div>
+
+          <!-- TAB 2: Active Jobs -->
+          <div id="etab-jobs" class="emp-tab-pane" style="display:none;">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Job / Drive Title</th>
+                    <th>Work Mode &amp; Location</th>
+                    <th>Salary (₹)</th>
+                    <th>Views &amp; Applicants</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="employerJobsBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- TAB 3: Employer Branding & Team Access -->
+          <div id="etab-branding" class="emp-tab-pane grid grid-2" style="display:none;">
+            <div class="card">
+              <div class="flex-between mb-2">
+                <h3>Employer Branding Storefront</h3>
+                <a href="company-profile.html" id="previewBrandingLink" class="btn btn-soft btn-sm">Preview Public Page &#8599;</a>
+              </div>
+              <form id="brandingForm">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="brName">Brand Name</label>
+                    <input type="text" id="brName" class="form-control" required />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="brType">Company Type</label>
+                    <select id="brType" class="form-control">
+                      <option>MNC</option><option>Manufacturing</option><option>Startup</option><option>SME</option><option>Recruitment Agency</option>
+                    </select>
                   </div>
                 </div>
-                <div class="grid text-sm" style="gap:0.45rem;border-top:1px solid var(--border);padding-top:0.85rem;">
-                  <div><strong>Recruiter:</strong> <span class="text-muted" id="orgRecruiter"></span></div>
-                  <div><strong>Industry:</strong> <span class="text-muted" id="orgIndustry"></span></div>
-                  <div><strong>Location:</strong> <span class="text-muted" id="orgLocation"></span></div>
-                  <div><strong>Email:</strong> <span class="text-muted" id="orgEmail"></span></div>
-                  <div><strong>Mobile:</strong> <span class="text-muted" id="orgPhone"></span></div>
-                  <div><strong>GSTIN:</strong> <span class="text-muted" id="orgGstin"></span></div>
-                </div>
-              </div>
-
-              <div class="card">
-                <h3 class="mb-1">Employer Authority</h3>
-                <p class="text-sm text-muted mb-2">
-                  Every decision button you click updates the candidate's live application status immediately and logs to the real-time feed.
-                </p>
-                <div class="grid" style="gap:0.55rem;">
-                  <a href="employer-post-job.html" class="btn btn-primary btn-sm">+ Publish New Drive</a>
-                  <a href="employee-directory.html" class="btn btn-outline btn-sm">Search Indian Talent</a>
-                  <a href="pricing.html" class="btn btn-soft btn-sm">Manage INR Plan</a>
-                </div>
-              </div>
-            </aside>
-
-            <!-- Main Employer Decision Queue & Job Listings -->
-            <div class="grid" style="gap:1.5rem;">
-              <div>
-                <div class="flex-between mb-2">
-                  <div>
-                    <h2 class="section-title">Candidate Applications &amp; Review Controls</h2>
-                    <p class="section-subtitle">Accept, Reject, Shortlist, Reviewing, Interview, or Put On Hold with HR remarks.</p>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="brFounded">Year Founded</label>
+                    <input type="text" id="brFounded" class="form-control" />
                   </div>
-                  <select id="applicantStageFilter" class="form-control" style="max-width:210px;">
-                    <option value="all">All Statuses</option>
-                    <option value="Applied">Applied (New)</option>
-                    <option value="Under Review">Under Review</option>
-                    <option value="Shortlisted">Shortlisted</option>
-                    <option value="Interview Scheduled">Interview Scheduled</option>
-                    <option value="On Hold">On Hold</option>
-                    <option value="Accepted">Accepted</option>
-                    <option value="Rejected">Rejected</option>
-                  </select>
-                </div>
-
-                <div id="employerApplicantsList" class="grid"></div>
-              </div>
-
-              <!-- Active Job Listings Table -->
-              <div>
-                <div class="flex-between mb-2">
-                  <div>
-                    <h2 class="section-title">Live Job Listings on Portal</h2>
-                    <p class="section-subtitle">Close filled openings or publish new walk-in/campus drives.</p>
+                  <div class="form-group">
+                    <label class="form-label" for="brBranches">Branch / Plant Locations</label>
+                    <input type="text" id="brBranches" class="form-control" />
                   </div>
-                  <a href="employer-post-job.html" class="btn btn-outline btn-sm">+ Add Job</a>
                 </div>
+                <div class="form-group">
+                  <label class="form-label" for="brAbout">About Company</label>
+                  <textarea id="brAbout" class="form-control" style="min-height:85px;"></textarea>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="brBenefits">Employee Benefits (comma separated)</label>
+                  <input type="text" id="brBenefits" class="form-control" />
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">Save Branding Page Live</button>
+              </form>
+            </div>
 
-                <div class="table-wrap">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Job / Drive Title</th>
-                        <th>Company</th>
-                        <th>Type &amp; Location</th>
-                        <th>Salary (₹)</th>
-                        <th>Action</th>
-                      </tr>
-                    </thead>
-                    <tbody id="employerJobsBody"></tbody>
-                  </table>
+            <div class="card">
+              <span class="badge badge-green mb-1" id="orgKycStatusBadge">KYC Verified</span>
+              <h3 class="mb-1">Team Access &amp; Recruiter Roles</h3>
+              <p class="text-sm text-muted mb-2">Manage HR Managers and Hiring Leads who can tag internal notes and coordinate interviews.</p>
+              <div id="teamMembersList" class="grid mb-2" style="gap:0.5rem;"></div>
+              <form id="addTeamMemberForm" style="border-top:1px solid var(--border);padding-top:0.85rem;">
+                <div class="form-row">
+                  <div class="form-group">
+                    <input type="text" id="tmName" class="form-control" placeholder="Team Member Name" required />
+                  </div>
+                  <div class="form-group">
+                    <select id="tmRole" class="form-control">
+                      <option>HR Manager</option>
+                      <option>Hiring Lead</option>
+                      <option>Technical Interviewer</option>
+                    </select>
+                  </div>
                 </div>
-              </div>
+                <div class="form-group">
+                  <input type="email" id="tmEmail" class="form-control" placeholder="colleague@company.co.in" required />
+                </div>
+                <button type="submit" class="btn btn-outline btn-sm">+ Add Recruiter Team Member</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- TAB 4: Hiring Analytics -->
+          <div id="etab-analytics" class="emp-tab-pane card" style="display:none;">
+            <h3 class="mb-1">Hiring Pipeline &amp; Conversion Analytics</h3>
+            <p class="text-sm text-muted mb-2">Live breakdown of applicant funnel conversion, views-to-apply ratio, and stage counts.</p>
+            <div id="analyticsFunnelBox" class="grid grid-3 mb-2"></div>
+            <div class="table-wrap mt-2">
+              <table>
+                <thead>
+                  <tr><th>Stage</th><th>Candidates</th><th>% of Pipeline</th></tr>
+                </thead>
+                <tbody id="analyticsTableBody"></tbody>
+              </table>
             </div>
           </div>
         </div>
       </div>
     </section>
   </main>
+
+  <!-- Integrated Interview Scheduler Modal -->
+  <div class="modal-backdrop" id="schedModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h3 id="scTitle">Schedule Interview</h3>
+          <p class="text-sm text-muted" id="scSub"></p>
+        </div>
+        <button type="button" class="modal-close" id="closeSchedModal">&times;</button>
+      </div>
+      <form id="schedForm">
+        <input type="hidden" id="scAppId" />
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="scDate">Interview Date *</label>
+            <input type="date" id="scDate" class="form-control" value="2027-01-09" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="scTime">Interview Time *</label>
+            <input type="time" id="scTime" class="form-control" value="10:30" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="scMode">Interview Mode</label>
+          <select id="scMode" class="form-control">
+            <option>In-Person / Plant Walk-in</option>
+            <option>Video Interview (Google Meet / Zoom)</option>
+            <option>Phone Technical Screen</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="scVenue">Venue Address or Video Meeting Link *</label>
+          <input type="text" id="scVenue" class="form-control" placeholder="e.g. Plant Gate 2 Conference Room or https://meet.google.com/..." required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="scNotes">Instructions for Candidate</label>
+          <textarea id="scNotes" class="form-control" style="min-height:70px;" placeholder="Bring original ITI/Diploma certificates, Aadhaar, PAN & 2 photos..."></textarea>
+        </div>
+        <div class="flex-between">
+          <span class="text-sm text-light">Notifies candidate &amp; creates .ics invite</span>
+          <button type="submit" class="btn btn-primary btn-sm">Confirm &amp; Send Invite</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- Employer <-> Candidate Job Conversation Modal -->
   <div class="modal-backdrop" id="empChatModal">
@@ -175,16 +272,31 @@
   </div>
 
   <div id="site-footer"></div>
-  <script src="js/cloud-config.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/cloud-config.js?v=7"></script>
+  <script src="js/app.js?v=7"></script>
   <script>
     HireBridge.renderLayout('employer-dashboard');
+
+    let atsViewMode = 'list';
+    let activeChatAppId = null;
+    const empChatModal = document.getElementById('empChatModal');
+    const schedModal = document.getElementById('schedModal');
 
     function getReviewerLabel() {
       const org = HireBridge.getCurrentEmployer();
       if (org) return `${org.recruiterName} (${org.companyName})`;
       if (HireBridge.isSuperuser()) return 'Superuser Root (Override)';
       return 'Employer Desk';
+    }
+
+    function openScheduler(appId) {
+      const app = HireBridge.getApplications().find((a) => a.id === appId);
+      if (!app) return;
+      document.getElementById('scAppId').value = app.id;
+      document.getElementById('scTitle').textContent = `Schedule Interview — ${app.employeeName}`;
+      document.getElementById('scSub').textContent = `${app.jobTitle} (${app.company})`;
+      document.getElementById('scVenue').value = app.location || '';
+      schedModal.classList.add('open');
     }
 
     function renderDashboard() {
@@ -202,111 +314,223 @@
       gate.style.display = 'none';
       ws.style.display = 'block';
 
-      const displayOrg = org || HireBridge.getEmployers()[0];
-      if (displayOrg) {
-        document.getElementById('orgInitials').textContent = displayOrg.initials || 'HR';
-        document.getElementById('orgName').textContent = displayOrg.companyName;
-        document.getElementById('orgVerifyBadge').textContent = displayOrg.verified ? 'Verified Indian Employer' : 'Pending GSTIN Verification';
-        document.getElementById('orgRecruiter').textContent = `${displayOrg.recruiterName} (${displayOrg.designation})`;
-        document.getElementById('orgIndustry').textContent = displayOrg.industry;
-        document.getElementById('orgLocation').textContent = displayOrg.location;
-        document.getElementById('orgEmail').textContent = displayOrg.email;
-        document.getElementById('orgPhone').textContent = displayOrg.phone;
-        document.getElementById('orgGstin').textContent = displayOrg.gstin || 'Not Provided';
-      }
-
       const jobs = HireBridge.getJobs();
-      const apps = HireBridge.getApplications();
-      const filterVal = document.getElementById('applicantStageFilter').value;
+      const rawApps = HireBridge.getApplications();
+      const jobMap = new Map(jobs.map((j) => [j.id, j]));
+      const apps = rawApps.map((a) => ({
+        ...a,
+        matchScore: a.matchScore || HireBridge.computeMatchScore(jobMap.get(a.jobId), a)
+      }));
 
-      document.getElementById('empStatJobs').textContent = jobs.length;
+      const totalViews = jobs.reduce((sum, j) => sum + (j.views || 180), 0);
+      const advancedCount = apps.filter((a) => ['Shortlisted', 'Interview Scheduled', 'Accepted'].includes(a.status)).length;
+      const convRate = apps.length ? Math.round((advancedCount / apps.length) * 100) : 0;
+
+      document.getElementById('empStatViews').textContent = totalViews.toLocaleString('en-IN');
       document.getElementById('empStatApplicants').textContent = apps.length;
-      document.getElementById('empStatPending').textContent = apps.filter((a) => ['Applied', 'Under Review'].includes(a.status)).length;
-      document.getElementById('empStatAccepted').textContent = apps.filter((a) => ['Accepted', 'Shortlisted', 'Interview Scheduled'].includes(a.status)).length;
+      document.getElementById('empStatConversion').textContent = convRate + '%';
+      document.getElementById('empStatJobs').textContent = jobs.length;
 
-      const filteredApps = filterVal === 'all' ? apps : apps.filter((a) => a.status === filterVal);
+      const filterVal = document.getElementById('applicantStageFilter').value;
+      const sortByAi = document.getElementById('sortAiMatchChk').checked;
+      let filtered = filterVal === 'all' ? [...apps] : apps.filter((a) => a.status === filterVal);
+      if (sortByAi) filtered.sort((a, b) => (b.matchScore || 0) - (a.matchScore || 0));
+
       const listEl = document.getElementById('employerApplicantsList');
+      const kanbanEl = document.getElementById('employerKanbanBoard');
 
-      if (filteredApps.length === 0) {
+      listEl.style.display = atsViewMode === 'list' ? 'grid' : 'none';
+      kanbanEl.style.display = atsViewMode === 'kanban' ? 'grid' : 'none';
+
+      // LIST VIEW
+      if (filtered.length === 0) {
         listEl.innerHTML = `<div class="card text-center text-muted">No applications in "${filterVal}" stage.</div>`;
       } else {
-        listEl.innerHTML = filteredApps.map((app) => `
-          <div class="card">
-            <div class="flex-between mb-1">
-              <div>
-                <h3>${app.employeeName} <small class="text-muted" style="font-weight:500;">(${app.qualification} &bull; ${app.trade})</small></h3>
-                <p class="text-sm text-muted">Applied for: <strong>${app.jobTitle}</strong> (${app.company})</p>
+        listEl.innerHTML = filtered.map((app) => {
+          const scoreCls = app.matchScore >= 82 ? 'match-high' : app.matchScore >= 68 ? 'match-mid' : 'match-low';
+          const qaHtml = (app.screeningAnswers && app.screeningAnswers.length)
+            ? `<div class="mb-2" style="background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:0.55rem 0.75rem;font-size:0.82rem;">
+                 <strong>Pre-Screening Answers:</strong>
+                 ${app.screeningAnswers.map((q) => `<div>&bull; ${q.question} &rarr; <strong>${q.answer}</strong></div>`).join('')}
+               </div>` : '';
+          const notesHtml = (app.internalNotes && app.internalNotes.length)
+            ? `<div class="mb-2" style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:0.55rem 0.75rem;font-size:0.8rem;">
+                 <strong>Internal Recruiter Notes (Private):</strong>
+                 ${app.internalNotes.map((n) => `<div>&bull; <strong>${n.author}</strong>${n.taggedMember ? ` <span class="badge badge-blue">@${n.taggedMember}</span>` : ''}: ${n.text}</div>`).join('')}
+               </div>` : '';
+          return `
+            <div class="card">
+              <div class="flex-between mb-1">
+                <div>
+                  <h3>${app.employeeName} <small class="text-muted" style="font-weight:500;">(${app.qualification} &bull; ${app.trade})</small></h3>
+                  <p class="text-sm text-muted">Applied for: <strong>${app.jobTitle}</strong> (${app.company})</p>
+                </div>
+                <div class="flex-gap">
+                  <span class="match-pill ${scoreCls}">&#10024; ${app.matchScore}% AI Match</span>
+                  <span class="badge ${HireBridge.statusBadgeClass(app.status)}">${app.status}</span>
+                </div>
               </div>
-              <span class="badge ${HireBridge.statusBadgeClass(app.status)}">${app.status}</span>
+
+              <div class="job-meta mb-1">
+                <span>&#128222; ${app.employeePhone}</span>
+                <span>&#9993; ${app.employeeEmail}</span>
+                <span>&#128188; Exp: ${app.experience}</span>
+                <span>&#128196; ${app.resumeName || 'Profile Resume'}</span>
+                <span>&#128197; ${app.appliedDate}</span>
+              </div>
+
+              <p class="text-sm text-muted mb-2"><strong>Candidate Note:</strong> ${app.coverNote}</p>
+              ${qaHtml}
+              ${notesHtml}
+
+              <div class="form-row" style="gap:0.65rem;margin-bottom:0.75rem;">
+                <div>
+                  <label class="form-label" style="font-size:0.78rem;">Candidate-Visible HR Remarks</label>
+                  <input type="text" class="form-control remark-input" data-id="${app.id}" value="${(app.employerRemark || '').replace(/"/g, '&quot;')}" placeholder="Visible to applicant..." />
+                </div>
+                <div>
+                  <label class="form-label" style="font-size:0.78rem;">Add Private Team Note (Hidden from Candidate)</label>
+                  <div class="flex-gap" style="flex-wrap:nowrap;">
+                    <input type="text" class="form-control inote-input" data-id="${app.id}" placeholder="Note + @tag teammate..." />
+                    <button type="button" class="btn btn-outline btn-sm add-inote-btn" data-id="${app.id}">Add</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="decision-bar">
+                <button type="button" class="btn btn-primary btn-sm open-chat-btn" data-id="${app.id}">&#128172; Chat (${HireBridge.getConversation(app.id).length})</button>
+                <button type="button" class="btn btn-outline btn-sm open-sched-btn" data-id="${app.id}" style="border-color:#d8b4fe;color:#7e22ce;">&#128197; Schedule Interview</button>
+                <button type="button" class="btn btn-outline btn-sm decision-btn" data-id="${app.id}" data-status="Viewed by Recruiter">Viewed</button>
+                <button type="button" class="btn btn-outline btn-sm decision-btn" data-id="${app.id}" data-status="Under Review">Reviewing</button>
+                <button type="button" class="btn btn-soft btn-sm decision-btn" data-id="${app.id}" data-status="Shortlisted">Shortlist</button>
+                <button type="button" class="btn btn-outline btn-sm decision-btn" data-id="${app.id}" data-status="On Hold" style="border-color:#fed7aa;color:#c2410c;">Hold</button>
+                <button type="button" class="btn btn-success btn-sm decision-btn" data-id="${app.id}" data-status="Accepted">&#10003; Accept</button>
+                <button type="button" class="btn btn-danger-outline btn-sm decision-btn" data-id="${app.id}" data-status="Rejected">&#10005; Reject</button>
+              </div>
             </div>
-
-            <div class="job-meta mb-1">
-              <span>&#128222; ${app.employeePhone}</span>
-              <span>&#9993; ${app.employeeEmail}</span>
-              <span>&#128188; Exp: ${app.experience}</span>
-              <span>&#128197; Applied: ${app.appliedDate}</span>
-            </div>
-
-            <p class="text-sm text-muted mb-2"><strong>Candidate Note:</strong> ${app.coverNote}</p>
-
-            <div class="form-group" style="margin-bottom:0.75rem;">
-              <label class="form-label" style="font-size:0.8rem;">Employer HR Remarks / Interview Venue &amp; Instructions</label>
-              <input type="text" class="form-control remark-input" data-id="${app.id}" value="${(app.employerRemark || '').replace(/"/g, '&quot;')}" placeholder="e.g. Shortlisted for walk-in on 9 Jan at 9:30 AM..." />
-            </div>
-
-            <div class="decision-bar">
-              <button type="button" class="btn btn-primary btn-sm open-chat-btn" data-id="${app.id}">&#128172; Open Chat (${HireBridge.getConversation(app.id).length})</button>
-              <button type="button" class="btn btn-outline btn-sm decision-btn" data-id="${app.id}" data-status="Under Review">Reviewing</button>
-              <button type="button" class="btn btn-soft btn-sm decision-btn" data-id="${app.id}" data-status="Shortlisted">Shortlist</button>
-              <button type="button" class="btn btn-outline btn-sm decision-btn" data-id="${app.id}" data-status="Interview Scheduled" style="border-color:#d8b4fe;color:#7e22ce;">Schedule Interview</button>
-              <button type="button" class="btn btn-outline btn-sm decision-btn" data-id="${app.id}" data-status="On Hold" style="border-color:#fed7aa;color:#c2410c;">On Hold</button>
-              <button type="button" class="btn btn-success btn-sm decision-btn" data-id="${app.id}" data-status="Accepted">&#10003; Accept / Hire</button>
-              <button type="button" class="btn btn-danger-outline btn-sm decision-btn" data-id="${app.id}" data-status="Rejected">&#10005; Reject</button>
-            </div>
-          </div>
-        `).join('');
-
-        document.querySelectorAll('.open-chat-btn').forEach((btn) => {
-          btn.addEventListener('click', () => openEmployerChat(btn.dataset.id));
-        });
-
-        document.querySelectorAll('.decision-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const appId = btn.dataset.id;
-            const status = btn.dataset.status;
-            const remarkInp = document.querySelector(`.remark-input[data-id="${appId}"]`);
-            const remark = remarkInp ? remarkInp.value : '';
-            HireBridge.updateApplicationStatus(appId, status, remark, getReviewerLabel());
-            HireBridge.showToast(`Application marked as "${status}" — live update sent to candidate!`);
-            renderDashboard();
-          });
-        });
+          `;
+        }).join('');
       }
 
-      const jobsBody = document.getElementById('employerJobsBody');
-      jobsBody.innerHTML = jobs.map((job) => `
-        <tr>
-          <td><strong>${job.title}</strong><div class="text-sm text-light">${job.qualification || job.category}</div></td>
-          <td>${job.company}</td>
-          <td><span class="badge badge-blue">${job.type}</span><div class="text-sm text-muted">${job.location}</div></td>
-          <td>${job.salary}</td>
-          <td><button type="button" class="btn btn-danger-outline btn-sm close-job-btn" data-id="${job.id}">Close</button></td>
-        </tr>
-      `).join('');
+      // KANBAN BOARD VIEW
+      const columns = [
+        { key: 'Applied', label: 'New / Applied', match: (s) => s === 'Applied' },
+        { key: 'Under Review', label: 'Viewed / Reviewing', match: (s) => ['Viewed by Recruiter', 'Under Review', 'Reviewing', 'On Hold'].includes(s) },
+        { key: 'Shortlisted', label: 'Shortlisted', match: (s) => s === 'Shortlisted' },
+        { key: 'Interview Scheduled', label: 'Interview', match: (s) => s === 'Interview Scheduled' },
+        { key: 'Accepted', label: 'Accepted / Rejected', match: (s) => ['Accepted', 'Rejected'].includes(s) }
+      ];
+      kanbanEl.innerHTML = columns.map((col) => {
+        const items = filtered.filter((a) => col.match(a.status));
+        return `
+          <div class="kanban-col">
+            <div class="kanban-col-head"><span>${col.label}</span><span class="badge badge-blue">${items.length}</span></div>
+            ${items.map((app) => `
+              <div class="kanban-card">
+                <div class="flex-between mb-1">
+                  <strong>${app.employeeName}</strong>
+                  <span class="match-pill ${app.matchScore >= 80 ? 'match-high' : 'match-mid'}" style="font-size:0.7rem;">${app.matchScore}%</span>
+                </div>
+                <div class="text-sm text-muted mb-1">${app.jobTitle}</div>
+                <div class="text-sm text-light mb-2">${app.qualification} &bull; ${app.trade}</div>
+                <div class="flex-gap">
+                  <select class="form-control kanban-stage-sel" data-id="${app.id}" style="padding:0.28rem 0.45rem;font-size:0.78rem;">
+                    ${['Applied', 'Viewed by Recruiter', 'Under Review', 'Shortlisted', 'Interview Scheduled', 'On Hold', 'Accepted', 'Rejected'].map((st) =>
+                      `<option value="${st}" ${app.status === st ? 'selected' : ''}>${st}</option>`
+                    ).join('')}
+                  </select>
+                  <button type="button" class="btn btn-soft btn-sm open-chat-btn" data-id="${app.id}" style="padding:0.25rem 0.5rem;font-size:0.75rem;">&#128172;</button>
+                </div>
+              </div>
+            `).join('') || '<div class="text-sm text-light text-center mt-2">Empty</div>'}
+          </div>
+        `;
+      }).join('');
 
+      // Bind ATS actions
+      document.querySelectorAll('.open-chat-btn').forEach((btn) => btn.addEventListener('click', () => openEmployerChat(btn.dataset.id)));
+      document.querySelectorAll('.open-sched-btn').forEach((btn) => btn.addEventListener('click', () => openScheduler(btn.dataset.id)));
+      document.querySelectorAll('.decision-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const remarkInp = document.querySelector(`.remark-input[data-id="${btn.dataset.id}"]`);
+          HireBridge.updateApplicationStatus(btn.dataset.id, btn.dataset.status, remarkInp ? remarkInp.value : '', getReviewerLabel());
+          HireBridge.showToast(`Updated candidate to "${btn.dataset.status}" — live notification sent!`);
+          renderDashboard();
+        });
+      });
+      document.querySelectorAll('.kanban-stage-sel').forEach((sel) => {
+        sel.addEventListener('change', () => {
+          HireBridge.updateApplicationStatus(sel.dataset.id, sel.value, '', getReviewerLabel());
+          HireBridge.showToast(`Moved candidate to "${sel.value}"`);
+          renderDashboard();
+        });
+      });
+      document.querySelectorAll('.add-inote-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const inp = document.querySelector(`.inote-input[data-id="${btn.dataset.id}"]`);
+          if (!inp || !inp.value.trim()) return;
+          const tagMatch = inp.value.match(/@([A-Za-z0-9_]+)/);
+          HireBridge.addInternalRecruiterNote(btn.dataset.id, inp.value.trim(), tagMatch ? tagMatch[1] : '');
+          HireBridge.showToast('Private internal recruiter note saved.');
+          renderDashboard();
+        });
+      });
+
+      // TAB 2: Active Jobs
+      document.getElementById('employerJobsBody').innerHTML = jobs.map((job) => {
+        const count = apps.filter((a) => a.jobId === job.id).length;
+        return `
+          <tr>
+            <td><strong>${job.title}</strong><div class="text-sm text-light">${job.company} &bull; ${job.qualification || job.category}</div></td>
+            <td><span class="badge badge-blue">${job.workMode || 'On-site'}</span> <span class="text-sm text-muted">${job.location}</span></td>
+            <td>${job.salary}</td>
+            <td><strong>${job.views || 180}</strong> views &bull; <strong>${count}</strong> applicants</td>
+            <td><button type="button" class="btn btn-danger-outline btn-sm close-job-btn" data-id="${job.id}">Close</button></td>
+          </tr>
+        `;
+      }).join('');
       document.querySelectorAll('.close-job-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
-          const res = HireBridge.deleteJob(btn.dataset.id, getReviewerLabel());
-          if (res && !res.ok) return HireBridge.showToast(res.error);
+          HireBridge.deleteJob(btn.dataset.id, getReviewerLabel());
           HireBridge.showToast('Job listing closed.');
           renderDashboard();
         });
       });
+
+      // TAB 3: Branding & Team
+      const activeOrg = org || (HireBridge.getState().employers || [])[0];
+      if (activeOrg) {
+        document.getElementById('previewBrandingLink').href = `company-profile.html?company=${encodeURIComponent(activeOrg.companyName)}`;
+        document.getElementById('orgKycStatusBadge').textContent = `${activeOrg.kycDocType || 'GSTIN'}: ${activeOrg.gstin || 'Verified'}`;
+        document.getElementById('brName').value = activeOrg.companyName || '';
+        document.getElementById('brType').value = activeOrg.companyType || 'MNC';
+        document.getElementById('brFounded').value = activeOrg.foundedYear || '';
+        document.getElementById('brBranches').value = activeOrg.branchLocations || '';
+        document.getElementById('brAbout').value = activeOrg.aboutUs || '';
+        document.getElementById('brBenefits').value = (activeOrg.benefits || []).join(', ');
+        document.getElementById('teamMembersList').innerHTML = (activeOrg.teamMembers || []).map((m) => `
+          <div style="background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:0.55rem 0.75rem;" class="flex-between">
+            <div><strong>${m.name}</strong><div class="text-sm text-muted">${m.email}</div></div>
+            <span class="badge badge-blue">${m.role}</span>
+          </div>
+        `).join('');
+      }
+
+      // TAB 4: Analytics
+      const stages = ['Applied', 'Viewed by Recruiter', 'Under Review', 'Shortlisted', 'Interview Scheduled', 'On Hold', 'Accepted', 'Rejected'];
+      document.getElementById('analyticsFunnelBox').innerHTML = `
+        <div class="stat-card"><div class="stat-value">${totalViews.toLocaleString('en-IN')}</div><div class="stat-label">Total Job Impressions</div></div>
+        <div class="stat-card"><div class="stat-value">${totalViews ? ((apps.length / totalViews) * 100).toFixed(1) : 0}%</div><div class="stat-label">View-to-Apply Conversion</div></div>
+        <div class="stat-card"><div class="stat-value">~2.4 Days</div><div class="stat-label">Avg. Time-to-Screen</div></div>
+      `;
+      document.getElementById('analyticsTableBody').innerHTML = stages.map((st) => {
+        const c = apps.filter((a) => a.status === st).length;
+        const pct = apps.length ? Math.round((c / apps.length) * 100) : 0;
+        return `<tr><td><span class="badge ${HireBridge.statusBadgeClass(st)}">${st}</span></td><td><strong>${c}</strong></td><td>${pct}%</td></tr>`;
+      }).join('');
     }
 
-    let activeChatAppId = null;
-    const empChatModal = document.getElementById('empChatModal');
-
+    // Chat Window
     function renderChatMessages() {
       if (!activeChatAppId) return;
       const app = HireBridge.getApplications().find((a) => a.id === activeChatAppId);
@@ -315,19 +539,16 @@
       document.getElementById('ecSub').textContent = `${app.jobTitle} • Status: ${app.status}`;
       const msgs = HireBridge.getConversation(activeChatAppId);
       const box = document.getElementById('ecMessages');
-      if (msgs.length === 0) {
-        box.innerHTML = `<div class="text-center text-muted text-sm" style="margin:auto;">Start a direct conversation with <strong>${app.employeeName}</strong> regarding <em>${app.jobTitle}</em>.</div>`;
-      } else {
-        box.innerHTML = msgs.map((m) => `
-          <div class="chat-bubble ${m.senderRole === 'employer' ? 'mine' : 'theirs'}">
-            <div>${m.text}</div>
-            <div class="chat-meta">${m.senderName} &bull; ${new Date(m.time).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}</div>
-          </div>
-        `).join('');
-        box.scrollTop = box.scrollHeight;
-      }
+      box.innerHTML = msgs.length === 0
+        ? `<div class="text-center text-muted text-sm" style="margin:auto;">Start a conversation with <strong>${app.employeeName}</strong>.</div>`
+        : msgs.map((m) => `
+            <div class="chat-bubble ${m.senderRole === 'employer' ? 'mine' : 'theirs'}">
+              <div>${m.text}</div>
+              <div class="chat-meta">${m.senderName} &bull; ${new Date(m.time).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}</div>
+            </div>
+          `).join('');
+      box.scrollTop = box.scrollHeight;
     }
-
     function openEmployerChat(appId) {
       activeChatAppId = appId;
       renderChatMessages();
@@ -335,19 +556,9 @@
       document.getElementById('ecInput').focus();
     }
 
-    document.getElementById('closeEmpChat').addEventListener('click', () => {
-      empChatModal.classList.remove('open');
-      activeChatAppId = null;
-    });
-    empChatModal.addEventListener('click', (e) => {
-      if (e.target === empChatModal) { empChatModal.classList.remove('open'); activeChatAppId = null; }
-    });
-    document.querySelectorAll('.ec-quick').forEach((chip) => {
-      chip.addEventListener('click', () => {
-        document.getElementById('ecInput').value = chip.dataset.text;
-        document.getElementById('ecInput').focus();
-      });
-    });
+    document.getElementById('closeEmpChat').addEventListener('click', () => { empChatModal.classList.remove('open'); activeChatAppId = null; });
+    empChatModal.addEventListener('click', (e) => { if (e.target === empChatModal) { empChatModal.classList.remove('open'); activeChatAppId = null; } });
+    document.querySelectorAll('.ec-quick').forEach((c) => c.addEventListener('click', () => { document.getElementById('ecInput').value = c.dataset.text; document.getElementById('ecInput').focus(); }));
     document.getElementById('ecSendForm').addEventListener('submit', (e) => {
       e.preventDefault();
       if (!activeChatAppId) return;
@@ -359,11 +570,88 @@
       renderDashboard();
     });
 
+    // Scheduler submit
+    document.getElementById('closeSchedModal').addEventListener('click', () => schedModal.classList.remove('open'));
+    schedModal.addEventListener('click', (e) => { if (e.target === schedModal) schedModal.classList.remove('open'); });
+    document.getElementById('schedForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const appId = document.getElementById('scAppId').value;
+      const schedule = {
+        date: document.getElementById('scDate').value,
+        time: document.getElementById('scTime').value,
+        mode: document.getElementById('scMode').value,
+        venue: document.getElementById('scVenue').value.trim(),
+        notes: document.getElementById('scNotes').value.trim()
+      };
+      const res = HireBridge.scheduleInterview(appId, schedule);
+      schedModal.classList.remove('open');
+      if (res.ok) {
+        HireBridge.showToast('📅 Interview scheduled! Candidate notified & .ics calendar invite downloaded.');
+        HireBridge.downloadInterviewICS(res.application, schedule);
+        renderDashboard();
+      }
+    });
+
+    // Branding & Team forms
+    document.getElementById('brandingForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      HireBridge.updateEmployerBranding({
+        companyName: document.getElementById('brName').value.trim(),
+        companyType: document.getElementById('brType').value,
+        foundedYear: document.getElementById('brFounded').value.trim(),
+        branchLocations: document.getElementById('brBranches').value.trim(),
+        aboutUs: document.getElementById('brAbout').value.trim(),
+        benefits: document.getElementById('brBenefits').value.split(',').map((s) => s.trim()).filter(Boolean)
+      });
+      HireBridge.showToast('Employer Branding page updated live!');
+      renderDashboard();
+    });
+
+    document.getElementById('addTeamMemberForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const org = HireBridge.getCurrentEmployer();
+      if (!org) return;
+      const members = [...(org.teamMembers || []), {
+        name: document.getElementById('tmName').value.trim(),
+        role: document.getElementById('tmRole').value,
+        email: document.getElementById('tmEmail').value.trim()
+      }];
+      HireBridge.updateEmployerBranding({ teamMembers: members });
+      e.target.reset();
+      HireBridge.showToast('Recruiter team member added!');
+      renderDashboard();
+    });
+
+    // Workspace tabs & view toggle
+    document.querySelectorAll('#empWorkspaceTabs .tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#empWorkspaceTabs .tab-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.emp-tab-pane').forEach((p) => (p.style.display = 'none'));
+        const t = document.getElementById('etab-' + btn.dataset.tab);
+        t.style.display = btn.dataset.tab === 'branding' ? 'grid' : 'block';
+      });
+    });
+
+    document.getElementById('viewListBtn').addEventListener('click', () => {
+      atsViewMode = 'list';
+      document.getElementById('viewListBtn').className = 'btn btn-primary btn-sm';
+      document.getElementById('viewKanbanBtn').className = 'btn btn-outline btn-sm';
+      renderDashboard();
+    });
+    document.getElementById('viewKanbanBtn').addEventListener('click', () => {
+      atsViewMode = 'kanban';
+      document.getElementById('viewKanbanBtn').className = 'btn btn-primary btn-sm';
+      document.getElementById('viewListBtn').className = 'btn btn-outline btn-sm';
+      renderDashboard();
+    });
+
     document.getElementById('applicantStageFilter').addEventListener('change', renderDashboard);
+    document.getElementById('sortAiMatchChk').addEventListener('change', renderDashboard);
+
     HireBridge.onLiveUpdate(() => { renderDashboard(); renderChatMessages(); });
     renderDashboard();
 
-    // Auto-open chat if navigated from a notification (?chat=appId)
     const chatParam = new URLSearchParams(window.location.search).get('chat');
     if (chatParam && (HireBridge.getCurrentEmployer() || HireBridge.isSuperuser())) {
       openEmployerChat(chatParam);
