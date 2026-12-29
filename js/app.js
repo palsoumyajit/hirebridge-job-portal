@@ -1019,14 +1019,25 @@
     return { ok: true, user: newEmp };
   }
 
+  function normalizePhone10(val) {
+    const digits = String(val || '').replace(/\D/g, '');
+    return digits.length >= 10 ? digits.slice(-10) : '';
+  }
+
+  function matchesIdentifier(account, rawIdentifier) {
+    const clean = String(rawIdentifier || '').trim().toLowerCase();
+    if (!clean) return false;
+    if (account.email && account.email.toLowerCase() === clean) return true;
+    const input10 = normalizePhone10(clean);
+    const acc10 = normalizePhone10(account.phone);
+    return Boolean(input10 && acc10 && input10 === acc10);
+  }
+
   function loginEmployee(identifier, password) {
-    const idClean = identifier.trim().toLowerCase();
     const st = getState();
-    const emp = st.employees.find((e) =>
-      e.email.toLowerCase() === idClean || e.phone.replace(/\s+/g, '') === idClean.replace(/\s+/g, '')
-    );
+    const emp = st.employees.find((e) => matchesIdentifier(e, identifier));
     if (!emp) {
-      if (st.employers.some((o) => o.email.toLowerCase() === idClean)) {
+      if (st.employers.some((o) => matchesIdentifier(o, identifier))) {
         return { ok: false, error: 'This is an Employer account. Please sign in on the Employer Login page.' };
       }
       return { ok: false, error: 'No Employee account found with that email or mobile number.' };
@@ -1080,15 +1091,14 @@
     return { ok: true, user: newOrg };
   }
 
-  function loginEmployer(email, password) {
-    const clean = email.trim().toLowerCase();
+  function loginEmployer(identifier, password) {
     const st = getState();
-    const org = st.employers.find((o) => o.email.toLowerCase() === clean);
+    const org = st.employers.find((o) => matchesIdentifier(o, identifier));
     if (!org) {
-      if (st.employees.some((e) => e.email.toLowerCase() === clean)) {
+      if (st.employees.some((e) => matchesIdentifier(e, identifier))) {
         return { ok: false, error: 'This is an Employee account. Please use the Employee Login page.' };
       }
-      return { ok: false, error: 'No Employer account found for that official email.' };
+      return { ok: false, error: 'No Employer account found for that work email or mobile number.' };
     }
     if (org.status === 'Suspended') {
       return { ok: false, error: 'This Employer account has been suspended by the administrator.' };
@@ -1304,6 +1314,10 @@
           <a href="employee-auth.html" class="${activePage === 'employee-auth' ? 'active' : ''}">
             <strong>Employee Login / Sign Up</strong>
             <span class="sub">Job seeker credentials</span>
+          </a>
+          <a href="employee-auth.html?tab=forgot">
+            <strong>Forgot Employee Password</strong>
+            <span class="sub">Reset via Email or Phone OTP</span>
           </a>` : ''}
           <a href="employee-profile.html" class="${activePage === 'employee-profile' ? 'active' : ''}">
             <strong>My Employee Profile</strong>
@@ -1327,6 +1341,10 @@
           <a href="employer-auth.html" class="${activePage === 'employer-auth' ? 'active' : ''}">
             <strong>Employer Login / Sign Up</strong>
             <span class="sub">Company &amp; HR credentials</span>
+          </a>
+          <a href="employer-auth.html?tab=forgot">
+            <strong>Forgot Employer Password</strong>
+            <span class="sub">Reset via Work Email or Phone OTP</span>
           </a>` : ''}
           <a href="employer-dashboard.html" class="${activePage === 'employer-dashboard' ? 'active' : ''}">
             <strong>Employer Dashboard</strong>
@@ -1767,20 +1785,16 @@
       return { ok: true, message: msg };
     },
 
-    // Role-Isolated Forgot Password OTP Flow (Employee vs Employer)
+    // Role-Isolated Forgot Password OTP Flow (Email OR 10-digit Indian Phone for BOTH Employee & Employer)
     requestPasswordReset: (role, identifier) => {
-      const clean = String(identifier || '').trim().toLowerCase();
       const st = getState();
       const list = role === 'employer' ? (st.employers || []) : (st.employees || []);
-      const account = list.find((u) =>
-        u.email.toLowerCase() === clean ||
-        (role === 'employee' && u.phone && u.phone.replace(/\s+/g, '') === clean.replace(/\s+/g, ''))
-      );
+      const account = list.find((u) => matchesIdentifier(u, identifier));
       if (!account) {
         return {
           ok: false,
           error: role === 'employer'
-            ? 'No Employer account found with that official work email.'
+            ? 'No Employer account found with that work email or HR mobile number.'
             : 'No Employee account found with that registered email or mobile number.'
         };
       }
@@ -1794,7 +1808,7 @@
           expiresAt
         }));
       } catch (e) {}
-      return { ok: true, otp, email: account.email, name: account.companyName || account.name };
+      return { ok: true, otp, email: account.email, phone: account.phone || '', name: account.companyName || account.name };
     },
     completePasswordReset: (role, otpInput, newPassword) => {
       if (!newPassword || newPassword.length < 6) {

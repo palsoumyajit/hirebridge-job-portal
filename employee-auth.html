@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Employee Login &amp; Sign Up — HireBridge India</title>
-  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/styles.css?v=6" />
 </head>
 <body>
   <div id="site-header"></div>
@@ -62,8 +62,8 @@
             <!-- Login Form -->
             <form id="empLoginForm">
               <div class="form-group">
-                <label class="form-label" for="loginEmail">Registered Email or Mobile Number *</label>
-                <input type="text" id="loginEmail" class="form-control" placeholder="e.g. rohan.iti@example.in or +91 98234 51029" required />
+                <label class="form-label" for="loginEmail">Registered Email or 10-Digit Mobile *</label>
+                <input type="text" id="loginEmail" class="form-control" placeholder="e.g. rohan.iti@example.in or 9823451029" required />
               </div>
               <div class="form-group">
                 <div class="flex-between" style="margin-bottom:0.35rem;">
@@ -76,6 +76,7 @@
                 </div>
               </div>
               <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">Sign In as Employee</button>
+              <button type="button" id="mobileEmpForgotBtn" class="btn btn-soft btn-sm mt-2" style="width:100%;">Forgot Password? Reset via Email / Phone OTP</button>
               <p class="text-sm text-muted text-center mt-2">
                 New job seeker? <a href="#" id="goToEmpSignup" style="color:var(--primary);font-weight:600;">Create Free Employee Account</a>
               </p>
@@ -86,8 +87,8 @@
               <form id="empOtpReqForm">
                 <p class="text-sm text-muted mb-2">Enter your registered Employee email or mobile number to generate a 6-digit password reset OTP.</p>
                 <div class="form-group">
-                  <label class="form-label" for="forgotEmpIdentifier">Registered Email or Mobile (+91) *</label>
-                  <input type="text" id="forgotEmpIdentifier" class="form-control" placeholder="e.g. rohan.iti@example.in" required />
+                  <label class="form-label" for="forgotEmpIdentifier">Registered Email or Mobile (+91 / 10 digits) *</label>
+                  <input type="text" id="forgotEmpIdentifier" class="form-control" placeholder="e.g. rohan.iti@example.in or 9823451029" required />
                 </div>
                 <button type="submit" class="btn btn-primary" style="width:100%;">Send 6-Digit Reset OTP</button>
               </form>
@@ -224,8 +225,8 @@
   </main>
 
   <div id="site-footer"></div>
-  <script src="js/cloud-config.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/cloud-config.js?v=6"></script>
+  <script src="js/app.js?v=6"></script>
   <script>
     HireBridge.renderLayout('employee-auth');
 
@@ -270,6 +271,9 @@
       e.preventDefault();
       switchTab('forgot');
     });
+    document.getElementById('mobileEmpForgotBtn').addEventListener('click', () => {
+      switchTab('forgot');
+    });
 
     document.getElementById('empOtpReqForm').addEventListener('submit', (e) => {
       e.preventDefault();
@@ -277,7 +281,7 @@
       const res = HireBridge.requestPasswordReset('employee', document.getElementById('forgotEmpIdentifier').value);
       if (!res.ok) return showError(res.error);
       document.getElementById('empOtpDemoAlert').innerHTML =
-        `OTP sent to <strong>${res.email}</strong> (valid 5 mins). <br/>Verification Code: <strong style="font-size:1.05rem;letter-spacing:0.12em;">${res.otp}</strong>`;
+        `OTP sent to <strong>${res.email}</strong>${res.phone ? ` / <strong>${res.phone}</strong>` : ''} (valid 5 mins). <br/>Verification Code: <strong style="font-size:1.1rem;letter-spacing:0.12em;">${res.otp}</strong>`;
       document.getElementById('empOtpResetForm').style.display = 'block';
       HireBridge.showToast(`6-digit OTP generated for ${res.email}`);
     });
@@ -365,6 +369,11 @@
       HireBridge.showToast(`Employee account created for ${res.user.name}!`);
       setTimeout(() => { window.location.href = 'employee-profile.html'; }, 500);
     });
+    if (new URLSearchParams(window.location.search).get('tab') === 'forgot') {
+      switchTab('forgot');
+    } else if (new URLSearchParams(window.location.search).get('tab') === 'signup') {
+      switchTab('signup');
+    }
   </script>
 </body>
 </html>
