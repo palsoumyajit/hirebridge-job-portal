@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Employer Boolean Talent Search — HireBridge India</title>
-  <link rel="stylesheet" href="css/styles.css?v=7" />
+  <link rel="stylesheet" href="css/styles.css?v=9" />
 </head>
 <body>
   <div id="site-header"></div>
@@ -59,13 +59,7 @@
 
             <div class="filter-grid-extended">
               <select id="talentState" class="form-control">
-                <option value="">All Indian States</option>
-                <option value="Maharashtra">Maharashtra</option>
-                <option value="Gujarat">Gujarat</option>
-                <option value="Uttar Pradesh">Uttar Pradesh</option>
-                <option value="Chhattisgarh">Chhattisgarh</option>
-                <option value="Madhya Pradesh">Madhya Pradesh</option>
-                <option value="Tamil Nadu">Tamil Nadu</option>
+                <option value="">All Indian States &amp; UTs</option>
               </select>
               <select id="talentMaxSalary" class="form-control">
                 <option value="">Any Expected Salary</option>
@@ -144,22 +138,21 @@
         </div>
       </div>
       <div class="tabs no-print" id="rrTabs" style="margin-bottom:0.85rem;">
-        <button type="button" class="tab-btn active" data-mode="formatted">Formatted Resume</button>
-        <button type="button" class="tab-btn" data-mode="raw" id="rrRawTabBtn">Uploaded Resume File Text</button>
+        <button type="button" class="tab-btn active" data-mode="original" id="rrOrigTabBtn">&#128196; Original Uploaded CV</button>
+        <button type="button" class="tab-btn" data-mode="formatted">Formatted Profile Resume</button>
       </div>
-      <div id="rrFormattedPane"></div>
-      <div id="rrRawPane" style="display:none;">
-        <div id="rrFileMeta" class="alert alert-info text-sm"></div>
-        <pre id="rrRawContent" style="white-space:pre-wrap;font-size:0.84rem;background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:1rem;max-height:420px;overflow:auto;line-height:1.55;"></pre>
-      </div>
+      <div id="rrOrigPane"></div>
+      <div id="rrFormattedPane" style="display:none;"></div>
     </div>
   </div>
 
   <div id="site-footer"></div>
-  <script src="js/cloud-config.js?v=8"></script>
-  <script src="js/app.js?v=8"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+  <script src="js/cloud-config.js?v=9"></script>
+  <script src="js/app.js?v=9"></script>
   <script>
     HireBridge.renderLayout('employee-directory');
+    HireBridge.populateStateSelect(document.getElementById('talentState'), { includeAll: true, allLabel: 'All Indian States & UTs' });
     const talentGrid = document.getElementById('talentGrid');
     const candidateModal = document.getElementById('candidateModal');
     let activeCandidate = null;
@@ -308,34 +301,37 @@
     }
 
     const resumeReaderModal = document.getElementById('resumeReaderModal');
-    function openResumeReader(empId) {
+    function switchRrTab(mode) {
+      document.querySelectorAll('#rrTabs .tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.mode === mode));
+      document.getElementById('rrOrigPane').style.display = mode === 'original' ? 'block' : 'none';
+      document.getElementById('rrFormattedPane').style.display = mode === 'formatted' ? 'block' : 'none';
+    }
+
+    async function openResumeReader(empId) {
       const res = HireBridge.getCandidateResumeForEmployer(empId, false);
       if (!res.ok) return HireBridge.showToast(res.error);
       const r = res.resume;
-      document.getElementById('rrTitle').textContent = `${r.name} — Resume`;
+      document.getElementById('rrTitle').textContent = `${r.name} — CV / Resume`;
       document.getElementById('rrSub').textContent = `${r.qualification} • ${r.trade} • ${r.location}`;
       document.getElementById('rrFormattedPane').innerHTML = HireBridge.buildFormattedResumeHtml(r);
 
-      const hasRaw = Boolean(r.resumeFile && r.resumeFile.extractedText);
-      const rawTabBtn = document.getElementById('rrRawTabBtn');
-      rawTabBtn.style.display = hasRaw ? 'inline-block' : 'none';
-      if (hasRaw) {
-        document.getElementById('rrFileMeta').innerHTML = `Uploaded File: <strong>${r.resumeFile.name}</strong> (${r.resumeFile.sizeKb} KB)`;
-        document.getElementById('rrRawContent').textContent = r.resumeFile.extractedText;
+      const origPane = document.getElementById('rrOrigPane');
+      const hasUploaded = Boolean(r.resumeFile);
+      if (hasUploaded) {
+        switchRrTab('original');
+        origPane.innerHTML = '<div class="alert alert-info text-sm">Loading candidate\'s original CV file...</div>';
+        resumeReaderModal.classList.add('open');
+        const storedCv = await HireBridge.loadOriginalCvFile(r.id);
+        await HireBridge.renderOriginalCvInto(origPane, storedCv || r.resumeFile, r.resumeFile.extractedText);
+      } else {
+        origPane.innerHTML = '<div class="card text-center text-muted text-sm">This candidate has not uploaded a separate PDF/DOCX file yet. Switch to <strong>Formatted Profile Resume</strong> to read their full profile CV.</div>';
+        switchRrTab('formatted');
+        resumeReaderModal.classList.add('open');
       }
-      document.querySelectorAll('#rrTabs .tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.mode === 'formatted'));
-      document.getElementById('rrFormattedPane').style.display = 'block';
-      document.getElementById('rrRawPane').style.display = 'none';
-      resumeReaderModal.classList.add('open');
     }
 
     document.querySelectorAll('#rrTabs .tab-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('#rrTabs .tab-btn').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        document.getElementById('rrFormattedPane').style.display = btn.dataset.mode === 'formatted' ? 'block' : 'none';
-        document.getElementById('rrRawPane').style.display = btn.dataset.mode === 'raw' ? 'block' : 'none';
-      });
+      btn.addEventListener('click', () => switchRrTab(btn.dataset.mode));
     });
     document.getElementById('rrPrintBtn').addEventListener('click', () => window.print());
     document.getElementById('closeResumeReader').addEventListener('click', () => resumeReaderModal.classList.remove('open'));

@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI CV / Resume Builder &amp; Custom Templates — HireBridge India</title>
+  <link rel="stylesheet" href="css/styles.css?v=9" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main>
+    <section class="page-header no-print">
+      <div class="container flex-between">
+        <div>
+          <span class="eyebrow">Employee Tab &bull; AI Resume Studio</span>
+          <h1>AI CV / Resume Builder &amp; Custom Templates</h1>
+          <p>Create a polished, ATS-ready Indian technical or corporate CV with live AI suggestions, impact bullet generator, and 5 custom templates.</p>
+        </div>
+        <div class="flex-gap">
+          <a href="employee-profile.html" class="btn btn-outline" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.25);">&larr; Edit Profile Details</a>
+          <button type="button" id="topPrintBtn" class="btn btn-primary">&#128424; Print / Save PDF</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <!-- Employee Only Gate -->
+        <div id="rbGate" class="card text-center no-print" style="display:none;max-width:640px;margin:1rem auto;padding:2.5rem;">
+          <span class="badge badge-blue mb-1">Employee Tool</span>
+          <h2 class="mb-1">Sign In as an Employee to Build Your CV</h2>
+          <p class="text-muted text-sm mb-2">Log in with your Employee account to use AI CV suggestions, custom templates, and save directly to your profile.</p>
+          <a href="employee-auth.html" class="btn btn-primary btn-lg">Employee Login / Sign Up</a>
+        </div>
+
+        <!-- Authorized AI CV Builder Workspace -->
+        <div id="rbWorkspace" class="layout-sidebar" style="display:none;grid-template-columns:390px minmax(0,1fr);">
+          <!-- Left Controls: AI Suggestions & Template Customizer -->
+          <aside class="grid no-print" style="gap:1.15rem;">
+            <!-- Live ATS Score -->
+            <div class="card">
+              <div class="flex-between mb-1">
+                <strong>Live ATS Resume Score</strong>
+                <span class="badge badge-green" id="rbAtsScoreBadge">85 / 100</span>
+              </div>
+              <div style="background:#e2e8f0;height:9px;border-radius:999px;overflow:hidden;margin-bottom:0.65rem;">
+                <div id="rbAtsBar" style="width:85%;height:100%;background:var(--accent);transition:width 0.3s;"></div>
+              </div>
+              <ul id="rbAtsTips" class="text-sm text-muted" style="display:flex;flex-direction:column;gap:0.25rem;"></ul>
+            </div>
+
+            <!-- AI Suggestions Engine -->
+            <div class="card" style="border:1px solid #bfdbfe;background:#f8fbff;">
+              <div class="flex-between mb-1">
+                <h3>&#10024; AI CV Suggestions</h3>
+                <button type="button" id="aiRegenBtn" class="btn btn-soft btn-sm">&#8635; Refresh AI</button>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="aiTrackSelect">Target Role Track</label>
+                <select id="aiTrackSelect" class="form-control">
+                  <option value="auto">Auto-Detect from My Profile</option>
+                  <option value="iti-fitter">ITI Fitter / Plant Technician</option>
+                  <option value="iti-elec">ITI Electrician / Panel Maintenance</option>
+                  <option value="dip-mech">Diploma Mechanical / Production Engineer</option>
+                  <option value="btech-ev">B.E./B.Tech Electrical &amp; EV Engineer</option>
+                  <option value="chem-qa">Chemical / Pharma QA-QC Specialist</option>
+                  <option value="civil-site">Civil Site Execution &amp; QA/QC</option>
+                  <option value="it-sw">Software / IT / Data Professional</option>
+                </select>
+              </div>
+
+              <!-- AI Headlines -->
+              <div class="mb-2">
+                <strong class="text-sm">1. Suggested Professional Headlines (Click to Apply)</strong>
+                <div id="aiHeadlinesBox" class="grid mt-1" style="gap:0.4rem;"></div>
+              </div>
+
+              <!-- AI Summary -->
+              <div class="mb-2">
+                <strong class="text-sm">2. AI-Crafted ATS Career Summary</strong>
+                <p id="aiSummaryPreview" class="text-sm text-muted mt-1" style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:0.65rem;"></p>
+                <button type="button" id="applyAiSummaryBtn" class="btn btn-primary btn-sm mt-1" style="width:100%;">Apply AI Summary to My CV</button>
+              </div>
+
+              <!-- AI Impact Bullets -->
+              <div class="mb-2">
+                <strong class="text-sm">3. Quantifiable Achievement Bullets (1-Click Add)</strong>
+                <div id="aiBulletsBox" class="grid mt-1" style="gap:0.4rem;"></div>
+              </div>
+
+              <!-- AI Missing ATS Keywords -->
+              <div>
+                <strong class="text-sm">4. Recommended ATS Keywords / Skills</strong>
+                <div id="aiSkillsBox" class="tags mt-1"></div>
+              </div>
+            </div>
+
+            <!-- Custom Template & Styling Controls -->
+            <div class="card">
+              <h3 class="mb-1">Custom Template &amp; Theme</h3>
+              <div class="form-group">
+                <label class="form-label" for="tplSelect">Choose Resume Template (5 Designs)</label>
+                <select id="tplSelect" class="form-control">
+                  <option value="tpl-modern">1. Modern Technical (Blue Accent)</option>
+                  <option value="tpl-executive">2. Executive Dark Header</option>
+                  <option value="tpl-twocol">3. Two-Column Pro</option>
+                  <option value="tpl-classic">4. Classic Indian Industrial</option>
+                  <option value="tpl-compact">5. Compact Campus Drive (1-Page)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Accent Color</label>
+                <div class="flex-gap" id="colorSwatches">
+                  <button type="button" class="color-swatch active" data-color="#2563eb" style="background:#2563eb;" title="Royal Blue"></button>
+                  <button type="button" class="color-swatch" data-color="#059669" style="background:#059669;" title="Emerald"></button>
+                  <button type="button" class="color-swatch" data-color="#0f172a" style="background:#0f172a;" title="Deep Slate"></button>
+                  <button type="button" class="color-swatch" data-color="#ea580c" style="background:#ea580c;" title="Saffron"></button>
+                  <button type="button" class="color-swatch" data-color="#4f46e5" style="background:#4f46e5;" title="Indigo"></button>
+                </div>
+              </div>
+
+              <div class="grid mb-2" style="gap:0.45rem;font-size:0.84rem;">
+                <label class="flex-gap" style="cursor:pointer;"><input type="checkbox" id="optShowPhoto" checked /> Show Profile Photo</label>
+                <label class="flex-gap" style="cursor:pointer;"><input type="checkbox" id="optShowComp" checked /> Show Notice Period &amp; Expected Salary</label>
+                <label class="flex-gap" style="cursor:pointer;"><input type="checkbox" id="optShowNaps" checked /> Show NAPS / NATS Registration ID</label>
+              </div>
+
+              <div class="grid" style="gap:0.5rem;">
+                <button type="button" id="saveCustomCvBtn" class="btn btn-success btn-sm">&#10003; Save Template as My Active Profile CV</button>
+                <button type="button" id="printPdfBtn" class="btn btn-primary btn-sm">&#128424; Print / Download Clean PDF</button>
+              </div>
+            </div>
+          </aside>
+
+          <!-- Right Panel: Live Custom CV Canvas -->
+          <div>
+            <div class="flex-between mb-2 no-print">
+              <span class="badge badge-blue">Live Preview — Updates Instantly</span>
+              <span class="text-sm text-muted">Changes saved here automatically appear when Employers read your resume.</span>
+            </div>
+            <div id="builderResumeCanvas" class="resume-sheet tpl-modern"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+  <script src="js/cloud-config.js?v=9"></script>
+  <script src="js/app.js?v=9"></script>
+  <script>
+    HireBridge.renderLayout('employee-resume-builder');
+
+    const AI_BANK = {
+      'iti-fitter': {
+        headlines: [
+          'NCVT ITI Fitter | Industrial Assembly & Preventive Maintenance Technician',
+          'ITI Fitter Technician | 5S, Machine Operations & Safety Compliance',
+          'Fitter Trade Specialist | Automotive & Manufacturing Plant Ready'
+        ],
+        summary: (p) => `Detail-oriented ${p.qualification} (${p.trade}) professional from ${p.location} with ${p.experienceYears} experience in precision fitting, mechanical assembly, preventive machine maintenance, and industrial safety (5S/LOTO). Seeking a growth-driven manufacturing or apprenticeship role.`,
+        bullets: [
+          'Executed preventive maintenance checklists across shop-floor machinery, reducing unplanned downtime by 18%.',
+          'Read mechanical blueprints and verified tolerances using Vernier Caliper and Micrometer to maintain 99% quality pass rate.',
+          'Followed 5S, Kaizen, and Lockout-Tagout (LOTO) plant safety standards across rotational 8-hour shifts.',
+          'Collaborated with production supervisors to achieve daily assembly targets ahead of schedule.'
+        ],
+        skills: ['ITI Fitter', 'Blueprint Reading', 'Vernier & Micrometer', 'Preventive Maintenance', '5S & Kaizen', 'LOTO Safety', 'Mechanical Assembly', 'CNC Basics']
+      },
+      'iti-elec': {
+        headlines: [
+          'Certified ITI Electrician | Industrial Panel Wiring & Motor Maintenance',
+          'Electrical Technician | 3-Phase Systems, Starters & Safety Diagnostics',
+          'Plant Electrical Maintenance Specialist | PLC & VFD Support'
+        ],
+        summary: (p) => `Licensed ${p.qualification} (${p.trade}) technician based in ${p.location} with ${p.experienceYears} experience troubleshooting 3-phase motors, LT/HT panels, control wiring, and plant utilities with strong adherence to electrical safety protocols.`,
+        bullets: [
+          'Diagnosed and resolved electrical faults in 3-phase induction motors, DOL/Star-Delta starters, and distribution panels.',
+          'Supported PLC/VFD drive parameter checks and preventive utility maintenance with zero safety incidents.',
+          'Maintained daily power logbooks, earthing checks, and shift handover documentation.',
+          'Reduced electrical breakdown response time by 25% through structured root-cause inspection.'
+        ],
+        skills: ['ITI Electrician', 'Control Panels', '3-Phase Motors', 'Multimeter Diagnostics', 'PLC & VFD Basics', 'Electrical Safety', 'Industrial Wiring', 'Preventive Maintenance']
+      },
+      'dip-mech': {
+        headlines: [
+          'Diploma Mechanical Engineer | Plant Maintenance, PLC/VFD & Production',
+          'Mechanical Engineer (DET) | CNC/VMC Operations, AutoCAD & Quality Control',
+          'Production & Maintenance Supervisor | Lean Manufacturing & 5S'
+        ],
+        summary: (p) => `Result-driven ${p.qualification} in ${p.trade} from ${p.location} (${p.experienceYears} experience) specializing in production line monitoring, mechanical maintenance, AutoCAD drafting, and continuous improvement (5S/Kaizen). Ready for immediate contribution in automotive, tyre, or industrial plants.`,
+        bullets: [
+          'Supervised daily shift production lines achieving 97%+ on-time delivery and strict QA/QC inspection metrics.',
+          'Performed preventive and breakdown maintenance on hydraulic presses, conveyors, and CNC/VMC equipment.',
+          'Implemented 5S and Kaizen improvements on the shop floor, cutting changeover setup time by 20%.',
+          'Prepared AutoCAD technical layouts, spare-parts inventory logs, and root-cause failure reports.'
+        ],
+        skills: ['Mechanical Maintenance', 'AutoCAD', 'PLC & VFD', 'CNC / VMC', 'Production Planning', 'Quality Control', '5S & Kaizen', 'Lean Manufacturing']
+      },
+      'btech-ev': {
+        headlines: [
+          'B.E./B.Tech Electrical Engineer | EV Battery, BMS & Power Electronics',
+          'Graduate Engineer Trainee (GET) | Industrial Automation, PLC & SCADA',
+          'Electrical & EV Systems Engineer | Assembly Operations & Reliability QA'
+        ],
+        summary: (p) => `Proactive ${p.qualification} (${p.trade}) graduate from ${p.location} with ${p.experienceYears} experience across lithium-ion battery diagnostics, BMS troubleshooting, PLC/VFD automation, and lean assembly operations.`,
+        bullets: [
+          'Conducted lithium-ion battery pack testing, BMS fault diagnostics, and charge/discharge validation for EV 2W/3W systems.',
+          'Configured PLC/VFD controls and monitored automated assembly lines to achieve zero-defect output targets.',
+          'Coordinated with quality and maintenance teams to drive Lean Manufacturing and 5S efficiency gains.',
+          'Resolved dealer and field technical escalations with documented RCA reports within SLA.'
+        ],
+        skills: ['Lithium-Ion Battery', 'BMS Fault Diagnosis', 'EV 2W/3W Systems', 'PLC & SCADA', 'VFD Setup', 'Lean Manufacturing', 'Electrical Testing', 'Quality Control']
+      },
+      'chem-qa': {
+        headlines: [
+          'Chemical & Pharma QA/QC Specialist | HPLC, GMP & Process Safety',
+          'Process & DCS Operations Executive | Speciality Chemicals Plant',
+          'Chemistry Graduate (B.Sc/M.Sc) | Analytical Testing & ISO Documentation'
+        ],
+        summary: (p) => `Analytical ${p.qualification} (${p.trade}) professional from ${p.location} with ${p.experienceYears} experience in speciality chemical/pharma QA/QC lab testing, batch documentation, GMP/ISO compliance, and continuous plant operations.`,
+        bullets: [
+          'Executed raw material, in-process, and finished goods QA/QC analysis using HPLC, titration, and pH/viscosity instruments.',
+          'Monitored DCS process parameters and maintained 100% accurate GMP/ISO batch records during plant runs.',
+          'Ensured strict hazardous chemical handling, PPE compliance, and environmental safety audits.',
+          'Reduced lab sample turnaround time by 22% through standardized testing workflows.'
+        ],
+        skills: ['QA/QC Chemistry', 'HPLC', 'GMP Compliance', 'DCS Operation', 'Chemical Plant Safety', 'Titration & Lab Testing', 'ISO Documentation', 'Process Monitoring']
+      },
+      'civil-site': {
+        headlines: [
+          'Civil Site Execution & QA/QC Engineer | Data Centers & Commercial RCC',
+          'Diploma / B.E. Civil Engineer | Structural Supervision & BBS Verification',
+          'Infrastructure Project Engineer | Finishing Works & Site Safety'
+        ],
+        summary: (p) => `Dependable ${p.qualification} in ${p.trade} from ${p.location} with ${p.experienceYears} experience in RCC structural execution, QA/QC material testing, BBS checking, and contractor coordination on large industrial and data center builds.`,
+        bullets: [
+          'Supervised daily RCC concreting, shuttering, and finishing works ensuring 100% adherence to structural drawings.',
+          'Verified Bar Bending Schedules (BBS), concrete cube test reports, and contractor measurement sheets.',
+          'Coordinated site subcontractors and safety officers to deliver milestones ahead of schedule.',
+          'Maintained daily progress reports (DPR), RFIs, and QA/QC snag clearance checklists.'
+        ],
+        skills: ['Site Execution', 'Structural QA/QC', 'BBS Verification', 'AutoCAD Civil', 'Data Center Projects', 'Finishing Works', 'MS Project', 'Site Safety']
+      },
+      'it-sw': {
+        headlines: [
+          'Full-Stack Web & Software Developer | JavaScript, Python & SQL',
+          'Technical Support & Data Analyst | SQL, Power BI & Automation',
+          'Graduate Software Engineer | Responsive Web Apps & Cloud APIs'
+        ],
+        summary: (p) => `Solution-oriented ${p.qualification} (${p.trade}) professional from ${p.location} with ${p.experienceYears} experience building clean web applications, automating data pipelines, and delivering reliable software solutions.`,
+        bullets: [
+          'Developed responsive web applications and REST integrations improving user task completion speed by 35%.',
+          'Automated recurring SQL and Excel/Power BI reporting workflows, saving 8+ hours weekly.',
+          'Collaborated with cross-functional teams using Git version control and agile sprint tracking.',
+          'Debugged production issues and documented clear runbooks for faster incident resolution.'
+        ],
+        skills: ['JavaScript', 'Python', 'SQL', 'HTML/CSS', 'React', 'Node.js', 'Power BI', 'Git', 'MS Excel']
+      }
+    };
+
+    let selectedAccent = '#2563eb';
+    let currentAiSummary = '';
+
+    function detectTrack(p) {
+      const sel = document.getElementById('aiTrackSelect').value;
+      if (sel !== 'auto' && AI_BANK[sel]) return sel;
+      const blob = `${p.qualification} ${p.trade} ${p.title}`.toLowerCase();
+      if (/fitter/.test(blob)) return 'iti-fitter';
+      if (/electrician/.test(blob)) return 'iti-elec';
+      if (/civil/.test(blob)) return 'civil-site';
+      if (/chem|pharma|qa\/?qc/.test(blob)) return 'chem-qa';
+      if (/ev|bms|electrical|electronics/.test(blob)) return 'btech-ev';
+      if (/cse|it|software|computer|data/.test(blob)) return 'it-sw';
+      return 'dip-mech';
+    }
+
+    function computeAtsDiagnostics(p) {
+      let score = 35;
+      const tips = [];
+      if (p.title && p.title.length > 10) score += 10; else tips.push('Add a clear 1-line professional headline.');
+      if (p.summary && p.summary.length > 45) score += 12; else tips.push('Use the AI Summary generator for an ATS-ready career summary.');
+      if (p.college && p.passingYear) score += 10; else tips.push('Add College/ITI name & passing year in Profile.');
+      if ((p.skills || []).length >= 5) score += 13; else tips.push('Add at least 5 core technical skills.');
+      if ((p.experiences || []).length > 0 || p.currentEmployer) score += 12; else tips.push('Add current employer or work/training experience.');
+      if ((p.certifications || []).length > 0) score += 8; else tips.push('Add at least 1 certification or trade license.');
+      if (tips.length === 0) tips.push('Excellent! Your CV is ATS-optimized and recruiter-ready.');
+      return { score: Math.min(100, score), tips };
+    }
+
+    function renderCanvas(p) {
+      const canvas = document.getElementById('builderResumeCanvas');
+      const tpl = document.getElementById('tplSelect').value || p.templateStyle || 'tpl-modern';
+      const showPhoto = document.getElementById('optShowPhoto').checked;
+      const showComp = document.getElementById('optShowComp').checked;
+      const showNaps = document.getElementById('optShowNaps').checked;
+      const accent = selectedAccent || p.resumeAccentColor || '#2563eb';
+
+      canvas.className = `resume-sheet ${tpl}`;
+      canvas.style.borderColor = '';
+      if (tpl === 'tpl-modern') canvas.style.borderTop = `6px solid ${accent}`;
+      else if (tpl === 'tpl-compact') canvas.style.borderLeft = `6px solid ${accent}`;
+      else canvas.style.borderTop = '';
+
+      const exps = p.experiences || [];
+      const certs = p.certifications || [];
+      const langs = p.languages || ['English', 'Hindi'];
+      const isExec = tpl === 'tpl-executive';
+      const isTwoCol = tpl === 'tpl-twocol';
+
+      const avatarHtml = showPhoto
+        ? (p.photoDataUrl
+          ? `<img src="${p.photoDataUrl}" class="avatar-md" style="object-fit:cover;border:2px solid ${accent};" alt="" />`
+          : `<div class="avatar-md" style="background:${accent};">${p.initials || 'EM'}</div>`)
+        : '';
+
+      const headerBlock = `
+        <div class="rs-head flex-between" style="border-bottom:${isExec ? 'none' : '2px solid var(--border)'};padding-bottom:0.9rem;margin-bottom:1rem;${isExec ? `background:${accent};` : ''}">
+          <div class="flex-gap">
+            ${avatarHtml}
+            <div>
+              <h2 style="font-size:1.55rem;margin-bottom:0.15rem;color:${isExec ? '#fff' : 'var(--secondary)'};">${p.name}</h2>
+              <div style="color:${isExec ? 'rgba(255,255,255,0.9)' : accent};font-weight:600;font-size:0.94rem;">${p.title || `${p.qualification} — ${p.trade}`}</div>
+            </div>
+          </div>
+          <div style="text-align:right;font-size:0.83rem;color:${isExec ? 'rgba(255,255,255,0.88)' : 'var(--text-muted)'};">
+            <div><strong>${p.phone}</strong> &bull; ${p.email}</div>
+            <div>${p.location}${p.pinCode ? ` (${p.pinCode})` : ''}</div>
+            ${showComp ? `<div>Notice: <strong>${p.noticePeriod || p.availability || 'Immediate'}</strong> &bull; Expected: <strong>${p.expectedSalary}</strong></div>` : ''}
+            ${showNaps && p.napsId ? `<div>NAPS/NATS: <strong>${p.napsId}</strong></div>` : ''}
+          </div>
+        </div>
+      `;
+
+      const currentEmpBlock = p.currentEmployer ? `
+        <div class="mb-2">
+          <h4 style="text-transform:uppercase;font-size:0.78rem;letter-spacing:0.06em;color:${accent};margin-bottom:0.35rem;">Current Employment</h4>
+          <div class="flex-between text-sm">
+            <strong>${p.currentRole || p.title} — ${p.currentEmployer}</strong>
+            <span class="text-muted">${p.currentStartDate || 'Current'} – Present</span>
+          </div>
+          <div class="text-sm text-muted">${[p.currentDepartment, p.currentWorkLocation, p.currentCtc ? `CTC: ${p.currentCtc}` : ''].filter(Boolean).join(' • ')}</div>
+          ${p.currentAchievements ? `<p class="text-sm text-muted mt-1">${p.currentAchievements}</p>` : ''}
+        </div>
+      ` : '';
+
+      const leftColHtml = `
+        <div>
+          <div class="mb-2">
+            <h4 style="text-transform:uppercase;font-size:0.78rem;letter-spacing:0.06em;color:${accent};margin-bottom:0.35rem;">Core Skills</h4>
+            <div class="tags">${(p.skills || []).map((s) => `<span class="tag">${s}</span>`).join('')}</div>
+          </div>
+          <div class="mb-2">
+            <h4 style="text-transform:uppercase;font-size:0.78rem;letter-spacing:0.06em;color:${accent};margin-bottom:0.35rem;">Education</h4>
+            <div class="text-sm"><strong>${p.qualification} — ${p.trade}</strong></div>
+            <div class="text-sm text-muted">${p.college || ''}</div>
+            <div class="text-sm text-muted">Batch: ${p.passingYear || 'N/A'} ${p.percentage ? `• ${p.percentage}` : ''}</div>
+          </div>
+          ${certs.length ? `
+            <div class="mb-2">
+              <h4 style="text-transform:uppercase;font-size:0.78rem;letter-spacing:0.06em;color:${accent};margin-bottom:0.35rem;">Certifications</h4>
+              <ul class="text-sm text-muted">${certs.map((c) => `<li>&#10003; ${c}</li>`).join('')}</ul>
+            </div>
+          ` : ''}
+          <div>
+            <h4 style="text-transform:uppercase;font-size:0.78rem;letter-spacing:0.06em;color:${accent};margin-bottom:0.35rem;">Languages</h4>
+            <div class="text-sm text-muted">${langs.join(', ')}</div>
+          </div>
+        </div>
+      `;
+
+      const rightColHtml = `
+        <div>
+          <div class="mb-2">
+            <h4 style="text-transform:uppercase;font-size:0.78rem;letter-spacing:0.06em;color:${accent};margin-bottom:0.35rem;">Professional Summary</h4>
+            <p class="text-sm">${p.summary || 'Dedicated technical professional seeking growth opportunities.'}</p>
+          </div>
+          ${currentEmpBlock}
+          ${exps.length ? `
+            <div class="mb-2">
+              <h4 style="text-transform:uppercase;font-size:0.78rem;letter-spacing:0.06em;color:${accent};margin-bottom:0.35rem;">Work Experience &amp; Training</h4>
+              ${exps.map((e) => `
+                <div style="margin-bottom:0.65rem;">
+                  <div class="flex-between text-sm"><strong>${e.role} — ${e.company}</strong><span class="text-muted">${e.duration}</span></div>
+                  ${e.details ? `<p class="text-sm text-muted">${e.details}</p>` : ''}
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      canvas.innerHTML = isTwoCol
+        ? headerBlock + `<div class="rs-body">${leftColHtml}${rightColHtml}</div>`
+        : headerBlock + rightColHtml + leftColHtml;
+    }
+
+    function renderBuilder() {
+      const emp = HireBridge.getCurrentEmployee();
+      document.getElementById('rbGate').style.display = emp ? 'none' : 'block';
+      document.getElementById('rbWorkspace').style.display = emp ? 'grid' : 'none';
+      if (!emp) return;
+
+      if (emp.templateStyle && document.getElementById('tplSelect').dataset.init !== '1') {
+        document.getElementById('tplSelect').value = emp.templateStyle;
+        document.getElementById('tplSelect').dataset.init = '1';
+      }
+      if (emp.resumeAccentColor && !selectedAccent) selectedAccent = emp.resumeAccentColor;
+
+      // ATS Diagnostics
+      const diag = computeAtsDiagnostics(emp);
+      document.getElementById('rbAtsScoreBadge').textContent = `${diag.score} / 100`;
+      document.getElementById('rbAtsBar').style.width = diag.score + '%';
+      document.getElementById('rbAtsTips').innerHTML = diag.tips.map((t) => `<li>&bull; ${t}</li>`).join('');
+
+      // AI Suggestions
+      const trackKey = detectTrack(emp);
+      const bank = AI_BANK[trackKey];
+
+      document.getElementById('aiHeadlinesBox').innerHTML = bank.headlines.map((h) => `
+        <button type="button" class="btn btn-outline btn-sm apply-ai-hl" data-val="${h.replace(/"/g, '&quot;')}" style="text-align:left;justify-content:flex-start;font-weight:500;">&#10024; ${h}</button>
+      `).join('');
+
+      currentAiSummary = bank.summary(emp);
+      document.getElementById('aiSummaryPreview').textContent = currentAiSummary;
+
+      document.getElementById('aiBulletsBox').innerHTML = bank.bullets.map((b) => `
+        <button type="button" class="btn btn-outline btn-sm add-ai-bullet" data-val="${b.replace(/"/g, '&quot;')}" style="text-align:left;justify-content:flex-start;font-size:0.79rem;font-weight:500;">+ ${b}</button>
+      `).join('');
+
+      const existingLower = (emp.skills || []).map((s) => s.toLowerCase());
+      const missingSkills = bank.skills.filter((s) => !existingLower.includes(s.toLowerCase()));
+      document.getElementById('aiSkillsBox').innerHTML = missingSkills.length
+        ? missingSkills.map((s) => `<button type="button" class="chat-quick-chip add-ai-skill" data-val="${s}">+ ${s}</button>`).join('')
+        : '<span class="badge badge-green">All top ATS skills already included!</span>';
+
+      document.querySelectorAll('.apply-ai-hl').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          HireBridge.updateEmployeeProfile(emp.id, { title: btn.dataset.val });
+          HireBridge.showToast('AI Headline applied to your CV!');
+          renderBuilder();
+        });
+      });
+
+      document.querySelectorAll('.add-ai-bullet').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const exps = [...(emp.experiences || [])];
+          if (exps.length > 0) {
+            exps[0].details = (exps[0].details ? exps[0].details + ' ' : '') + btn.dataset.val;
+          } else {
+            exps.unshift({
+              id: 'exp-' + Date.now(),
+              role: emp.currentRole || emp.title || `${emp.qualification} Technician`,
+              company: emp.currentEmployer || 'Industrial Training / Plant Experience',
+              duration: emp.currentStartDate ? `${emp.currentStartDate} – Present` : '2024 – Present',
+              details: btn.dataset.val
+            });
+          }
+          HireBridge.updateEmployeeProfile(emp.id, { experiences: exps });
+          HireBridge.showToast('AI impact bullet added to your Work Experience!');
+          renderBuilder();
+        });
+      });
+
+      document.querySelectorAll('.add-ai-skill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          HireBridge.updateEmployeeProfile(emp.id, { skills: [...new Set([...(emp.skills || []), btn.dataset.val])] });
+          HireBridge.showToast(`Added ATS keyword: ${btn.dataset.val}`);
+          renderBuilder();
+        });
+      });
+
+      renderCanvas(emp);
+    }
+
+    document.getElementById('applyAiSummaryBtn').addEventListener('click', () => {
+      const emp = HireBridge.getCurrentEmployee();
+      if (!emp || !currentAiSummary) return;
+      HireBridge.updateEmployeeProfile(emp.id, { summary: currentAiSummary });
+      HireBridge.showToast('AI Career Summary applied live!');
+      renderBuilder();
+    });
+
+    document.getElementById('aiTrackSelect').addEventListener('change', renderBuilder);
+    document.getElementById('aiRegenBtn').addEventListener('click', () => { renderBuilder(); HireBridge.showToast('AI suggestions refreshed!'); });
+    document.getElementById('tplSelect').addEventListener('change', renderBuilder);
+    ['optShowPhoto', 'optShowComp', 'optShowNaps'].forEach((id) => document.getElementById(id).addEventListener('change', renderBuilder));
+
+    document.querySelectorAll('#colorSwatches .color-swatch').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        document.querySelectorAll('#colorSwatches .color-swatch').forEach((x) => x.classList.remove('active'));
+        sw.classList.add('active');
+        selectedAccent = sw.dataset.color;
+        renderBuilder();
+      });
+    });
+
+    document.getElementById('saveCustomCvBtn').addEventListener('click', () => {
+      const emp = HireBridge.getCurrentEmployee();
+      if (!emp) return;
+      HireBridge.updateEmployeeProfile(emp.id, {
+        templateStyle: document.getElementById('tplSelect').value,
+        resumeAccentColor: selectedAccent
+      });
+      HireBridge.showToast('Custom CV template saved to your profile! Employers will see this design.');
+    });
+
+    document.getElementById('printPdfBtn').addEventListener('click', () => window.print());
+    document.getElementById('topPrintBtn').addEventListener('click', () => window.print());
+
+    HireBridge.onLiveUpdate(renderBuilder);
+    renderBuilder();
+  </script>
+</body>
+</html>

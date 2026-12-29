@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Employer Login &amp; Company Sign Up — HireBridge India</title>
-  <link rel="stylesheet" href="css/styles.css?v=6" />
+  <link rel="stylesheet" href="css/styles.css?v=9" />
 </head>
 <body>
   <div id="site-header"></div>
@@ -218,13 +218,8 @@
                   <input type="text" id="orgCity" class="form-control" placeholder="e.g. Pune, Bharuch, Manesar" required />
                 </div>
                 <div class="form-group">
-                  <label class="form-label" for="orgState">State *</label>
-                  <select id="orgState" class="form-control">
-                    <option>Gujarat</option><option>Maharashtra</option><option>Tamil Nadu</option>
-                    <option>Haryana</option><option>Rajasthan</option><option>Madhya Pradesh</option>
-                    <option>Chhattisgarh</option><option>Uttar Pradesh</option><option>Himachal Pradesh</option>
-                    <option>Karnataka</option><option>Delhi NCR</option><option>Other</option>
-                  </select>
+                  <label class="form-label" for="orgState">State / Union Territory *</label>
+                  <select id="orgState" class="form-control" required></select>
                 </div>
               </div>
 
@@ -280,10 +275,11 @@
   </main>
 
   <div id="site-footer"></div>
-  <script src="js/cloud-config.js?v=6"></script>
-  <script src="js/app.js?v=6"></script>
+  <script src="js/cloud-config.js?v=9"></script>
+  <script src="js/app.js?v=9"></script>
   <script>
     HireBridge.renderLayout('employer-auth');
+    HireBridge.populateStateSelect(document.getElementById('orgState'), { selected: 'Gujarat' });
 
     const errBox = document.getElementById('orgAuthError');
     const okBox = document.getElementById('orgAuthSuccess');

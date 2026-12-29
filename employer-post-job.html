@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Structured Job Posting &amp; Templates — HireBridge India</title>
-  <link rel="stylesheet" href="css/styles.css?v=7" />
+  <link rel="stylesheet" href="css/styles.css?v=9" />
 </head>
 <body>
   <div id="site-header"></div>
@@ -127,12 +127,7 @@
                   <div class="form-group">
                     <label class="form-label" for="jobState">State &amp; PIN Code</label>
                     <div class="flex-gap" style="flex-wrap:nowrap;">
-                      <select id="jobState" class="form-control">
-                        <option>Gujarat</option><option>Maharashtra</option><option>Tamil Nadu</option>
-                        <option>Uttar Pradesh</option><option>Haryana</option><option>Rajasthan</option>
-                        <option>Madhya Pradesh</option><option>Chhattisgarh</option><option>Himachal Pradesh</option>
-                        <option>Karnataka</option><option>Pan India</option>
-                      </select>
+                      <select id="jobState" class="form-control"></select>
                       <input type="text" id="jobPin" class="form-control" style="max-width:110px;" maxlength="6" placeholder="PIN" />
                     </div>
                   </div>
@@ -235,10 +230,11 @@
   </main>
 
   <div id="site-footer"></div>
-  <script src="js/cloud-config.js?v=7"></script>
-  <script src="js/app.js?v=7"></script>
+  <script src="js/cloud-config.js?v=9"></script>
+  <script src="js/app.js?v=9"></script>
   <script>
     HireBridge.renderLayout('employer-post-job');
+    HireBridge.populateStateSelect(document.getElementById('jobState'), { includePanIndia: true, selected: 'Gujarat' });
     const org = HireBridge.getCurrentEmployer();
     const isRoot = HireBridge.isSuperuser();
     if (!org && !isRoot) {

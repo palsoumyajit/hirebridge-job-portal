@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Employee Login &amp; Sign Up — HireBridge India</title>
-  <link rel="stylesheet" href="css/styles.css?v=6" />
+  <link rel="stylesheet" href="css/styles.css?v=9" />
 </head>
 <body>
   <div id="site-header"></div>
@@ -210,14 +210,8 @@
                   <input type="text" id="regCity" class="form-control" placeholder="e.g. Pune, Bharuch, Bilaspur" required />
                 </div>
                 <div class="form-group">
-                  <label class="form-label" for="regState">State *</label>
-                  <select id="regState" class="form-control" required>
-                    <option>Maharashtra</option><option>Gujarat</option><option>Uttar Pradesh</option>
-                    <option>Chhattisgarh</option><option>Madhya Pradesh</option><option>Tamil Nadu</option>
-                    <option>Haryana</option><option>Rajasthan</option><option>West Bengal</option>
-                    <option>Karnataka</option><option>Himachal Pradesh</option><option>Delhi NCR</option>
-                    <option>Bihar</option><option>Odisha</option><option>Telangana</option><option>Other</option>
-                  </select>
+                  <label class="form-label" for="regState">State / Union Territory *</label>
+                  <select id="regState" class="form-control" required></select>
                 </div>
               </div>
 
@@ -246,10 +240,11 @@
   </main>
 
   <div id="site-footer"></div>
-  <script src="js/cloud-config.js?v=6"></script>
-  <script src="js/app.js?v=6"></script>
+  <script src="js/cloud-config.js?v=9"></script>
+  <script src="js/app.js?v=9"></script>
   <script>
     HireBridge.renderLayout('employee-auth');
+    HireBridge.populateStateSelect(document.getElementById('regState'), { selected: 'Maharashtra' });
 
     const errBox = document.getElementById('empAuthError');
     const okBox = document.getElementById('empAuthSuccess');

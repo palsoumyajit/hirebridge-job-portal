@@ -5,6 +5,208 @@
   const CLOUD_URL_KEY = 'hirebridge_india_cloud_url_v2';
   const SUPERUSER_HASH = 'ff7367459d1f3e08b1e2f440711f9eaa26548b85470bf1dd05c7f8a65df67333';
 
+  // Complete list of all 28 Indian States + 8 Union Territories (36 total)
+  const INDIAN_STATES = [
+    'Andaman and Nicobar Islands',
+    'Andhra Pradesh',
+    'Arunachal Pradesh',
+    'Assam',
+    'Bihar',
+    'Chandigarh',
+    'Chhattisgarh',
+    'Dadra and Nagar Haveli and Daman and Diu',
+    'Delhi',
+    'Goa',
+    'Gujarat',
+    'Haryana',
+    'Himachal Pradesh',
+    'Jammu and Kashmir',
+    'Jharkhand',
+    'Karnataka',
+    'Kerala',
+    'Ladakh',
+    'Lakshadweep',
+    'Madhya Pradesh',
+    'Maharashtra',
+    'Manipur',
+    'Meghalaya',
+    'Mizoram',
+    'Nagaland',
+    'Odisha',
+    'Puducherry',
+    'Punjab',
+    'Rajasthan',
+    'Sikkim',
+    'Tamil Nadu',
+    'Telangana',
+    'Tripura',
+    'Uttar Pradesh',
+    'Uttarakhand',
+    'West Bengal'
+  ];
+
+  function populateStateSelect(selectEl, options) {
+    if (!selectEl) return;
+    const opts = options || {};
+    const current = selectEl.value || opts.selected || '';
+    const items = [];
+    if (opts.includeAll) items.push(`<option value="">${opts.allLabel || 'All Indian States & UTs'}</option>`);
+    if (opts.includePanIndia) items.push('<option value="Pan India">Pan India</option>');
+    INDIAN_STATES.forEach((st) => {
+      items.push(`<option value="${st}">${st}</option>`);
+    });
+    selectEl.innerHTML = items.join('');
+    if (current) {
+      const exact = INDIAN_STATES.find((s) => s.toLowerCase() === current.toLowerCase())
+        || (current.toLowerCase().includes('delhi') ? 'Delhi' : '');
+      if (exact) selectEl.value = exact;
+    }
+  }
+
+  // IndexedDB store for large Original CV files (PDF/DOCX) so localStorage NEVER hits 5MB quota
+  const IDB_NAME = 'hirebridge_cv_store_v1';
+  const IDB_STORE = 'cvs';
+  const cvMemoryCache = {};
+
+  function openCvDb() {
+    return new Promise((resolve, reject) => {
+      if (typeof indexedDB === 'undefined') return reject(new Error('No IndexedDB'));
+      const req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = () => {
+        if (!req.result.objectStoreNames.contains(IDB_STORE)) {
+          req.result.createObjectStore(IDB_STORE);
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function saveOriginalCvFile(empId, cvObj) {
+    if (!empId || !cvObj) return;
+    cvMemoryCache[empId] = cvObj;
+    try {
+      const db = await openCvDb();
+      await new Promise((res, rej) => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(cvObj, empId);
+        tx.oncomplete = res;
+        tx.onerror = rej;
+      });
+    } catch (e) {}
+    const dbUrl = getCloudDbUrl();
+    if (dbUrl && cvObj.fileDataUrl) {
+      try {
+        await fetch(`${dbUrl}/hirebridge_india_v2/cv_files/${encodeURIComponent(empId)}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(cvObj)
+        });
+      } catch (e) {}
+    }
+  }
+
+  async function loadOriginalCvFile(empId) {
+    if (!empId) return null;
+    if (cvMemoryCache[empId] && cvMemoryCache[empId].fileDataUrl) return cvMemoryCache[empId];
+    try {
+      const db = await openCvDb();
+      const localCv = await new Promise((res) => {
+        const tx = db.transaction(IDB_STORE, 'readonly');
+        const req = tx.objectStore(IDB_STORE).get(empId);
+        req.onsuccess = () => res(req.result || null);
+        req.onerror = () => res(null);
+      });
+      if (localCv && localCv.fileDataUrl) {
+        cvMemoryCache[empId] = localCv;
+        return localCv;
+      }
+    } catch (e) {}
+    const dbUrl = getCloudDbUrl();
+    if (dbUrl) {
+      try {
+        const r = await fetch(`${dbUrl}/hirebridge_india_v2/cv_files/${encodeURIComponent(empId)}.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (r.ok) {
+          const remoteCv = await r.json();
+          if (remoteCv && remoteCv.fileDataUrl) {
+            cvMemoryCache[empId] = remoteCv;
+            return remoteCv;
+          }
+        }
+      } catch (e) {}
+    }
+    return null;
+  }
+
+  function dataUrlToBlob(dataUrl) {
+    const parts = String(dataUrl || '').split(',');
+    if (parts.length < 2) return null;
+    const mimeMatch = parts[0].match(/:(.*?);/);
+    const mime = mimeMatch ? mimeMatch[1] : 'application/octet-stream';
+    const bin = atob(parts[1]);
+    const arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return new Blob([arr], { type: mime });
+  }
+
+  async function renderOriginalCvInto(containerEl, cvFile, fallbackText) {
+    if (!containerEl) return;
+    if (!cvFile || !cvFile.fileDataUrl) {
+      if (fallbackText) {
+        containerEl.innerHTML = `<div class="alert alert-info text-sm">Original binary file not attached — showing extracted text preview.</div><pre style="white-space:pre-wrap;font-size:0.84rem;background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:1rem;max-height:460px;overflow:auto;">${fallbackText.replace(/</g, '&lt;')}</pre>`;
+      } else {
+        containerEl.innerHTML = `<div class="card text-center text-muted text-sm">No original CV file has been uploaded by this candidate yet.</div>`;
+      }
+      return;
+    }
+
+    const ext = (cvFile.name || '').split('.').pop().toLowerCase();
+    const blob = dataUrlToBlob(cvFile.fileDataUrl);
+    const blobUrl = blob ? URL.createObjectURL(blob) : cvFile.fileDataUrl;
+
+    const actionBar = `
+      <div class="flex-between mb-2" style="background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:0.65rem 0.9rem;">
+        <div class="text-sm"><strong>&#128196; ${cvFile.name}</strong> <span class="text-muted">(${cvFile.sizeKb || '—'} KB)</span></div>
+        <div class="flex-gap">
+          <a href="${blobUrl}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Open Full Screen &#8599;</a>
+          <a href="${blobUrl}" download="${cvFile.name || 'resume'}" class="btn btn-primary btn-sm">&#11015; Download Original</a>
+        </div>
+      </div>
+    `;
+
+    if (ext === 'pdf' || (cvFile.mimeType || '').includes('pdf')) {
+      containerEl.innerHTML = actionBar +
+        `<iframe class="cv-frame" src="${blobUrl}" title="Original PDF Resume"></iframe>` +
+        `<p class="text-sm text-light mt-1">If your mobile browser does not display embedded PDFs inline, tap <strong>Open Full Screen</strong> or <strong>Download Original</strong> above.</p>`;
+      return;
+    }
+
+    if (ext === 'docx' || (cvFile.mimeType || '').includes('wordprocessingml')) {
+      containerEl.innerHTML = actionBar + `<div class="docx-render-box" id="hbDocxPreview">Rendering formatted Word (.docx) document...</div>`;
+      if (window.mammoth && blob) {
+        try {
+          const ab = await blob.arrayBuffer();
+          const result = await mammoth.convertToHtml({ arrayBuffer: ab });
+          const box = containerEl.querySelector('#hbDocxPreview');
+          if (box) box.innerHTML = result.value || '<p class="text-muted">Document appears empty.</p>';
+          return;
+        } catch (err) {}
+      }
+      const box = containerEl.querySelector('#hbDocxPreview');
+      if (box) {
+        box.innerHTML = `<pre style="white-space:pre-wrap;font-family:inherit;">${(cvFile.extractedText || fallbackText || 'Download the original DOCX file above to view.').replace(/</g, '&lt;')}</pre>`;
+      }
+      return;
+    }
+
+    // Plain TXT or other
+    let txt = cvFile.extractedText || fallbackText || '';
+    if (!txt && blob) {
+      try { txt = await blob.text(); } catch (e) {}
+    }
+    containerEl.innerHTML = actionBar + `<pre class="docx-render-box" style="white-space:pre-wrap;font-family:inherit;">${txt.replace(/</g, '&lt;')}</pre>`;
+  }
+
   // Pure-JS SHA-256 so credential hashing works identically on https:// and file://
   function sha256(ascii) {
     function rightRotate(value, amount) {
@@ -384,6 +586,12 @@
         location: 'Pune, Maharashtra',
         availability: 'Immediate',
         noticePeriod: 'Immediate',
+        employmentStatus: 'Currently Employed',
+        currentEmployer: 'Precision Auto Components Pvt. Ltd.',
+        currentRole: 'Junior Maintenance Technician',
+        currentDepartment: 'Plant Maintenance',
+        currentWorkLocation: 'Chakan MIDC, Pune',
+        currentStartDate: '2023-07',
         immediatelyAvailable: true,
         currentCtc: '₹3.1 LPA',
         expectedSalary: '₹32,000 / month',
@@ -929,7 +1137,13 @@
     }
     stateCache = nextState;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
+      // Keep localStorage lightweight by stripping heavy binary fileDataUrl (stored in IndexedDB & Firebase cv_files)
+      const lightCopy = clone(nextState);
+      if (lightCopy.cv_files) delete lightCopy.cv_files;
+      (lightCopy.employees || []).forEach((e) => {
+        if (e.resumeFile && e.resumeFile.fileDataUrl) delete e.resumeFile.fileDataUrl;
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(lightCopy));
     } catch (e) {}
     if (channel) {
       try { channel.postMessage({ type: 'STATE_UPDATED', ts: nextState.lastUpdated }); } catch (e) {}
@@ -944,10 +1158,16 @@
     const dbUrl = getCloudDbUrl();
     if (!dbUrl) return;
     try {
+      // Use PATCH on root keys so separate cv_files node is preserved untouched!
+      const payload = clone(st);
+      delete payload.cv_files;
+      (payload.employees || []).forEach((e) => {
+        if (e.resumeFile && e.resumeFile.fileDataUrl) delete e.resumeFile.fileDataUrl;
+      });
       await fetch(dbUrl + '/hirebridge_india_v2.json', {
-        method: 'PUT',
+        method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(st)
+        body: JSON.stringify(payload)
       });
     } catch (e) {
       // Offline or rules restriction; local state stays intact
@@ -1460,7 +1680,7 @@
   }
 
   function renderHeaderFooter(activePage) {
-    const isEmployeePage = ['employee-profile', 'employee-applications', 'employee-auth'].includes(activePage);
+    const isEmployeePage = ['employee-profile', 'employee-applications', 'employee-resume-builder', 'employee-auth'].includes(activePage);
     const isEmployerPage = ['employer-dashboard', 'employer-post-job', 'employee-directory', 'employer-auth'].includes(activePage);
     const sess = getSession();
     const role = sess ? sess.role : 'guest';
@@ -1487,15 +1707,23 @@
     ` : '';
 
     if (role === 'employee') {
+      const curEmp = getCurrentEmployee();
+      const avatarChip = (curEmp && curEmp.photoDataUrl)
+        ? `<img src="${curEmp.photoDataUrl}" class="avatar-xs" alt="" />`
+        : '&#128100;';
       authButtonsHtml = `
         ${notifBellHtml}
-        <a href="employee-profile.html" class="user-pill" title="Employee Account">&#128100; ${sess.name}</a>
+        <a href="employee-profile.html" class="user-pill" title="Employee Account">${avatarChip} ${sess.name}</a>
         <button type="button" id="hbLogoutBtn" class="btn btn-outline btn-sm">Logout</button>
       `;
     } else if (role === 'employer') {
+      const curOrg = getCurrentEmployer();
+      const logoChip = (curOrg && curOrg.logoDataUrl)
+        ? `<img src="${curOrg.logoDataUrl}" class="avatar-xs" alt="" />`
+        : '&#127970;';
       authButtonsHtml = `
         ${notifBellHtml}
-        <a href="employer-dashboard.html" class="user-pill" style="background:var(--accent-light);color:#047857;" title="Employer Account">&#127970; ${sess.name}</a>
+        <a href="employer-dashboard.html" class="user-pill" style="background:var(--accent-light);color:#047857;" title="Employer Account">${logoChip} ${sess.name}</a>
         <button type="button" id="hbLogoutBtn" class="btn btn-outline btn-sm">Logout</button>
       `;
     } else if (role === 'superuser') {
@@ -1522,7 +1750,11 @@
           </a>` : ''}
           <a href="employee-profile.html" class="${activePage === 'employee-profile' ? 'active' : ''}">
             <strong>My Employee Profile</strong>
-            <span class="sub">My ITI / Diploma / Degree resume</span>
+            <span class="sub">CV upload, experience &amp; edit profile</span>
+          </a>
+          <a href="employee-resume-builder.html" class="${activePage === 'employee-resume-builder' ? 'active' : ''}">
+            <strong>AI CV / Resume Builder</strong>
+            <span class="sub">AI suggestions &amp; 5 custom templates</span>
           </a>
           <a href="employee-applications.html" class="${activePage === 'employee-applications' ? 'active' : ''}">
             <strong>My Applications</strong>
@@ -1616,6 +1848,7 @@
               <ul class="footer-links">
                 <li><a href="employee-auth.html">Employee Login &amp; Sign Up</a></li>
                 <li><a href="employee-profile.html">My Employee Profile</a></li>
+                <li><a href="employee-resume-builder.html">AI CV / Resume Builder</a></li>
                 <li><a href="employee-applications.html">My Applications &amp; Status</a></li>
               </ul>
             </div>
@@ -2145,12 +2378,32 @@
       const st = getState();
       const target = st.employers.find((o) => o.id === org.id);
       if (!target) return null;
-      const allowed = ['companyName', 'legalName', 'companyType', 'companySize', 'foundedYear', 'hqAddress', 'branchLocations', 'website', 'linkedinUrl', 'aboutUs', 'benefits', 'teamMembers', 'teamRole'];
+      const allowed = [
+        'companyName', 'legalName', 'recruiterName', 'designation', 'phone',
+        'industry', 'companyType', 'companySize', 'foundedYear', 'city', 'state',
+        'hqAddress', 'branchLocations', 'kycDocType', 'gstin', 'website', 'linkedinUrl',
+        'aboutUs', 'benefits', 'teamMembers', 'teamRole', 'logoDataUrl'
+      ];
       allowed.forEach((k) => { if (updates[k] !== undefined) target[k] = updates[k]; });
+      if (target.companyName) {
+        target.initials = target.companyName.split(/\s+/).filter(Boolean).map((w) => w[0]).slice(0, 2).join('').toUpperCase() || 'CO';
+      }
+      if (target.city && target.state) target.location = `${target.city}, ${target.state}`;
       saveState(st);
-      logActivity('BRANDING', target.companyName, 'Updated Employer Branding page & team details');
+      const sess = getSession();
+      if (sess && sess.role === 'employer' && sess.userId === target.id) {
+        sess.name = target.companyName;
+        sess.recruiter = target.recruiterName;
+        setSession(sess);
+      }
+      logActivity('BRANDING', target.companyName, 'Updated Employer profile, branding & team details');
       return target;
     },
+    INDIAN_STATES,
+    populateStateSelect,
+    saveOriginalCvFile,
+    loadOriginalCvFile,
+    renderOriginalCvInto,
     // Phone OTP Quick Sign-In for Employees
     loginEmployeeByOtp: (otpInput) => {
       let pending = null;
@@ -2411,12 +2664,14 @@
       const safeFields = [
         'name', 'title', 'qualification', 'trade', 'college', 'percentage',
         'city', 'state', 'pinCode', 'phone', 'availability', 'noticePeriod',
+        'employmentStatus', 'currentEmployer', 'currentRole', 'currentDepartment',
+        'currentWorkLocation', 'currentStartDate', 'lastWorkingDay', 'currentAchievements',
         'immediatelyAvailable', 'currentCtc', 'experienceYears', 'expectedSalary',
         'passingYear', 'napsId', 'skills', 'languages', 'linkedinUrl', 'portfolioUrl',
         'preferredRoles', 'preferredLocations', 'willingToRelocate', 'preferredWorkMode',
         'preferredEmploymentType', 'hideFromEmployer', 'profileVisible',
         'defaultCoverLetter', 'photoDataUrl', 'summary',
-        'experiences', 'certifications', 'templateStyle', 'resumeFile'
+        'experiences', 'certifications', 'templateStyle', 'resumeAccentColor', 'resumeFile'
       ];
       safeFields.forEach((k) => {
         if (updates[k] !== undefined) emp[k] = updates[k];

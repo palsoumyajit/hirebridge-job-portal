@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Employer ATS Dashboard, Kanban &amp; Analytics — HireBridge India</title>
-  <link rel="stylesheet" href="css/styles.css?v=7" />
+  <link rel="stylesheet" href="css/styles.css?v=9" />
 </head>
 <body>
   <div id="site-header"></div>
@@ -66,7 +66,7 @@
           <div class="tabs mb-3" id="empWorkspaceTabs">
             <button type="button" class="tab-btn active" data-tab="ats">&#128203; ATS Applicants</button>
             <button type="button" class="tab-btn" data-tab="jobs">&#128188; Active Jobs</button>
-            <button type="button" class="tab-btn" data-tab="branding">&#127970; Branding &amp; Team Access</button>
+            <button type="button" class="tab-btn" data-tab="branding">&#127970; Edit My Employer Profile &amp; Team</button>
             <button type="button" class="tab-btn" data-tab="analytics">&#128202; Hiring Analytics</button>
           </div>
 
@@ -115,34 +115,97 @@
             </div>
           </div>
 
-          <!-- TAB 3: Employer Branding & Team Access -->
+          <!-- TAB 3: Full Employer & Recruiter Profile Editor + Team Access -->
           <div id="etab-branding" class="emp-tab-pane grid grid-2" style="display:none;">
             <div class="card">
               <div class="flex-between mb-2">
-                <h3>Employer Branding Storefront</h3>
+                <h3>Edit My Employer &amp; Recruiter Profile</h3>
                 <a href="company-profile.html" id="previewBrandingLink" class="btn btn-soft btn-sm">Preview Public Page &#8599;</a>
               </div>
+
+              <div class="flex-gap mb-2" style="padding-bottom:0.85rem;border-bottom:1px solid var(--border);">
+                <div id="orgLogoPreviewWrap"><div class="company-avatar" style="width:56px;height:56px;">CO</div></div>
+                <div>
+                  <input type="file" id="orgLogoInput" accept="image/*" style="display:none;" />
+                  <button type="button" id="uploadOrgLogoBtn" class="btn btn-outline btn-sm">&#128247; Upload Company Logo</button>
+                  <div class="text-sm text-light mt-1">Updates your navbar &amp; public company storefront.</div>
+                </div>
+              </div>
+
               <form id="brandingForm">
                 <div class="form-row">
                   <div class="form-group">
-                    <label class="form-label" for="brName">Brand Name</label>
+                    <label class="form-label" for="brRecruiter">Recruiter Full Name *</label>
+                    <input type="text" id="brRecruiter" class="form-control" required />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="brDesignation">Official Designation *</label>
+                    <input type="text" id="brDesignation" class="form-control" required />
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="brPhone">HR Mobile (+91) *</label>
+                    <input type="tel" id="brPhone" class="form-control" required />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="brIndustry">Industry Sector</label>
+                    <input type="text" id="brIndustry" class="form-control" />
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="brName">Brand / Display Name *</label>
                     <input type="text" id="brName" class="form-control" required />
                   </div>
+                  <div class="form-group">
+                    <label class="form-label" for="brLegalName">Registered Legal Name</label>
+                    <input type="text" id="brLegalName" class="form-control" />
+                  </div>
+                </div>
+                <div class="form-row">
                   <div class="form-group">
                     <label class="form-label" for="brType">Company Type</label>
                     <select id="brType" class="form-control">
                       <option>MNC</option><option>Manufacturing</option><option>Startup</option><option>SME</option><option>Recruitment Agency</option>
                     </select>
                   </div>
+                  <div class="form-group">
+                    <label class="form-label" for="brSize">Headcount &amp; Founded Year</label>
+                    <div class="flex-gap" style="flex-wrap:nowrap;">
+                      <input type="text" id="brSize" class="form-control" placeholder="500–1,000" />
+                      <input type="text" id="brFounded" class="form-control" style="max-width:100px;" placeholder="Year" />
+                    </div>
+                  </div>
                 </div>
                 <div class="form-row">
                   <div class="form-group">
-                    <label class="form-label" for="brFounded">Year Founded</label>
-                    <input type="text" id="brFounded" class="form-control" />
+                    <label class="form-label" for="brCity">HQ City</label>
+                    <input type="text" id="brCity" class="form-control" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="brState">HQ State / UT</label>
+                    <select id="brState" class="form-control"></select>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="brHqAddress">HQ Address</label>
+                    <input type="text" id="brHqAddress" class="form-control" />
                   </div>
                   <div class="form-group">
                     <label class="form-label" for="brBranches">Branch / Plant Locations</label>
                     <input type="text" id="brBranches" class="form-control" />
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="brWebsite">Company Website</label>
+                    <input type="url" id="brWebsite" class="form-control" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="brLinkedin">LinkedIn Company Page</label>
+                    <input type="url" id="brLinkedin" class="form-control" />
                   </div>
                 </div>
                 <div class="form-group">
@@ -153,7 +216,7 @@
                   <label class="form-label" for="brBenefits">Employee Benefits (comma separated)</label>
                   <input type="text" id="brBenefits" class="form-control" />
                 </div>
-                <button type="submit" class="btn btn-primary btn-sm">Save Branding Page Live</button>
+                <button type="submit" class="btn btn-primary">Save Employer Profile Live</button>
               </form>
             </div>
 
@@ -262,14 +325,11 @@
         </div>
       </div>
       <div class="tabs no-print" id="atsRrTabs" style="margin-bottom:0.85rem;">
-        <button type="button" class="tab-btn active" data-mode="formatted">Formatted Resume</button>
-        <button type="button" class="tab-btn" data-mode="raw" id="atsRrRawTabBtn">Uploaded Resume File Text</button>
+        <button type="button" class="tab-btn active" data-mode="original" id="atsRrOrigTabBtn">&#128196; Original Uploaded CV</button>
+        <button type="button" class="tab-btn" data-mode="formatted">Formatted Profile Resume</button>
       </div>
-      <div id="atsRrFormattedPane"></div>
-      <div id="atsRrRawPane" style="display:none;">
-        <div id="atsRrFileMeta" class="alert alert-info text-sm"></div>
-        <pre id="atsRrRawContent" style="white-space:pre-wrap;font-size:0.84rem;background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:1rem;max-height:420px;overflow:auto;line-height:1.55;"></pre>
-      </div>
+      <div id="atsRrOrigPane"></div>
+      <div id="atsRrFormattedPane" style="display:none;"></div>
     </div>
   </div>
 
@@ -297,10 +357,12 @@
   </div>
 
   <div id="site-footer"></div>
-  <script src="js/cloud-config.js?v=8"></script>
-  <script src="js/app.js?v=8"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+  <script src="js/cloud-config.js?v=9"></script>
+  <script src="js/app.js?v=9"></script>
   <script>
     HireBridge.renderLayout('employer-dashboard');
+    HireBridge.populateStateSelect(document.getElementById('brState'));
 
     let atsViewMode = 'list';
     let activeChatAppId = null;
@@ -525,15 +587,29 @@
         });
       });
 
-      // TAB 3: Branding & Team
+      // TAB 3: Branding, Recruiter Profile & Team
       const activeOrg = org || (HireBridge.getState().employers || [])[0];
       if (activeOrg) {
         document.getElementById('previewBrandingLink').href = `company-profile.html?company=${encodeURIComponent(activeOrg.companyName)}`;
         document.getElementById('orgKycStatusBadge').textContent = `${activeOrg.kycDocType || 'GSTIN'}: ${activeOrg.gstin || 'Verified'}`;
+        document.getElementById('orgLogoPreviewWrap').innerHTML = activeOrg.logoDataUrl
+          ? `<img src="${activeOrg.logoDataUrl}" class="avatar-md" style="object-fit:cover;border-radius:10px;" alt="" />`
+          : `<div class="company-avatar" style="width:56px;height:56px;">${activeOrg.initials || 'CO'}</div>`;
+        document.getElementById('brRecruiter').value = activeOrg.recruiterName || '';
+        document.getElementById('brDesignation').value = activeOrg.designation || '';
+        document.getElementById('brPhone').value = activeOrg.phone || '';
+        document.getElementById('brIndustry').value = activeOrg.industry || '';
         document.getElementById('brName').value = activeOrg.companyName || '';
+        document.getElementById('brLegalName').value = activeOrg.legalName || activeOrg.companyName || '';
         document.getElementById('brType').value = activeOrg.companyType || 'MNC';
+        document.getElementById('brSize').value = activeOrg.companySize || '';
         document.getElementById('brFounded').value = activeOrg.foundedYear || '';
+        document.getElementById('brCity').value = activeOrg.city || '';
+        HireBridge.populateStateSelect(document.getElementById('brState'), { selected: activeOrg.state || 'Gujarat' });
+        document.getElementById('brHqAddress').value = activeOrg.hqAddress || '';
         document.getElementById('brBranches').value = activeOrg.branchLocations || '';
+        document.getElementById('brWebsite').value = activeOrg.website || '';
+        document.getElementById('brLinkedin').value = activeOrg.linkedinUrl || '';
         document.getElementById('brAbout').value = activeOrg.aboutUs || '';
         document.getElementById('brBenefits').value = (activeOrg.benefits || []).join(', ');
         document.getElementById('teamMembersList').innerHTML = (activeOrg.teamMembers || []).map((m) => `
@@ -558,26 +634,44 @@
       }).join('');
     }
 
-    // ATS Applicant Resume Reader (also auto-marks 'Applied' -> 'Viewed by Recruiter')
+    // ATS Applicant Original CV & Formatted Resume Reader
     const atsResumeModal = document.getElementById('atsResumeModal');
-    function openApplicantResume(empId, appId) {
+    function switchAtsRrTab(mode) {
+      document.querySelectorAll('#atsRrTabs .tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.mode === mode));
+      document.getElementById('atsRrOrigPane').style.display = mode === 'original' ? 'block' : 'none';
+      document.getElementById('atsRrFormattedPane').style.display = mode === 'formatted' ? 'block' : 'none';
+    }
+
+    async function openApplicantResume(empId, appId) {
       const app = HireBridge.getApplications().find((a) => a.id === appId);
       const res = HireBridge.getCandidateResumeForEmployer(empId, true);
+      const origPane = document.getElementById('atsRrOrigPane');
+
       if (res.ok) {
         const r = res.resume;
-        document.getElementById('atsRrTitle').textContent = `${r.name} — Applicant Resume`;
+        document.getElementById('atsRrTitle').textContent = `${r.name} — CV / Resume`;
         document.getElementById('atsRrSub').textContent = `${r.qualification} • ${r.trade} • ${r.location}`;
         document.getElementById('atsRrFormattedPane').innerHTML = HireBridge.buildFormattedResumeHtml(r);
-        const hasRaw = Boolean(r.resumeFile && r.resumeFile.extractedText);
-        document.getElementById('atsRrRawTabBtn').style.display = hasRaw ? 'inline-block' : 'none';
-        if (hasRaw) {
-          document.getElementById('atsRrFileMeta').innerHTML = `Uploaded File: <strong>${r.resumeFile.name}</strong> (${r.resumeFile.sizeKb} KB)`;
-          document.getElementById('atsRrRawContent').textContent = r.resumeFile.extractedText;
+
+        if (app && app.status === 'Applied') {
+          HireBridge.updateApplicationStatus(app.id, 'Viewed by Recruiter', 'Recruiter opened and reviewed your CV.', getReviewerLabel());
+          renderDashboard();
+        }
+
+        if (r.resumeFile) {
+          switchAtsRrTab('original');
+          origPane.innerHTML = '<div class="alert alert-info text-sm">Loading applicant\'s original uploaded CV...</div>';
+          atsResumeModal.classList.add('open');
+          const storedCv = await HireBridge.loadOriginalCvFile(r.id);
+          await HireBridge.renderOriginalCvInto(origPane, storedCv || r.resumeFile, r.resumeFile.extractedText);
+        } else {
+          origPane.innerHTML = '<div class="card text-center text-muted text-sm">Applicant has not attached a PDF/DOCX file yet. Viewing their Formatted Profile Resume.</div>';
+          switchAtsRrTab('formatted');
+          atsResumeModal.classList.add('open');
         }
       } else if (app) {
-        document.getElementById('atsRrTitle').textContent = `${app.employeeName} — Application Summary`;
+        document.getElementById('atsRrTitle').textContent = `${app.employeeName} — Application Resume`;
         document.getElementById('atsRrSub').textContent = `${app.qualification} • ${app.trade}`;
-        document.getElementById('atsRrRawTabBtn').style.display = 'none';
         document.getElementById('atsRrFormattedPane').innerHTML = HireBridge.buildFormattedResumeHtml({
           name: app.employeeName, initials: app.employeeName.slice(0, 2).toUpperCase(),
           title: `${app.qualification} — ${app.trade}`, email: app.employeeEmail, phone: app.employeePhone,
@@ -585,26 +679,16 @@
           passingYear: app.passingYear, experienceYears: app.experience, expectedSalary: app.expectedSalary || 'As discussed',
           noticePeriod: app.noticePeriod || 'Immediate', summary: app.coverNote, skills: [app.qualification, app.trade]
         });
+        origPane.innerHTML = '<div class="card text-center text-muted text-sm">No original uploaded file found.</div>';
+        switchAtsRrTab('formatted');
+        atsResumeModal.classList.add('open');
       } else {
         return HireBridge.showToast(res.error);
       }
-      if (app && app.status === 'Applied') {
-        HireBridge.updateApplicationStatus(app.id, 'Viewed by Recruiter', 'Recruiter opened and reviewed your resume.', getReviewerLabel());
-        renderDashboard();
-      }
-      document.querySelectorAll('#atsRrTabs .tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.mode === 'formatted'));
-      document.getElementById('atsRrFormattedPane').style.display = 'block';
-      document.getElementById('atsRrRawPane').style.display = 'none';
-      atsResumeModal.classList.add('open');
     }
 
     document.querySelectorAll('#atsRrTabs .tab-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('#atsRrTabs .tab-btn').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        document.getElementById('atsRrFormattedPane').style.display = btn.dataset.mode === 'formatted' ? 'block' : 'none';
-        document.getElementById('atsRrRawPane').style.display = btn.dataset.mode === 'raw' ? 'block' : 'none';
-      });
+      btn.addEventListener('click', () => switchAtsRrTab(btn.dataset.mode));
     });
     document.getElementById('atsRrPrintBtn').addEventListener('click', () => window.print());
     document.getElementById('closeAtsResume').addEventListener('click', () => atsResumeModal.classList.remove('open'));
@@ -672,18 +756,57 @@
       }
     });
 
-    // Branding & Team forms
+    // Company Logo Upload
+    const orgLogoInput = document.getElementById('orgLogoInput');
+    document.getElementById('uploadOrgLogoBtn').addEventListener('click', () => orgLogoInput.click());
+    orgLogoInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas');
+          c.width = 160; c.height = 160;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 160, 160);
+          const m = Math.min(img.width, img.height);
+          ctx.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, 160, 160);
+          HireBridge.updateEmployerBranding({ logoDataUrl: c.toDataURL('image/jpeg', 0.8) });
+          HireBridge.renderLayout('employer-dashboard');
+          renderDashboard();
+          HireBridge.showToast('Company logo updated live!');
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Branding & Recruiter Profile save
     document.getElementById('brandingForm').addEventListener('submit', (e) => {
       e.preventDefault();
       HireBridge.updateEmployerBranding({
+        recruiterName: document.getElementById('brRecruiter').value.trim(),
+        designation: document.getElementById('brDesignation').value.trim(),
+        phone: document.getElementById('brPhone').value.trim(),
+        industry: document.getElementById('brIndustry').value.trim(),
         companyName: document.getElementById('brName').value.trim(),
+        legalName: document.getElementById('brLegalName').value.trim(),
         companyType: document.getElementById('brType').value,
+        companySize: document.getElementById('brSize').value.trim(),
         foundedYear: document.getElementById('brFounded').value.trim(),
+        city: document.getElementById('brCity').value.trim(),
+        state: document.getElementById('brState').value,
+        hqAddress: document.getElementById('brHqAddress').value.trim(),
         branchLocations: document.getElementById('brBranches').value.trim(),
+        website: document.getElementById('brWebsite').value.trim(),
+        linkedinUrl: document.getElementById('brLinkedin').value.trim(),
         aboutUs: document.getElementById('brAbout').value.trim(),
         benefits: document.getElementById('brBenefits').value.split(',').map((s) => s.trim()).filter(Boolean)
       });
-      HireBridge.showToast('Employer Branding page updated live!');
+      HireBridge.renderLayout('employer-dashboard');
+      HireBridge.showToast('Employer & Recruiter profile saved live!');
       renderDashboard();
     });
 

@@ -967,6 +967,78 @@ main {
   border-radius: 50%;
   object-fit: cover;
   border: 3px solid var(--primary-light);
+  display: block;
+  margin: 0 auto;
+}
+
+.avatar-xs {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  object-fit: cover;
+  vertical-align: middle;
+}
+
+/* Original CV Viewer */
+.cv-frame {
+  width: 100%;
+  height: 540px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: #fff;
+}
+
+.docx-render-box {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 1.5rem;
+  max-height: 540px;
+  overflow-y: auto;
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+.docx-render-box h1, .docx-render-box h2, .docx-render-box h3 {
+  margin: 0.75rem 0 0.35rem;
+}
+
+.docx-render-box table {
+  margin: 0.75rem 0;
+  border: 1px solid var(--border);
+}
+
+/* Extra Resume Builder Templates */
+.resume-sheet.tpl-executive .rs-head {
+  background: #0f172a;
+  color: #fff;
+  margin: -1.8rem -1.8rem 1.2rem;
+  padding: 1.5rem 1.8rem;
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+
+.resume-sheet.tpl-twocol .rs-body {
+  display: grid;
+  grid-template-columns: 230px 1fr;
+  gap: 1.25rem;
+}
+
+.color-swatch {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px #cbd5e1;
+  cursor: pointer;
+}
+
+.color-swatch.active {
+  box-shadow: 0 0 0 2px #0f172a;
+  transform: scale(1.1);
+}
+
+@media (max-width: 720px) {
+  .resume-sheet.tpl-twocol .rs-body { grid-template-columns: 1fr; }
 }
 
 .filter-grid-extended {
