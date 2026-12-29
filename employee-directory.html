@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Employee Talent Directory — HireBridge Job Portal</title>
+  <title>Indian Technical Talent Directory — HireBridge India</title>
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
@@ -14,40 +14,41 @@
       <div class="container flex-between">
         <div>
           <span class="eyebrow">Employee Portal &bull; Page 3 of 3</span>
-          <h1>Employee Talent Directory</h1>
-          <p>Explore verified employee profiles, skills, experience highlights, and availability across key departments.</p>
+          <h1>Indian Technical Talent Directory</h1>
+          <p>Browse live registered ITI, Diploma, B.E./B.Tech &amp; B.Sc/M.Sc candidates ready for plant &amp; industrial hiring.</p>
         </div>
-        <a href="employee-profile.html" class="btn btn-primary">Edit My Profile</a>
+        <a href="employee-auth.html" class="btn btn-primary">Register Your Profile</a>
       </div>
     </section>
 
     <section class="section">
       <div class="container">
-        <!-- Filter Controls -->
         <div class="card mb-3">
           <div class="search-bar" style="box-shadow:none;padding:0;">
-            <input type="text" id="talentSearch" placeholder="Search by name, role, or skill (e.g. Python, Figma)" />
-            <select id="talentCategory">
-              <option value="">All Departments</option>
-              <option value="Engineering">Engineering</option>
-              <option value="Design">Design</option>
-              <option value="Data & Analytics">Data &amp; Analytics</option>
-              <option value="Marketing">Marketing</option>
-              <option value="Human Resources">Human Resources</option>
+            <input type="text" id="talentSearch" placeholder="Search name, trade, skill, or city (e.g. Fitter, PLC, Pune)" />
+            <select id="talentQual">
+              <option value="">All Qualifications</option>
+              <option value="ITI">ITI</option>
+              <option value="Diploma">Diploma</option>
+              <option value="B.E. / B.Tech">B.E. / B.Tech</option>
+              <option value="B.Sc / M.Sc">B.Sc / M.Sc</option>
             </select>
-            <select id="talentAvailability">
-              <option value="">Any Availability</option>
-              <option value="Immediate">Immediate</option>
-              <option value="2 Weeks Notice">2 Weeks Notice</option>
-              <option value="1 Month Notice">1 Month Notice</option>
+            <select id="talentState">
+              <option value="">All Indian States</option>
+              <option value="Maharashtra">Maharashtra</option>
+              <option value="Gujarat">Gujarat</option>
+              <option value="Uttar Pradesh">Uttar Pradesh</option>
+              <option value="Chhattisgarh">Chhattisgarh</option>
+              <option value="Madhya Pradesh">Madhya Pradesh</option>
+              <option value="Tamil Nadu">Tamil Nadu</option>
             </select>
             <button type="button" id="resetTalentBtn" class="btn btn-outline">Reset</button>
           </div>
         </div>
 
         <div class="flex-between mb-2">
-          <p class="text-muted text-sm" id="talentResultText">Showing all employee profiles</p>
-          <span class="badge badge-blue" id="shortlistCountBadge">Shortlisted: 1</span>
+          <p class="text-muted text-sm" id="talentResultText"></p>
+          <span class="badge badge-blue" id="shortlistCountBadge">Shortlisted: 0</span>
         </div>
 
         <div id="talentGrid" class="grid grid-3"></div>
@@ -55,102 +56,76 @@
     </section>
   </main>
 
-  <!-- Candidate Full Detail Modal -->
   <div class="modal-backdrop" id="candidateModal">
     <div class="modal">
       <div class="modal-header">
         <div class="flex-gap">
-          <div class="avatar-md" id="cmInitials">AS</div>
+          <div class="avatar-md" id="cmInitials">RD</div>
           <div>
-            <h3 id="cmName">Candidate Name</h3>
-            <p class="text-sm text-muted" id="cmTitle">Role Title</p>
+            <h3 id="cmName">Candidate</h3>
+            <p class="text-sm text-muted" id="cmTitle"></p>
           </div>
         </div>
         <button type="button" class="modal-close" id="closeCandidateModal">&times;</button>
       </div>
-
       <div class="flex-gap mb-2">
-        <span class="badge badge-green" id="cmAvailability"></span>
-        <span class="badge badge-blue" id="cmExperience"></span>
+        <span class="badge badge-blue" id="cmQual"></span>
+        <span class="badge badge-green" id="cmAvail"></span>
         <span class="badge badge-gray" id="cmSalary"></span>
       </div>
-
       <p class="text-sm text-muted mb-2" id="cmBio"></p>
-
-      <div class="mb-2">
-        <strong class="text-sm">Location &amp; Education</strong>
-        <p class="text-sm text-muted" id="cmLocationEdu"></p>
-      </div>
-
-      <div class="mb-2">
-        <strong class="text-sm">Key Skills</strong>
-        <div class="tags mt-1" id="cmSkills"></div>
-      </div>
-
-      <div class="mb-3">
-        <strong class="text-sm">Career Highlights</strong>
-        <ul class="feature-list" id="cmHighlights" style="margin:0.4rem 0 0;"></ul>
-      </div>
-
-      <div class="flex-between" style="border-top:1px solid var(--border);padding-top:0.9rem;">
+      <table class="overview-table">
+        <tbody id="cmMetaTable"></tbody>
+      </table>
+      <div class="tags mb-3" id="cmSkills"></div>
+      <div class="flex-between" style="border-top:1px solid var(--border);padding-top:0.85rem;">
         <button type="button" class="btn btn-outline btn-sm" id="cmShortlistBtn">Shortlist Candidate</button>
-        <button type="button" class="btn btn-primary btn-sm" id="cmContactBtn">Send Interview Invite</button>
+        <button type="button" class="btn btn-primary btn-sm" id="cmContactBtn">Send Walk-in / Interview Invite</button>
       </div>
     </div>
   </div>
 
   <div id="site-footer"></div>
+  <script src="js/cloud-config.js"></script>
   <script src="js/app.js"></script>
   <script>
     HireBridge.renderLayout('employee-directory');
-
     const talentGrid = document.getElementById('talentGrid');
     const candidateModal = document.getElementById('candidateModal');
     let activeCandidate = null;
 
     function renderDirectory() {
       const q = document.getElementById('talentSearch').value.trim().toLowerCase();
-      const cat = document.getElementById('talentCategory').value;
-      const avail = document.getElementById('talentAvailability').value;
+      const qual = document.getElementById('talentQual').value;
+      const st = document.getElementById('talentState').value;
 
-      const all = HireBridge.getTalentDirectory();
+      const all = HireBridge.getEmployees().filter((e) => e.status !== 'Suspended');
       const shortlisted = HireBridge.getShortlistedTalent();
-
       document.getElementById('shortlistCountBadge').textContent = `Shortlisted: ${shortlisted.length}`;
 
       const filtered = all.filter((emp) => {
-        const matchQ = !q ||
-          emp.name.toLowerCase().includes(q) ||
-          emp.title.toLowerCase().includes(q) ||
-          emp.location.toLowerCase().includes(q) ||
-          emp.skills.some((s) => s.toLowerCase().includes(q));
-        const matchCat = !cat || emp.category === cat;
-        const matchAvail = !avail || emp.availability === avail;
-        return matchQ && matchCat && matchAvail;
+        const hay = [emp.name, emp.title, emp.trade, emp.qualification, emp.location, ...(emp.skills || [])]
+          .filter(Boolean).join(' ').toLowerCase();
+        return (!q || hay.includes(q)) && (!qual || emp.qualification === qual) && (!st || emp.state === st);
       });
 
-      document.getElementById('talentResultText').textContent = `Showing ${filtered.length} of ${all.length} verified employee profiles`;
+      document.getElementById('talentResultText').textContent = `Showing ${filtered.length} of ${all.length} active Indian candidate profiles`;
 
       if (filtered.length === 0) {
-        talentGrid.innerHTML = `
-          <div class="card text-center" style="grid-column:1/-1;padding:2.5rem;">
-            <h3>No employee profiles match your filters</h3>
-            <p class="text-muted text-sm mt-1">Try searching for another skill or clearing filters.</p>
-          </div>
-        `;
+        talentGrid.innerHTML = `<div class="card text-center" style="grid-column:1/-1;padding:2.5rem;"><h3>No candidates match these filters</h3></div>`;
         return;
       }
 
       talentGrid.innerHTML = filtered.map((emp) => {
-        const isShortlisted = shortlisted.includes(emp.id);
+        const isShort = shortlisted.includes(emp.id);
         return `
           <article class="card card-hover job-card">
             <div class="flex-between" style="align-items:flex-start;">
               <div class="flex-gap" style="flex-wrap:nowrap;">
-                <div class="avatar-md">${emp.initials}</div>
+                <div class="avatar-md">${emp.initials || 'EM'}</div>
                 <div>
                   <h3 class="job-title">${emp.name}</h3>
-                  <div class="job-company">${emp.title}</div>
+                  <div class="job-company">${emp.qualification} &bull; ${emp.trade}</div>
                 </div>
               </div>
               <span class="badge ${emp.availability === 'Immediate' ? 'badge-green' : 'badge-amber'}">${emp.availability}</span>
@@ -158,21 +133,20 @@
 
             <div class="job-meta">
               <span>&#128205; ${emp.location}</span>
-              <span>&#128188; ${emp.experience}</span>
+              <span>&#128188; ${emp.experienceYears}</span>
               <span><strong>${emp.expectedSalary}</strong></span>
             </div>
 
-            <p class="text-sm text-muted">${emp.bio}</p>
-
+            <p class="text-sm text-muted">${emp.summary}</p>
             <div class="tags">
-              ${emp.skills.map((s) => `<span class="tag">${s}</span>`).join('')}
+              ${(emp.skills || []).slice(0, 4).map((s) => `<span class="tag">${s}</span>`).join('')}
             </div>
 
             <div class="job-card-footer">
               <button type="button" class="btn btn-outline btn-sm shortlist-btn" data-id="${emp.id}">
-                ${isShortlisted ? 'Shortlisted &#9733;' : 'Shortlist'}
+                ${isShort ? 'Shortlisted &#9733;' : 'Shortlist'}
               </button>
-              <button type="button" class="btn btn-primary btn-sm view-profile-btn" data-id="${emp.id}">View Details</button>
+              <button type="button" class="btn btn-primary btn-sm view-profile-btn" data-id="${emp.id}">View Profile</button>
             </div>
           </article>
         `;
@@ -181,7 +155,7 @@
       document.querySelectorAll('.shortlist-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           const added = HireBridge.toggleShortlistTalent(btn.dataset.id);
-          HireBridge.showToast(added ? 'Candidate added to shortlist.' : 'Candidate removed from shortlist.');
+          HireBridge.showToast(added ? 'Candidate shortlisted.' : 'Removed from shortlist.');
           renderDirectory();
         });
       });
@@ -191,56 +165,58 @@
           const emp = all.find((e) => e.id === btn.dataset.id);
           if (!emp) return;
           activeCandidate = emp;
-          openCandidateModal(emp);
+          openModal(emp);
         });
       });
     }
 
-    function openCandidateModal(emp) {
-      const isShortlisted = HireBridge.getShortlistedTalent().includes(emp.id);
-      document.getElementById('cmInitials').textContent = emp.initials;
+    function openModal(emp) {
+      const isShort = HireBridge.getShortlistedTalent().includes(emp.id);
+      document.getElementById('cmInitials').textContent = emp.initials || 'EM';
       document.getElementById('cmName').textContent = emp.name;
-      document.getElementById('cmTitle').textContent = `${emp.title} (${emp.category})`;
-      document.getElementById('cmAvailability').textContent = emp.availability;
-      document.getElementById('cmExperience').textContent = `${emp.experience} exp`;
-      document.getElementById('cmSalary').textContent = `Target: ${emp.expectedSalary}`;
-      document.getElementById('cmBio').textContent = emp.bio;
-      document.getElementById('cmLocationEdu').textContent = `${emp.location} • ${emp.education}`;
-      document.getElementById('cmSkills').innerHTML = emp.skills.map((s) => `<span class="tag">${s}</span>`).join('');
-      document.getElementById('cmHighlights').innerHTML = emp.highlights.map((h) => `<li>&#10003; ${h}</li>`).join('');
-      document.getElementById('cmShortlistBtn').textContent = isShortlisted ? 'Remove Shortlist ★' : 'Shortlist Candidate';
+      document.getElementById('cmTitle').textContent = emp.title || `${emp.qualification} — ${emp.trade}`;
+      document.getElementById('cmQual').textContent = `${emp.qualification} (${emp.passingYear || 'N/A'})`;
+      document.getElementById('cmAvail').textContent = emp.availability;
+      document.getElementById('cmSalary').textContent = emp.expectedSalary;
+      document.getElementById('cmBio').textContent = emp.summary;
+      document.getElementById('cmMetaTable').innerHTML = `
+        <tr><th>Trade / Branch</th><td>${emp.trade}</td></tr>
+        <tr><th>Location</th><td>${emp.location}</td></tr>
+        <tr><th>Experience</th><td>${emp.experienceYears}</td></tr>
+        <tr><th>NAPS / NATS ID</th><td>${emp.napsId || 'Not Linked'}</td></tr>
+        <tr><th>Contact</th><td>${emp.phone} &bull; ${emp.email}</td></tr>
+      `;
+      document.getElementById('cmSkills').innerHTML = (emp.skills || []).map((s) => `<span class="tag">${s}</span>`).join('');
+      document.getElementById('cmShortlistBtn').textContent = isShort ? 'Remove Shortlist ★' : 'Shortlist Candidate';
       candidateModal.classList.add('open');
     }
 
     document.getElementById('cmShortlistBtn').addEventListener('click', () => {
       if (!activeCandidate) return;
-      const added = HireBridge.toggleShortlistTalent(activeCandidate.id);
-      HireBridge.showToast(added ? `${activeCandidate.name} shortlisted!` : `${activeCandidate.name} removed from shortlist.`);
-      openCandidateModal(activeCandidate);
+      HireBridge.toggleShortlistTalent(activeCandidate.id);
+      openModal(activeCandidate);
       renderDirectory();
     });
-
     document.getElementById('cmContactBtn').addEventListener('click', () => {
       if (!activeCandidate) return;
+      HireBridge.logActivity('INVITE', (HireBridge.getCurrentEmployer() && HireBridge.getCurrentEmployer().companyName) || 'Employer', `Sent interview invite to ${activeCandidate.name}`);
       candidateModal.classList.remove('open');
-      HireBridge.showToast(`Interview invite sent to ${activeCandidate.name}!`);
+      HireBridge.showToast(`Interview invite logged & sent to ${activeCandidate.name}!`);
     });
-
     document.getElementById('closeCandidateModal').addEventListener('click', () => candidateModal.classList.remove('open'));
     candidateModal.addEventListener('click', (e) => { if (e.target === candidateModal) candidateModal.classList.remove('open'); });
 
-    ['talentSearch', 'talentCategory', 'talentAvailability'].forEach((id) => {
-      const ev = id === 'talentSearch' ? 'input' : 'change';
-      document.getElementById(id).addEventListener(ev, renderDirectory);
+    ['talentSearch', 'talentQual', 'talentState'].forEach((id) => {
+      document.getElementById(id).addEventListener(id === 'talentSearch' ? 'input' : 'change', renderDirectory);
     });
-
     document.getElementById('resetTalentBtn').addEventListener('click', () => {
       document.getElementById('talentSearch').value = '';
-      document.getElementById('talentCategory').value = '';
-      document.getElementById('talentAvailability').value = '';
+      document.getElementById('talentQual').value = '';
+      document.getElementById('talentState').value = '';
       renderDirectory();
     });
 
+    HireBridge.onLiveUpdate(renderDirectory);
     renderDirectory();
   </script>
 </body>

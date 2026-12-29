@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Employer Login &amp; Company Sign Up — HireBridge India</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main>
+    <section class="page-header">
+      <div class="container flex-between">
+        <div>
+          <span class="eyebrow">Employer / Recruiter Authentication</span>
+          <h1>Employer Login &amp; Company Registration</h1>
+          <p>Separate company recruiter credentials to publish Indian walk-ins, campus drives, and manage candidate Accept/Reject/Shortlist decisions.</p>
+        </div>
+        <a href="employee-auth.html" class="btn btn-outline" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.25);">Job Seeker? Switch to Employee Login &rarr;</a>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="auth-shell">
+          <!-- Left Info Panel -->
+          <div class="auth-side" style="background:linear-gradient(155deg,#064e3b 0%,#0f172a 100%);">
+            <span class="badge badge-green mb-1">Employer &amp; HR Workspace</span>
+            <h2 class="mb-1">Full Hiring Authority Across India</h2>
+            <p class="text-sm mb-2">
+              Post ITI, Diploma, B.E./B.Tech, and NAPS/NATS apprentice openings and review every incoming applicant in real time.
+            </p>
+            <ul class="feature-list">
+              <li>&#10003; Accept, Reject, Shortlist, Reviewing, Interview &amp; On-Hold decisions</li>
+              <li>&#10003; Send custom interview venue &amp; HR remarks directly to candidates</li>
+              <li>&#10003; Optional GSTIN/CIN verification badge for trusted company branding</li>
+              <li>&#10003; Separate Employer credentials isolated from Job Seeker accounts</li>
+            </ul>
+
+            <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);border-radius:10px;padding:1rem;margin-top:1rem;">
+              <strong class="text-sm" style="color:#6ee7b7;">Demo Employer Credentials (Quick Test)</strong>
+              <p class="text-sm mt-1" style="color:#e2e8f0;">
+                Work Email: <code>hr@aarti-hiring.example.in</code><br />
+                Password: <code>Employer@123</code>
+              </p>
+              <button type="button" id="fillDemoOrgBtn" class="btn btn-success btn-sm mt-1">Auto-Fill Demo Employer</button>
+            </div>
+          </div>
+
+          <!-- Right Auth Card -->
+          <div class="card">
+            <div class="tabs" id="orgAuthTabs">
+              <button type="button" class="tab-btn active" data-tab="login">Employer Login</button>
+              <button type="button" class="tab-btn" data-tab="signup">Register New Employer</button>
+            </div>
+
+            <div id="orgAuthError" class="alert" style="display:none;background:var(--danger-light);color:#b91c1c;border:1px solid #fecaca;"></div>
+
+            <!-- Employer Login Form -->
+            <form id="orgLoginForm">
+              <div class="form-group">
+                <label class="form-label" for="orgLoginEmail">Official Work Email *</label>
+                <input type="email" id="orgLoginEmail" class="form-control" placeholder="hr@company.co.in" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="orgLoginPassword">Employer Password *</label>
+                <div class="flex-gap" style="flex-wrap:nowrap;">
+                  <input type="password" id="orgLoginPassword" class="form-control" placeholder="Enter employer password" required />
+                  <button type="button" class="btn btn-outline btn-sm toggle-pw" data-target="orgLoginPassword">Show</button>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-success btn-lg" style="width:100%;">Sign In to Employer Dashboard</button>
+              <p class="text-sm text-muted text-center mt-2">
+                New hiring team? <a href="#" id="goToOrgSignup" style="color:var(--primary);font-weight:600;">Register Your Company</a>
+              </p>
+            </form>
+
+            <!-- Employer Sign Up Form -->
+            <form id="orgSignupForm" style="display:none;">
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="orgCompany">Company / Organization Name *</label>
+                  <input type="text" id="orgCompany" class="form-control" placeholder="e.g. Bharat Precision Works Pvt. Ltd." required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="orgIndustry">Industry Sector *</label>
+                  <select id="orgIndustry" class="form-control" required>
+                    <option>Manufacturing &amp; Tyres</option>
+                    <option>Automotive &amp; EV</option>
+                    <option>Chemicals &amp; Speciality</option>
+                    <option>Pharmaceuticals &amp; Lifescience</option>
+                    <option>Construction &amp; Infrastructure</option>
+                    <option>Electrical &amp; Electronics</option>
+                    <option>Energy &amp; Automation</option>
+                    <option>IT &amp; Engineering Services</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="orgRecruiter">HR / Recruiter Full Name *</label>
+                  <input type="text" id="orgRecruiter" class="form-control" placeholder="e.g. Vikram Singh" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="orgDesignation">Designation *</label>
+                  <input type="text" id="orgDesignation" class="form-control" placeholder="e.g. HR Manager / Plant Recruiter" required />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="orgEmail">Official Work Email *</label>
+                  <input type="email" id="orgEmail" class="form-control" placeholder="hr@yourcompany.in" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="orgPhone">HR Mobile Number (+91) *</label>
+                  <input type="tel" id="orgPhone" class="form-control" placeholder="+91 98200 11223" required />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="orgPassword">Create Password *</label>
+                  <input type="password" id="orgPassword" class="form-control" minlength="6" placeholder="Min. 6 characters" required />
+                  <div class="pw-strength-bar"><div class="pw-strength-fill" id="orgPwBar"></div></div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="orgConfirmPassword">Confirm Password *</label>
+                  <input type="password" id="orgConfirmPassword" class="form-control" placeholder="Re-enter password" required />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="orgCity">Plant / HQ City *</label>
+                  <input type="text" id="orgCity" class="form-control" placeholder="e.g. Pune, Bharuch, Manesar" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="orgState">State *</label>
+                  <select id="orgState" class="form-control">
+                    <option>Gujarat</option><option>Maharashtra</option><option>Tamil Nadu</option>
+                    <option>Haryana</option><option>Rajasthan</option><option>Madhya Pradesh</option>
+                    <option>Chhattisgarh</option><option>Uttar Pradesh</option><option>Himachal Pradesh</option>
+                    <option>Karnataka</option><option>Delhi NCR</option><option>Other</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="orgGstin">GSTIN / CIN (Optional for Verified Badge)</label>
+                  <input type="text" id="orgGstin" class="form-control" placeholder="e.g. 24AAACA4589K1Z5" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="orgSize">Company Size</label>
+                  <select id="orgSize" class="form-control">
+                    <option>1–50 Employees</option>
+                    <option>50–250 Employees</option>
+                    <option selected>250–1,000 Employees</option>
+                    <option>1,000+ Employees</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="orgWebsite">Company Website (Optional)</label>
+                <input type="url" id="orgWebsite" class="form-control" placeholder="https://yourcompany.in" />
+              </div>
+
+              <button type="submit" class="btn btn-success btn-lg" style="width:100%;">Create Employer Account</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+  <script src="js/cloud-config.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    HireBridge.renderLayout('employer-auth');
+
+    const errBox = document.getElementById('orgAuthError');
+    const loginForm = document.getElementById('orgLoginForm');
+    const signupForm = document.getElementById('orgSignupForm');
+
+    function showError(msg) {
+      errBox.textContent = msg;
+      errBox.style.display = 'block';
+    }
+    function clearError() {
+      errBox.style.display = 'none';
+    }
+
+    function switchTab(tab) {
+      clearError();
+      document.querySelectorAll('#orgAuthTabs .tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+      loginForm.style.display = tab === 'login' ? 'block' : 'none';
+      signupForm.style.display = tab === 'signup' ? 'block' : 'none';
+    }
+
+    document.querySelectorAll('#orgAuthTabs .tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('goToOrgSignup').addEventListener('click', (e) => {
+      e.preventDefault();
+      switchTab('signup');
+    });
+
+    document.querySelectorAll('.toggle-pw').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const inp = document.getElementById(btn.dataset.target);
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+        btn.textContent = inp.type === 'password' ? 'Show' : 'Hide';
+      });
+    });
+
+    document.getElementById('fillDemoOrgBtn').addEventListener('click', () => {
+      switchTab('login');
+      document.getElementById('orgLoginEmail').value = 'hr@aarti-hiring.example.in';
+      document.getElementById('orgLoginPassword').value = 'Employer@123';
+    });
+
+    document.getElementById('orgPassword').addEventListener('input', (e) => {
+      const val = e.target.value;
+      let score = 0;
+      if (val.length >= 6) score += 25;
+      if (val.length >= 9) score += 25;
+      if (/[A-Z]/.test(val) && /[a-z]/.test(val)) score += 25;
+      if (/[0-9]/.test(val) && /[^A-Za-z0-9]/.test(val)) score += 25;
+      const bar = document.getElementById('orgPwBar');
+      bar.style.width = score + '%';
+      bar.style.background = score <= 25 ? '#ef4444' : score <= 50 ? '#f59e0b' : '#10b981';
+    });
+
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      clearError();
+      const res = HireBridge.loginEmployer(
+        document.getElementById('orgLoginEmail').value,
+        document.getElementById('orgLoginPassword').value
+      );
+      if (!res.ok) return showError(res.error);
+      HireBridge.showToast(`Signed in as ${res.user.companyName}!`);
+      setTimeout(() => { window.location.href = 'employer-dashboard.html'; }, 450);
+    });
+
+    signupForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      clearError();
+      const pw = document.getElementById('orgPassword').value;
+      if (pw !== document.getElementById('orgConfirmPassword').value) {
+        return showError('Passwords do not match.');
+      }
+      const res = HireBridge.registerEmployer({
+        companyName: document.getElementById('orgCompany').value,
+        industry: document.getElementById('orgIndustry').value,
+        recruiterName: document.getElementById('orgRecruiter').value,
+        designation: document.getElementById('orgDesignation').value,
+        email: document.getElementById('orgEmail').value,
+        phone: document.getElementById('orgPhone').value,
+        password: pw,
+        city: document.getElementById('orgCity').value,
+        state: document.getElementById('orgState').value,
+        gstin: document.getElementById('orgGstin').value,
+        companySize: document.getElementById('orgSize').value,
+        website: document.getElementById('orgWebsite').value
+      });
+      if (!res.ok) return showError(res.error);
+      HireBridge.showToast(`Employer account created for ${res.user.companyName}!`);
+      setTimeout(() => { window.location.href = 'employer-dashboard.html'; }, 500);
+    });
+  </script>
+</body>
+</html>

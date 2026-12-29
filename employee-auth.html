@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Employee Login &amp; Sign Up — HireBridge India</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main>
+    <section class="page-header">
+      <div class="container flex-between">
+        <div>
+          <span class="eyebrow">Employee / Job Seeker Authentication</span>
+          <h1>Employee Login &amp; Registration</h1>
+          <p>Separate account portal for ITI, Diploma, B.E./B.Tech, B.Sc/M.Sc &amp; Graduate job seekers across India.</p>
+        </div>
+        <a href="employer-auth.html" class="btn btn-outline" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.25);">Are you an Employer? Switch to Employer Login &rarr;</a>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="auth-shell">
+          <!-- Left Info Panel -->
+          <div class="auth-side">
+            <span class="badge badge-blue mb-1">Job Seeker Portal</span>
+            <h2 class="mb-1">One Profile for Walk-Ins, Campus Drives &amp; Direct Hiring</h2>
+            <p class="text-sm mb-2">
+              Apply in 1 click to live Indian jobs from MRF, Aarti Industries, BKT Tyres, Godrej Chemicals, Maruti Suzuki, Havells &amp; more.
+            </p>
+            <ul class="feature-list">
+              <li>&#10003; Real-time status updates (Reviewing, Shortlisted, Interview, Accepted, Rejected)</li>
+              <li>&#10003; Store ITI Trade, Diploma Branch, Passing Year &amp; NAPS/NATS ID</li>
+              <li>&#10003; Separate credentials isolated from Employer accounts</li>
+              <li>&#10003; 100% Free for Indian Job Seekers</li>
+            </ul>
+
+            <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);border-radius:10px;padding:1rem;margin-top:1rem;">
+              <strong class="text-sm" style="color:#93c5fd;">Demo Employee Credentials (Quick Test)</strong>
+              <p class="text-sm mt-1" style="color:#e2e8f0;">
+                Email: <code>rohan.iti@example.in</code><br />
+                Password: <code>Employee@123</code>
+              </p>
+              <button type="button" id="fillDemoEmpBtn" class="btn btn-primary btn-sm mt-1">Auto-Fill Demo Employee</button>
+            </div>
+          </div>
+
+          <!-- Right Auth Card -->
+          <div class="card">
+            <div class="tabs" id="empAuthTabs">
+              <button type="button" class="tab-btn active" data-tab="login">Employee Login</button>
+              <button type="button" class="tab-btn" data-tab="signup">New Employee Sign Up</button>
+            </div>
+
+            <div id="empAuthError" class="alert" style="display:none;background:var(--danger-light);color:#b91c1c;border:1px solid #fecaca;"></div>
+
+            <!-- Login Form -->
+            <form id="empLoginForm">
+              <div class="form-group">
+                <label class="form-label" for="loginEmail">Registered Email or Mobile Number *</label>
+                <input type="text" id="loginEmail" class="form-control" placeholder="e.g. rohan.iti@example.in or +91 98234 51029" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="loginPassword">Password *</label>
+                <div class="flex-gap" style="flex-wrap:nowrap;">
+                  <input type="password" id="loginPassword" class="form-control" placeholder="Enter your password" required />
+                  <button type="button" class="btn btn-outline btn-sm toggle-pw" data-target="loginPassword">Show</button>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">Sign In as Employee</button>
+              <p class="text-sm text-muted text-center mt-2">
+                New job seeker? <a href="#" id="goToEmpSignup" style="color:var(--primary);font-weight:600;">Create Free Employee Account</a>
+              </p>
+            </form>
+
+            <!-- Sign Up Form -->
+            <form id="empSignupForm" style="display:none;">
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="regName">Full Name (as per 10th/Aadhaar) *</label>
+                  <input type="text" id="regName" class="form-control" placeholder="e.g. Amit Kumar Sharma" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="regPhone">Mobile Number (+91) *</label>
+                  <input type="tel" id="regPhone" class="form-control" placeholder="+91 98765 43210" required />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="regEmail">Personal Email Address *</label>
+                <input type="email" id="regEmail" class="form-control" placeholder="amit.sharma@gmail.com" required />
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="regPassword">Create Password *</label>
+                  <input type="password" id="regPassword" class="form-control" placeholder="Min. 8 chars (A-z, 0-9)" minlength="6" required />
+                  <div class="pw-strength-bar"><div class="pw-strength-fill" id="empPwBar"></div></div>
+                  <small class="text-light" id="empPwLabel">Use letters, numbers &amp; symbols</small>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="regConfirmPassword">Confirm Password *</label>
+                  <input type="password" id="regConfirmPassword" class="form-control" placeholder="Re-enter password" required />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="regQualification">Highest Qualification *</label>
+                  <select id="regQualification" class="form-control" required>
+                    <option value="ITI">ITI (NCVT / SCVT)</option>
+                    <option value="Diploma">Diploma Engineering</option>
+                    <option value="B.E. / B.Tech">B.E. / B.Tech</option>
+                    <option value="B.Sc / M.Sc">B.Sc / M.Sc</option>
+                    <option value="10th / 12th Pass">10th / 12th Pass</option>
+                    <option value="Graduate / Other">Graduate / Other</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="regTrade">Trade / Engineering Branch *</label>
+                  <input type="text" id="regTrade" class="form-control" placeholder="e.g. Fitter, Electrician, Mechanical, Civil" required />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="regPassYear">Passing Year *</label>
+                  <select id="regPassYear" class="form-control">
+                    <option>2026</option><option>2025</option><option>2024</option>
+                    <option>2023</option><option>2022</option><option>2021</option>
+                    <option>2020 or earlier</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="regExp">Work Experience</label>
+                  <select id="regExp" class="form-control">
+                    <option>Fresher</option>
+                    <option>0–1 Year</option>
+                    <option>1–3 Years</option>
+                    <option>3–5 Years</option>
+                    <option>5+ Years</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="regCity">Current City *</label>
+                  <input type="text" id="regCity" class="form-control" placeholder="e.g. Pune, Bharuch, Bilaspur" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="regState">State *</label>
+                  <select id="regState" class="form-control" required>
+                    <option>Maharashtra</option><option>Gujarat</option><option>Uttar Pradesh</option>
+                    <option>Chhattisgarh</option><option>Madhya Pradesh</option><option>Tamil Nadu</option>
+                    <option>Haryana</option><option>Rajasthan</option><option>West Bengal</option>
+                    <option>Karnataka</option><option>Himachal Pradesh</option><option>Delhi NCR</option>
+                    <option>Bihar</option><option>Odisha</option><option>Telangana</option><option>Other</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="regSalary">Expected Monthly Salary (₹)</label>
+                  <input type="text" id="regSalary" class="form-control" placeholder="e.g. ₹22,000 / month" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="regNaps">NAPS / NATS Reg. ID (Optional)</label>
+                  <input type="text" id="regNaps" class="form-control" placeholder="e.g. NAPS-2026-XXXXX" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="regSkills">Key Technical Skills (comma separated)</label>
+                <input type="text" id="regSkills" class="form-control" placeholder="e.g. ITI Fitter, PLC, AutoCAD, 5S, Maintenance" />
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">Create Employee Account</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+  <script src="js/cloud-config.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    HireBridge.renderLayout('employee-auth');
+
+    const errBox = document.getElementById('empAuthError');
+    const loginForm = document.getElementById('empLoginForm');
+    const signupForm = document.getElementById('empSignupForm');
+
+    function showError(msg) {
+      errBox.textContent = msg;
+      errBox.style.display = 'block';
+    }
+    function clearError() {
+      errBox.style.display = 'none';
+    }
+
+    function switchTab(tab) {
+      clearError();
+      document.querySelectorAll('#empAuthTabs .tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+      loginForm.style.display = tab === 'login' ? 'block' : 'none';
+      signupForm.style.display = tab === 'signup' ? 'block' : 'none';
+    }
+
+    document.querySelectorAll('#empAuthTabs .tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('goToEmpSignup').addEventListener('click', (e) => {
+      e.preventDefault();
+      switchTab('signup');
+    });
+
+    document.querySelectorAll('.toggle-pw').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const inp = document.getElementById(btn.dataset.target);
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+        btn.textContent = inp.type === 'password' ? 'Show' : 'Hide';
+      });
+    });
+
+    document.getElementById('fillDemoEmpBtn').addEventListener('click', () => {
+      switchTab('login');
+      document.getElementById('loginEmail').value = 'rohan.iti@example.in';
+      document.getElementById('loginPassword').value = 'Employee@123';
+    });
+
+    document.getElementById('regPassword').addEventListener('input', (e) => {
+      const val = e.target.value;
+      let score = 0;
+      if (val.length >= 6) score += 25;
+      if (val.length >= 9) score += 25;
+      if (/[A-Z]/.test(val) && /[a-z]/.test(val)) score += 25;
+      if (/[0-9]/.test(val) && /[^A-Za-z0-9]/.test(val)) score += 25;
+      const bar = document.getElementById('empPwBar');
+      const lbl = document.getElementById('empPwLabel');
+      bar.style.width = score + '%';
+      bar.style.background = score <= 25 ? '#ef4444' : score <= 50 ? '#f59e0b' : '#10b981';
+      lbl.textContent = score <= 25 ? 'Weak password' : score <= 50 ? 'Fair password' : 'Strong password';
+    });
+
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      clearError();
+      const res = HireBridge.loginEmployee(
+        document.getElementById('loginEmail').value,
+        document.getElementById('loginPassword').value
+      );
+      if (!res.ok) return showError(res.error);
+      HireBridge.showToast(`Welcome back, ${res.user.name}!`);
+      setTimeout(() => { window.location.href = 'employee-profile.html'; }, 450);
+    });
+
+    signupForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      clearError();
+      const pw = document.getElementById('regPassword').value;
+      const cpw = document.getElementById('regConfirmPassword').value;
+      if (pw !== cpw) return showError('Passwords do not match.');
+
+      const skills = document.getElementById('regSkills').value.split(',').map((s) => s.trim()).filter(Boolean);
+      const res = HireBridge.registerEmployee({
+        name: document.getElementById('regName').value,
+        phone: document.getElementById('regPhone').value,
+        email: document.getElementById('regEmail').value,
+        password: pw,
+        qualification: document.getElementById('regQualification').value,
+        trade: document.getElementById('regTrade').value,
+        passingYear: document.getElementById('regPassYear').value,
+        experienceYears: document.getElementById('regExp').value,
+        city: document.getElementById('regCity').value,
+        state: document.getElementById('regState').value,
+        expectedSalary: document.getElementById('regSalary').value || '₹20,000 / month',
+        napsId: document.getElementById('regNaps').value,
+        skills
+      });
+      if (!res.ok) return showError(res.error);
+      HireBridge.showToast(`Employee account created for ${res.user.name}!`);
+      setTimeout(() => { window.location.href = 'employee-profile.html'; }, 500);
+    });
+  </script>
+</body>
+</html>

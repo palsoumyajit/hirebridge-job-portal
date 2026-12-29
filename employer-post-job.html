@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Post a Job — HireBridge Employer Portal</title>
+  <title>Post a Job / Walk-In Drive — HireBridge India</title>
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
@@ -14,8 +14,8 @@
       <div class="container flex-between">
         <div>
           <span class="eyebrow">Employer Portal &bull; Page 2 of 2</span>
-          <h1>Post a New Job Opening</h1>
-          <p>Publish a transparent job listing directly to the HireBridge job board and reach qualified candidates immediately.</p>
+          <h1>Post an Indian Job, Walk-In Interview or Campus Drive</h1>
+          <p>Publish ITI, Diploma, B.E./B.Tech, or NAPS/NATS apprentice openings live to the HireBridge India job board.</p>
         </div>
         <a href="employer-dashboard.html" class="btn btn-outline" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.25);">&larr; Back to Dashboard</a>
       </div>
@@ -23,176 +23,220 @@
 
     <section class="section">
       <div class="container">
-        <div id="postSuccessBanner" class="alert alert-success" style="display:none;">
-          <strong>Job Published Successfully!</strong> Your role is now live on the
-          <a href="index.html" style="text-decoration:underline;font-weight:700;">Home Job Listings</a> and your
-          <a href="employer-dashboard.html" style="text-decoration:underline;font-weight:700;">Employer Dashboard</a>.
+        <!-- Employer Login Gate -->
+        <div id="postAuthGate" class="card text-center" style="display:none;max-width:640px;margin:1rem auto;padding:2.5rem;">
+          <span class="badge badge-saffron mb-1">Employer Account Required</span>
+          <h2 class="mb-1">Sign In as an Employer to Post Jobs</h2>
+          <p class="text-muted text-sm mb-2">
+            Only verified Employer accounts can publish openings and campus drives on HireBridge India.
+          </p>
+          <a href="employer-auth.html" class="btn btn-success btn-lg">Employer Login / Sign Up</a>
         </div>
 
-        <div class="layout-sidebar-right">
-          <!-- Job Creator Form -->
-          <div class="card">
-            <h2 class="section-title mb-1">Role Details</h2>
-            <p class="text-sm text-muted mb-2">Fill out the fields below to preview and publish your job posting.</p>
-
-            <form id="postJobForm">
-              <div class="form-row">
-                <div class="form-group">
-                  <label class="form-label" for="jobTitle">Job Title *</label>
-                  <input type="text" id="jobTitle" class="form-control" placeholder="e.g. Full-Stack JavaScript Engineer" required />
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="jobCompany">Company Name *</label>
-                  <input type="text" id="jobCompany" class="form-control" value="NovaCloud Technologies" required />
-                </div>
-              </div>
-
-              <div class="form-row">
-                <div class="form-group">
-                  <label class="form-label" for="jobCategory">Department / Category</label>
-                  <select id="jobCategory" class="form-control">
-                    <option value="Engineering">Engineering</option>
-                    <option value="Design">Design</option>
-                    <option value="Data & Analytics">Data &amp; Analytics</option>
-                    <option value="Marketing">Marketing</option>
-                    <option value="Human Resources">Human Resources</option>
-                  </select>
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="jobType">Employment Type</label>
-                  <select id="jobType" class="form-control">
-                    <option value="Full-Time">Full-Time</option>
-                    <option value="Part-Time">Part-Time</option>
-                    <option value="Contract">Contract</option>
-                  </select>
-                </div>
-              </div>
-
-              <div class="form-row">
-                <div class="form-group">
-                  <label class="form-label" for="jobLocation">Location / Work Mode *</label>
-                  <input type="text" id="jobLocation" class="form-control" placeholder="e.g. Austin, TX (Hybrid) or Remote" required />
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="jobSalary">Salary / Rate Range *</label>
-                  <input type="text" id="jobSalary" class="form-control" placeholder="e.g. $110,000 - $135,000" required />
-                </div>
-              </div>
-
-              <div class="form-row">
-                <div class="form-group">
-                  <label class="form-label" for="jobExperience">Experience Level</label>
-                  <input type="text" id="jobExperience" class="form-control" placeholder="e.g. 3+ years" value="3+ years" />
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="jobSkills">Key Skills (comma separated)</label>
-                  <input type="text" id="jobSkills" class="form-control" placeholder="React, Node.js, SQL, Git" />
-                </div>
-              </div>
-
-              <div class="form-group">
-                <label class="form-label" for="jobDescription">Role Summary &amp; Responsibilities *</label>
-                <textarea id="jobDescription" class="form-control" placeholder="Describe the mission of this role, core responsibilities, and team impact..." required></textarea>
-              </div>
-
-              <div class="flex-between mt-2">
-                <span class="text-sm text-light">Included in your Growth Plan &bull; Zero extra fee</span>
-                <div class="flex-gap">
-                  <button type="reset" class="btn btn-outline">Clear</button>
-                  <button type="submit" class="btn btn-primary btn-lg">Publish Job Now</button>
-                </div>
-              </div>
-            </form>
+        <div id="postWorkspace" style="display:none;">
+          <div id="postSuccessBanner" class="alert alert-success" style="display:none;">
+            <strong>Job Published Live!</strong> View it immediately on the
+            <a href="index.html" style="text-decoration:underline;font-weight:700;">Home Job Board</a> or manage applicants in your
+            <a href="employer-dashboard.html" style="text-decoration:underline;font-weight:700;">Employer Dashboard</a>.
           </div>
 
-          <!-- Live Job Preview Card -->
-          <aside class="grid" style="gap:1.25rem;">
-            <div>
-              <h3 class="mb-1">Live Job Card Preview</h3>
-              <p class="text-sm text-muted mb-2">How your listing will look on the HireBridge job board.</p>
-              <article class="card job-card">
-                <div class="job-card-head">
-                  <div class="flex-gap" style="align-items:flex-start;flex-wrap:nowrap;">
-                    <div class="company-avatar" id="prevInitials">NC</div>
-                    <div>
-                      <h3 class="job-title" id="prevTitle">Job Title Preview</h3>
-                      <div class="job-company" id="prevCompany">NovaCloud Technologies</div>
-                    </div>
-                  </div>
-                  <span class="badge badge-blue" id="prevType">Full-Time</span>
-                </div>
-
-                <div class="job-meta">
-                  <span id="prevLocation">&#128205; Remote / Location</span>
-                  <span id="prevCategory">&#128188; Engineering</span>
-                  <span>&#128337; Just now</span>
-                </div>
-
-                <p class="text-sm text-muted" id="prevDesc">
-                  Your role summary will appear here as you type so you can verify clarity before publishing.
-                </p>
-
-                <div class="tags" id="prevSkills">
-                  <span class="tag">Skill 1</span>
-                  <span class="tag">Skill 2</span>
-                </div>
-
-                <div class="job-card-footer">
-                  <span class="salary" id="prevSalary">$110,000 - $135,000</span>
-                  <span class="btn btn-primary btn-sm" style="pointer-events:none;">Apply Now</span>
-                </div>
-              </article>
-            </div>
-
+          <div class="layout-sidebar-right">
             <div class="card">
-              <h4 class="mb-1">Posting Best Practices</h4>
-              <ul class="feature-list" style="margin:0.5rem 0 0;">
-                <li>&#10003; Include an honest salary range to boost applies by 40%</li>
-                <li>&#10003; Keep required skills focused on 4&ndash;6 core tools</li>
-                <li>&#10003; Clearly state Remote, Hybrid, or On-site expectations</li>
-              </ul>
+              <h2 class="section-title mb-1">Indian Job / Walk-In Drive Details</h2>
+              <p class="text-sm text-muted mb-2">Structured like SarkariTantra listings so candidates see eligibility, ₹ salary, and dates clearly.</p>
+
+              <form id="postJobForm">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="jobTitle">Drive / Job Title *</label>
+                    <input type="text" id="jobTitle" class="form-control" placeholder="e.g. Tata Motors Campus Placement 2027 — ITI & Diploma" required />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="jobCompany">Company Name *</label>
+                    <input type="text" id="jobCompany" class="form-control" required />
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="jobCategory">Qualification Category</label>
+                    <select id="jobCategory" class="form-control">
+                      <option value="ITI Jobs">ITI Jobs</option>
+                      <option value="ITI & Diploma">ITI &amp; Diploma</option>
+                      <option value="Diploma & Degree">Diploma &amp; Degree</option>
+                      <option value="ITI, Diploma & Degree" selected>ITI, Diploma &amp; Degree</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="jobType">Drive / Recruitment Type</label>
+                    <select id="jobType" class="form-control">
+                      <option value="Walk-in Interview">Walk-in Interview</option>
+                      <option value="Campus Placement">Campus Placement</option>
+                      <option value="Apprenticeship">Apprenticeship</option>
+                      <option value="Direct Recruitment">Direct Recruitment</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="jobQual">Exact Qualifications *</label>
+                    <input type="text" id="jobQual" class="form-control" placeholder="e.g. ITI (Fitter/Electrician), Diploma Mechanical, B.Tech" required />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="jobTrade">Eligible Trades / Branches</label>
+                    <input type="text" id="jobTrade" class="form-control" placeholder="e.g. Mechanical, Electrical, Chemical, Fitter" />
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="jobLocation">Plant Location / Drive Venue *</label>
+                    <input type="text" id="jobLocation" class="form-control" placeholder="e.g. Sanand, Ahmedabad, Gujarat" required />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="jobState">Indian State</label>
+                    <select id="jobState" class="form-control">
+                      <option>Gujarat</option><option>Maharashtra</option><option>Tamil Nadu</option>
+                      <option>Uttar Pradesh</option><option>Haryana</option><option>Rajasthan</option>
+                      <option>Madhya Pradesh</option><option>Chhattisgarh</option><option>Himachal Pradesh</option>
+                      <option>Karnataka</option><option>Pan India</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="jobSalary">Salary / Stipend (₹ INR) *</label>
+                    <input type="text" id="jobSalary" class="form-control" placeholder="e.g. ₹22,500 – ₹32,000 / month" required />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="jobVacancies">Total Vacancies</label>
+                    <input type="text" id="jobVacancies" class="form-control" placeholder="e.g. 150 Vacancies" value="Multiple Posts" />
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="jobDate">Walk-in / Last Date *</label>
+                    <input type="text" id="jobDate" class="form-control" placeholder="e.g. 12 January 2027 (9:30 AM – 2:00 PM)" required />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="jobAge">Age Limit &amp; Experience</label>
+                    <input type="text" id="jobAge" class="form-control" placeholder="e.g. 18–30 Years | Freshers Welcome" value="18 to 32 Years | Freshers &amp; Experienced" />
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="jobFacilities">Facilities &amp; Perks</label>
+                    <input type="text" id="jobFacilities" class="form-control" placeholder="e.g. Subsidised Canteen, Bus Transport, PF, Overtime" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="jobSkills">Key Skills (comma separated)</label>
+                    <input type="text" id="jobSkills" class="form-control" placeholder="e.g. ITI Fitter, Plant Safety, 5S, Maintenance" />
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="jobDescription">Overview &amp; Responsibilities *</label>
+                  <textarea id="jobDescription" class="form-control" placeholder="Describe plant roles, shift timings, eligibility notes, and documents to bring..." required></textarea>
+                </div>
+
+                <div class="flex-between mt-2">
+                  <span class="text-sm text-light">Publishes live immediately</span>
+                  <div class="flex-gap">
+                    <button type="reset" class="btn btn-outline">Clear</button>
+                    <button type="submit" class="btn btn-primary btn-lg">Publish Indian Job Live</button>
+                  </div>
+                </div>
+              </form>
             </div>
-          </aside>
+
+            <!-- Live Preview -->
+            <aside class="grid" style="gap:1.25rem;">
+              <div>
+                <h3 class="mb-1">Live Job Card Preview</h3>
+                <article class="card job-card">
+                  <div class="job-card-head">
+                    <div class="flex-gap" style="align-items:flex-start;flex-wrap:nowrap;">
+                      <div class="company-avatar" id="prevInitials">CO</div>
+                      <div>
+                        <h3 class="job-title" id="prevTitle">Job Title Preview</h3>
+                        <div class="job-company" id="prevCompany">Company Name</div>
+                      </div>
+                    </div>
+                    <span class="badge badge-saffron" id="prevType">Walk-in Interview</span>
+                  </div>
+                  <div class="job-meta">
+                    <span id="prevLocation">&#128205; Location</span>
+                    <span id="prevQual">&#127891; Qualification</span>
+                    <span id="prevDate">&#128197; Date</span>
+                  </div>
+                  <p class="text-sm text-muted" id="prevDesc">Overview preview appears here as you type...</p>
+                  <div class="tags" id="prevSkills"><span class="tag">ITI / Diploma</span></div>
+                  <div class="job-card-footer">
+                    <span class="salary" id="prevSalary">₹22,000 / month</span>
+                    <span class="btn btn-primary btn-sm" style="pointer-events:none;">Apply Now</span>
+                  </div>
+                </article>
+              </div>
+            </aside>
+          </div>
         </div>
       </div>
     </section>
   </main>
 
   <div id="site-footer"></div>
+  <script src="js/cloud-config.js"></script>
   <script src="js/app.js"></script>
   <script>
     HireBridge.renderLayout('employer-post-job');
 
+    const org = HireBridge.getCurrentEmployer();
+    const isRoot = HireBridge.isSuperuser();
+    if (!org && !isRoot) {
+      document.getElementById('postAuthGate').style.display = 'block';
+    } else {
+      document.getElementById('postWorkspace').style.display = 'block';
+      document.getElementById('jobCompany').value = org ? org.companyName : 'HireBridge Featured Employer';
+    }
+
     function getInitials(name) {
-      return name.split(' ').filter(Boolean).map((w) => w[0]).slice(0, 2).join('').toUpperCase() || 'CO';
+      return name.split(' ').filter(Boolean).map((w) => w[0]).slice(0, 2).join('').toUpperCase() || 'IN';
     }
 
     function updatePreview() {
       const title = document.getElementById('jobTitle').value.trim() || 'Job Title Preview';
       const company = document.getElementById('jobCompany').value.trim() || 'Company Name';
-      const category = document.getElementById('jobCategory').value;
       const type = document.getElementById('jobType').value;
-      const location = document.getElementById('jobLocation').value.trim() || 'Remote / Location';
-      const salary = document.getElementById('jobSalary').value.trim() || '$110,000 - $135,000';
-      const desc = document.getElementById('jobDescription').value.trim() || 'Your role summary will appear here as you type so you can verify clarity before publishing.';
-      const skillsRaw = document.getElementById('jobSkills').value.split(',').map((s) => s.trim()).filter(Boolean);
+      const qual = document.getElementById('jobQual').value.trim() || 'ITI / Diploma / B.Tech';
+      const loc = document.getElementById('jobLocation').value.trim() || 'India Plant Location';
+      const salary = document.getElementById('jobSalary').value.trim() || '₹22,000 / month';
+      const date = document.getElementById('jobDate').value.trim() || 'Walk-in / Last Date';
+      const desc = document.getElementById('jobDescription').value.trim() || 'Overview preview appears here as you type...';
+      const skills = document.getElementById('jobSkills').value.split(',').map((s) => s.trim()).filter(Boolean);
 
       document.getElementById('prevInitials').textContent = getInitials(company);
       document.getElementById('prevTitle').textContent = title;
       document.getElementById('prevCompany').textContent = company;
       document.getElementById('prevType').textContent = type;
-      document.getElementById('prevLocation').textContent = '📍 ' + location;
-      document.getElementById('prevCategory').textContent = '💼 ' + category;
+      document.getElementById('prevLocation').textContent = '📍 ' + loc;
+      document.getElementById('prevQual').textContent = '🎓 ' + qual;
+      document.getElementById('prevDate').textContent = '📅 ' + date;
       document.getElementById('prevSalary').textContent = salary;
       document.getElementById('prevDesc').textContent = desc;
-      document.getElementById('prevSkills').innerHTML = (skillsRaw.length ? skillsRaw : ['Skill 1', 'Skill 2'])
+      document.getElementById('prevSkills').innerHTML = (skills.length ? skills : ['ITI / Diploma'])
         .map((s) => `<span class="tag">${s}</span>`).join('');
     }
 
-    ['jobTitle', 'jobCompany', 'jobCategory', 'jobType', 'jobLocation', 'jobSalary', 'jobSkills', 'jobDescription'].forEach((id) => {
+    ['jobTitle', 'jobCompany', 'jobCategory', 'jobType', 'jobQual', 'jobLocation', 'jobSalary', 'jobDate', 'jobSkills', 'jobDescription'].forEach((id) => {
       const el = document.getElementById(id);
-      el.addEventListener('input', updatePreview);
-      el.addEventListener('change', updatePreview);
+      if (el) {
+        el.addEventListener('input', updatePreview);
+        el.addEventListener('change', updatePreview);
+      }
     });
 
     document.getElementById('postJobForm').addEventListener('submit', (e) => {
@@ -200,30 +244,35 @@
       const company = document.getElementById('jobCompany').value.trim();
       const skills = document.getElementById('jobSkills').value.split(',').map((s) => s.trim()).filter(Boolean);
       const newJob = {
-        id: 'job-' + Date.now(),
+        id: 'empjob-' + Date.now(),
         title: document.getElementById('jobTitle').value.trim(),
         company,
         initials: getInitials(company),
         location: document.getElementById('jobLocation').value.trim(),
+        state: document.getElementById('jobState').value,
         type: document.getElementById('jobType').value,
         category: document.getElementById('jobCategory').value,
+        qualification: document.getElementById('jobQual').value.trim(),
+        trade: document.getElementById('jobTrade').value.trim() || 'Technical Streams',
         salary: document.getElementById('jobSalary').value.trim(),
-        experience: document.getElementById('jobExperience').value.trim() || '2+ years',
+        experience: document.getElementById('jobAge').value.trim() || 'Freshers & Experienced',
+        vacancies: document.getElementById('jobVacancies').value.trim() || 'Multiple Posts',
+        ageLimit: document.getElementById('jobAge').value.trim() || '18 to 35 Years',
+        interviewDate: document.getElementById('jobDate').value.trim(),
         posted: 'Just now',
-        skills: skills.length ? skills : ['Communication', 'Teamwork'],
-        description: document.getElementById('jobDescription').value.trim()
+        skills: skills.length ? skills : [document.getElementById('jobCategory').value, document.getElementById('jobType').value],
+        facilities: document.getElementById('jobFacilities').value.trim() || 'Standard Industrial Benefits',
+        description: document.getElementById('jobDescription').value.trim(),
+        sourceUrl: ''
       };
 
-      const jobs = HireBridge.getJobs();
-      jobs.unshift(newJob);
-      HireBridge.saveJobs(jobs);
-
+      const actor = org ? `${org.recruiterName} (${org.companyName})` : 'Superuser Root';
+      HireBridge.addJob(newJob, actor);
       document.getElementById('postSuccessBanner').style.display = 'block';
       document.getElementById('postSuccessBanner').scrollIntoView({ behavior: 'smooth', block: 'center' });
-      HireBridge.showToast(`"${newJob.title}" published to the job board!`);
+      HireBridge.showToast(`"${newJob.title}" published live!`);
       e.target.reset();
-      document.getElementById('jobCompany').value = 'NovaCloud Technologies';
-      document.getElementById('jobExperience').value = '3+ years';
+      document.getElementById('jobCompany').value = org ? org.companyName : 'HireBridge Featured Employer';
       updatePreview();
     });
 

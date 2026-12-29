@@ -1,295 +1,1039 @@
-/* HireBridge Job Portal - Shared Data, Navigation, and Interactive Helpers */
+/* HireBridge India — Core Auth, SarkariTantra Live Jobs, Applications & Cloud Sync Engine */
 (function () {
-  const STORAGE_KEYS = {
-    jobs: 'hirebridge_jobs_v1',
-    savedJobs: 'hirebridge_saved_jobs_v1',
-    applications: 'hirebridge_applications_v1',
-    profile: 'hirebridge_employee_profile_v1',
-    applicants: 'hirebridge_employer_applicants_v1',
-    shortlisted: 'hirebridge_shortlisted_talent_v1'
-  };
+  const STORAGE_KEY = 'hirebridge_india_state_v2';
+  const SESSION_KEY = 'hirebridge_india_session_v2';
+  const CLOUD_URL_KEY = 'hirebridge_india_cloud_url_v2';
+  const SUPERUSER_HASH = 'ff7367459d1f3e08b1e2f440711f9eaa26548b85470bf1dd05c7f8a65df67333';
 
-  const DEFAULT_JOBS = [
-    {
-      id: 'job-101',
-      title: 'Senior Frontend Engineer',
-      company: 'NovaCloud Technologies',
-      initials: 'NC',
-      location: 'Austin, TX (Hybrid)',
-      type: 'Full-Time',
-      category: 'Engineering',
-      salary: '$125,000 - $150,000',
-      experience: '4+ years',
-      posted: '2 days ago',
-      skills: ['JavaScript', 'React', 'TypeScript', 'CSS'],
-      description: 'Lead the design system and customer-facing web dashboards for our cloud observability platform.'
-    },
-    {
-      id: 'job-102',
-      title: 'Product Designer (UI/UX)',
-      company: 'BrightPath Health',
-      initials: 'BP',
-      location: 'Remote (US)',
-      type: 'Full-Time',
-      category: 'Design',
-      salary: '$105,000 - $130,000',
-      experience: '3+ years',
-      posted: '1 day ago',
-      skills: ['Figma', 'User Research', 'Prototyping', 'Design Systems'],
-      description: 'Craft intuitive patient and clinician portals that simplify digital healthcare scheduling.'
-    },
-    {
-      id: 'job-103',
-      title: 'Data Analyst',
-      company: 'FinMetric Solutions',
-      initials: 'FM',
-      location: 'New York, NY',
-      type: 'Full-Time',
-      category: 'Data & Analytics',
-      salary: '$90,000 - $112,000',
-      experience: '2+ years',
-      posted: '3 days ago',
-      skills: ['SQL', 'Python', 'Power BI', 'Excel'],
-      description: 'Transform transaction datasets into executive dashboards and revenue forecasting models.'
-    },
-    {
-      id: 'job-104',
-      title: 'Digital Marketing Specialist',
-      company: 'GreenLeaf Commerce',
-      initials: 'GL',
-      location: 'Chicago, IL (Hybrid)',
-      type: 'Full-Time',
-      category: 'Marketing',
-      salary: '$72,000 - $88,000',
-      experience: '2+ years',
-      posted: '4 days ago',
-      skills: ['SEO', 'Google Ads', 'Content Strategy', 'Analytics'],
-      description: 'Own paid acquisition campaigns, lifecycle email journeys, and conversion optimization.'
-    },
-    {
-      id: 'job-105',
-      title: 'Backend Node.js Developer',
-      company: 'NovaCloud Technologies',
-      initials: 'NC',
-      location: 'Remote',
-      type: 'Contract',
-      category: 'Engineering',
-      salary: '$65 - $85 / hr',
-      experience: '3+ years',
-      posted: '5 days ago',
-      skills: ['Node.js', 'PostgreSQL', 'REST APIs', 'Docker'],
-      description: 'Build reliable microservice APIs and event-driven workers for high-throughput telemetry.'
-    },
-    {
-      id: 'job-106',
-      title: 'HR & Talent Operations Coordinator',
-      company: 'Apex Logistics Group',
-      initials: 'AL',
-      location: 'Seattle, WA',
-      type: 'Part-Time',
-      category: 'Human Resources',
-      salary: '$55,000 - $68,000',
-      experience: '1+ years',
-      posted: '6 days ago',
-      skills: ['Recruiting', 'Onboarding', 'HRIS', 'Communication'],
-      description: 'Coordinate candidate interviews, onboarding documentation, and employee engagement events.'
+  // Pure-JS SHA-256 so credential hashing works identically on https:// and file://
+  function sha256(ascii) {
+    function rightRotate(value, amount) {
+      return (value >>> amount) | (value << (32 - amount));
     }
-  ];
-
-  const DEFAULT_APPLICATIONS = [
-    {
-      id: 'app-1',
-      jobId: 'job-101',
-      jobTitle: 'Senior Frontend Engineer',
-      company: 'NovaCloud Technologies',
-      location: 'Austin, TX (Hybrid)',
-      appliedDate: '2026-12-20',
-      status: 'Interview Scheduled',
-      note: 'Technical panel scheduled for Jan 4 at 10:30 AM.'
-    },
-    {
-      id: 'app-2',
-      jobId: 'job-102',
-      jobTitle: 'Product Designer (UI/UX)',
-      company: 'BrightPath Health',
-      location: 'Remote (US)',
-      appliedDate: '2026-12-23',
-      status: 'Under Review',
-      note: 'Hiring manager reviewing portfolio submission.'
-    },
-    {
-      id: 'app-3',
-      jobId: 'job-103',
-      jobTitle: 'Data Analyst',
-      company: 'FinMetric Solutions',
-      location: 'New York, NY',
-      appliedDate: '2026-12-12',
-      status: 'Offer',
-      note: 'Verbal offer received; reviewing compensation package.'
+    const mathPow = Math.pow;
+    const maxWord = mathPow(2, 32);
+    const lengthProperty = 'length';
+    let result = '';
+    const words = [];
+    const asciiBitLength = ascii[lengthProperty] * 8;
+    let hash = (sha256.h = sha256.h || []);
+    const k = (sha256.k = sha256.k || []);
+    let primeCounter = k[lengthProperty];
+    const isComposite = {};
+    for (let candidate = 2; primeCounter < 64; candidate++) {
+      if (!isComposite[candidate]) {
+        for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+        hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
+        k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+      }
     }
-  ];
-
-  const DEFAULT_PROFILE = {
-    name: 'Aarav Sharma',
-    initials: 'AS',
-    title: 'Full-Stack Web Developer',
-    location: 'Austin, TX (Open to Remote)',
-    email: 'aarav.sharma@example.com',
-    phone: '+1 (512) 555-0194',
-    experienceYears: '5 Years',
-    availability: 'Available in 2 Weeks',
-    expectedSalary: '$120,000 / year',
-    summary: 'Product-minded web engineer with 5+ years building responsive web applications, accessible design systems, and scalable REST APIs for SaaS teams.',
-    skills: ['JavaScript', 'TypeScript', 'React', 'Node.js', 'SQL', 'HTML/CSS', 'Git', 'UI/UX']
-  };
-
-  const DEFAULT_EMPLOYER_APPLICANTS = [
-    {
-      id: 'cand-1',
-      name: 'Aarav Sharma',
-      role: 'Senior Frontend Engineer',
-      experience: '5 yrs',
-      match: '94%',
-      applied: 'Dec 26, 2026',
-      status: 'Shortlisted'
-    },
-    {
-      id: 'cand-2',
-      name: 'Maya Patel',
-      role: 'Senior Frontend Engineer',
-      experience: '6 yrs',
-      match: '91%',
-      applied: 'Dec 25, 2026',
-      status: 'New'
-    },
-    {
-      id: 'cand-3',
-      name: 'Lucas Fernandez',
-      role: 'Backend Node.js Developer',
-      experience: '4 yrs',
-      match: '88%',
-      applied: 'Dec 24, 2026',
-      status: 'Interview'
-    },
-    {
-      id: 'cand-4',
-      name: 'Chloe Kim',
-      role: 'Product Designer (UI/UX)',
-      experience: '5 yrs',
-      match: '96%',
-      applied: 'Dec 22, 2026',
-      status: 'Shortlisted'
+    ascii += '\x80';
+    while ((ascii[lengthProperty] % 64) - 56) ascii += '\x00';
+    for (let i = 0; i < ascii[lengthProperty]; i++) {
+      const j = ascii.charCodeAt(i);
+      if (j >> 8) return '';
+      words[i >> 2] |= j << (((3 - i) % 4) * 8);
     }
-  ];
+    words[words[lengthProperty]] = (asciiBitLength / maxWord) | 0;
+    words[words[lengthProperty]] = asciiBitLength;
+    for (let j = 0; j < words[lengthProperty]; ) {
+      const w = words.slice(j, (j += 16));
+      const oldHash = hash;
+      hash = hash.slice(0, 8);
+      for (let i = 0; i < 64; i++) {
+        const w15 = w[i - 15], w2 = w[i - 2];
+        const a = hash[0], e = hash[4];
+        const temp1 = hash[7] + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) +
+          ((e & hash[5]) ^ (~e & hash[6])) + k[i] +
+          (w[i] = i < 16 ? w[i] : (w[i - 16] + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) +
+            w[i - 7] + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) | 0);
+        const temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) +
+          ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+        hash = [(temp1 + temp2) | 0].concat(hash);
+        hash[4] = (hash[4] + temp1) | 0;
+      }
+      for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+    }
+    for (let i = 0; i < 8; i++) {
+      for (let j = 3; j + 1; j--) {
+        const b = (hash[i] >> (j * 8)) & 255;
+        result += (b < 16 ? 0 : '') + b.toString(16);
+      }
+    }
+    return result;
+  }
 
-  const TALENT_DIRECTORY = [
+  function hashPassword(emailOrId, password) {
+    return sha256(String(emailOrId).trim().toLowerCase() + '::' + String(password));
+  }
+
+  function getDeviceLabel() {
+    const ua = navigator.userAgent || '';
+    if (/Android/i.test(ua)) return 'Android Mobile';
+    if (/iPhone|iPad/i.test(ua)) return 'iOS Device';
+    if (/Windows/i.test(ua)) return 'Windows Desktop';
+    if (/Mac/i.test(ua)) return 'macOS Desktop';
+    return 'Web Browser';
+  }
+
+  // Fallback seed jobs (mirrors data/live-jobs.json from sarkaritantra.in for offline/file:// use)
+  const SEED_JOBS = [
     {
-      id: 'emp-1',
-      name: 'Aarav Sharma',
-      initials: 'AS',
-      title: 'Full-Stack Web Developer',
-      category: 'Engineering',
-      location: 'Austin, TX',
-      availability: '2 Weeks Notice',
-      experience: '5 years',
-      expectedSalary: '$120k',
-      skills: ['React', 'Node.js', 'TypeScript', 'PostgreSQL'],
-      bio: 'Builds fast, maintainable SaaS dashboards and API platforms with strong attention to accessibility and performance.',
-      education: 'B.S. Computer Science, UT Austin',
-      highlights: ['Reduced dashboard load time by 42%', 'Mentored 4 junior frontend engineers']
+      id: 'st-8593',
+      title: 'MRF Walk-in Interview 2027 — Engineer & Supervisor',
+      company: 'MRF Ltd.',
+      initials: 'MR',
+      location: 'Puducherry & Tamil Nadu Plants',
+      state: 'Tamil Nadu',
+      type: 'Walk-in Interview',
+      category: 'Diploma & Degree',
+      qualification: 'Diploma, BE, B.Tech, B.Sc, M.Sc',
+      trade: 'Electrical, Mechanical, Electronics, Mechatronics, Instrumentation',
+      salary: 'As per MRF Industry Standards (₹3.6L – ₹8.5L PA)',
+      experience: 'Freshers (Supervisor) / 5–10 Years (Engineer)',
+      vacancies: 'Multiple Posts',
+      ageLimit: 'As per Company Norms',
+      interviewDate: '9 January 2027 (9:00 AM – 1:00 PM)',
+      posted: '28 Dec 2026',
+      skills: ['PLC Operation', 'VFD Setup', 'Plant Maintenance', 'Production Planning', 'QA'],
+      facilities: 'Manufacturing Plant Benefits, Shift Allowance, Canteen',
+      description: 'MRF Ltd., India\'s No.1 tyre manufacturer, is holding a walk-in interview for Engineer and Supervisor roles in Maintenance, Production & Planning, Quality Assurance, and Plant Technical departments.',
+      sourceUrl: 'https://sarkaritantra.in/mrf-walk-in-interview-2027-for-diploma-be-b-tech-b-sc-m-sc/'
     },
     {
-      id: 'emp-2',
-      name: 'Maya Patel',
-      initials: 'MP',
-      title: 'Lead UI/UX Product Designer',
-      category: 'Design',
-      location: 'San Francisco, CA (Remote)',
-      availability: 'Immediate',
-      experience: '6 years',
-      expectedSalary: '$132k',
-      skills: ['Figma', 'Design Systems', 'User Testing', 'Prototyping'],
-      bio: 'Specializes in enterprise B2B design systems and high-conversion onboarding experiences for health and fintech products.',
-      education: 'B.F.A. Interaction Design, CCA',
-      highlights: ['Shipped unified design system across 6 apps', 'Improved activation rate by 28%']
+      id: 'st-8588',
+      title: 'Aarti Industries Walk-in Interview 2027 — Technician & Executive',
+      company: 'Aarti Industries Ltd.',
+      initials: 'AI',
+      location: 'Jhagadia (Zone-4), Bharuch, Gujarat',
+      state: 'Gujarat',
+      type: 'Walk-in Interview',
+      category: 'ITI, Diploma & Degree',
+      qualification: 'ITI (IMCP), Diploma, BE, B.Tech, B.Sc',
+      trade: 'Instrumentation, Mechanical, Chemical, Process Operations',
+      salary: '₹28,000 – ₹65,000 / month',
+      experience: '3 to 8 Years',
+      vacancies: 'Multiple Posts',
+      ageLimit: '21 to 38 Years',
+      interviewDate: '1 January 2027 (9:00 AM – 4:00 PM)',
+      posted: '28 Dec 2026',
+      skills: ['DCS Operation', 'Field Operations', 'Instrumentation & Control', 'Chemical Plant Safety'],
+      facilities: 'Transport, Subsidised Canteen, PF & Medical Insurance',
+      description: 'Aarti Industries Ltd., a leading speciality chemical company, is hiring Operation Technicians, Operation Executives, Field Operators, DCS Executives, and Officers at Jhagadia Zone-4, Bharuch.',
+      sourceUrl: 'https://sarkaritantra.in/aarti-industries-walk-in-interview-2027-for-iti-diploma-be-b-tech-b-sc/'
     },
     {
-      id: 'emp-3',
-      name: 'Lucas Fernandez',
-      initials: 'LF',
-      title: 'Backend & Cloud Engineer',
-      category: 'Engineering',
-      location: 'Denver, CO (Remote)',
-      availability: '1 Month Notice',
-      experience: '4 years',
-      expectedSalary: '$118k',
-      skills: ['Node.js', 'Python', 'AWS', 'Docker', 'SQL'],
-      bio: 'Focused on resilient distributed APIs, CI/CD automation, and cost-effective cloud architecture.',
-      education: 'B.S. Software Engineering, CU Boulder',
-      highlights: ['Scaled API to 40M monthly requests', 'Cut cloud compute spend by 23%']
+      id: 'st-8583',
+      title: 'Godrej Chemicals Diversity Walk-in Drive 2027 — Associate / JO',
+      company: 'Godrej Industries Ltd. (Chemicals)',
+      initials: 'GC',
+      location: 'Ambernath, Maharashtra',
+      state: 'Maharashtra',
+      type: 'Walk-in Interview',
+      category: 'ITI, Diploma & Degree',
+      qualification: 'ITI, Diploma, BE, B.Sc, M.Sc (Women Candidates)',
+      trade: 'Chemical, Mechanical, Electrical, Instrumentation, Chemistry QA/QC',
+      salary: '₹24,000 – ₹52,000 / month',
+      experience: '0 to 5 Years (Freshers Welcome)',
+      vacancies: 'Multiple Posts (5 Departments)',
+      ageLimit: '18 to 32 Years',
+      interviewDate: '7 January 2027 (10:00 AM – 1:00 PM)',
+      posted: '28 Dec 2026',
+      skills: ['Production', 'QA/QC Chemistry', 'Mechanical Maintenance', 'Electrical', 'Instrumentation'],
+      facilities: 'Diversity Drive for Women, Safe Campus, Canteen & Medical',
+      description: 'Godrej Industries Ltd. (Chemicals) is hosting a diversity walk-in drive for women candidates for Associate / JO roles across Production, Mechanical, Electrical, QA/QC, and Instrumentation.',
+      sourceUrl: 'https://sarkaritantra.in/godrej-chemicals-walk-in-drive-2027-for-iti-diploma-be-b-sc-m-sc/'
     },
     {
-      id: 'emp-4',
-      name: 'Sophia Chen',
+      id: 'st-8578',
+      title: 'BKT Tyres Campus Placement 2026 — 300 ITI Posts',
+      company: 'BKT Tyres (Balkrishna Industries Ltd.)',
+      initials: 'BK',
+      location: 'Bhuj, Gujarat (Campus Drive: Govt. ITI Deoria, UP)',
+      state: 'Gujarat',
+      type: 'Campus Placement',
+      category: 'ITI Jobs',
+      qualification: 'ITI Pass (All Relevant Technical Trades)',
+      trade: 'Fitter, Electrician, Machinist, Turner, Welder & ITI Trades',
+      salary: '₹25,443 / month (CTC)',
+      experience: 'Freshers Can Attend',
+      vacancies: '300 Vacancies',
+      ageLimit: '18 to 30 Years',
+      interviewDate: '31 December 2026 (11:00 AM – 2:00 PM)',
+      posted: '28 Dec 2026',
+      skills: ['ITI Technical Skills', '8-Hour Shift', 'Tyre Manufacturing', 'Safety Standards'],
+      facilities: '8 hrs/day, 26 days/month, Career Growth & Safe Plant Environment',
+      description: 'BKT Tyres is holding a mega campus placement drive at Government ITI College, Deoria (UP) via Nobel Career Pvt. Ltd. to hire 300 ITI pass candidates for its Bhuj, Gujarat plant.',
+      sourceUrl: 'https://sarkaritantra.in/bkt-campus-placement-2026-for-iti/'
+    },
+    {
+      id: 'st-8573',
+      title: 'ANSA Decoglass Apprentice Recruitment 2026 — ITI Fitter',
+      company: 'ANSA Decoglass Pvt. Ltd.',
+      initials: 'AD',
+      location: 'Kosamba, Gujarat',
+      state: 'Gujarat',
+      type: 'Apprenticeship',
+      category: 'ITI Jobs',
+      qualification: '10th Pass + ITI in Fitter Trade (2024 / 2025 / 2026 Pass-out)',
+      trade: 'ITI Fitter',
+      salary: '₹15,500 / month Stipend',
+      experience: 'Freshers Can Apply',
+      vacancies: '40 Apprentices',
+      ageLimit: '18 to 26 Years',
+      interviewDate: 'Apply ASAP (Online / CV Screening)',
+      posted: '28 Dec 2026',
+      skills: ['ITI Fitter', 'Glass Plant Operations', 'NAPS Apprentice'],
+      facilities: '12 Casual Leaves/Year, Subsidised Canteen Food, Free Bus Transport',
+      description: 'ANSA Decoglass Pvt. Ltd. is recruiting 40 ITI Fitter Apprentices for its glass decoration plant in Kosamba, Gujarat with monthly stipend, subsidised food, and company bus transport.',
+      sourceUrl: 'https://sarkaritantra.in/ansa-decoglass-apprentice-recruitment-2026-for-iti/'
+    },
+    {
+      id: 'st-8569',
+      title: 'URC Construction Recruitment 2026 — Site & QA/QC Civil Engineers',
+      company: 'URC Construction (P) Ltd.',
+      initials: 'UC',
+      location: 'Palava & Airoli, Navi Mumbai, Maharashtra',
+      state: 'Maharashtra',
+      type: 'Direct Recruitment',
+      category: 'Diploma & Degree',
+      qualification: 'Diploma / BE in Civil Engineering',
+      trade: 'Civil Engineering (Data Center Projects)',
+      salary: '₹35,000 – ₹90,000 / month',
+      experience: '3 to 15 Years',
+      vacancies: 'Multiple Site Posts',
+      ageLimit: '23 to 45 Years',
+      interviewDate: 'Last Date: 30 December 2026',
+      posted: '28 Dec 2026',
+      skills: ['Structural Execution', 'QA/QC Civil', 'Data Center Projects', 'Site Supervision'],
+      facilities: 'Free Bachelor Accommodation & Subsidised Food Facility',
+      description: 'URC Construction (P) Ltd. is hiring experienced Site Execution Engineers and QA/QC Engineers for Data Center construction projects in Palava and Airoli, Navi Mumbai.',
+      sourceUrl: 'https://sarkaritantra.in/urc-construction-recruitment-2026-for-diploma-be/'
+    },
+    {
+      id: 'st-8565',
+      title: 'Instor India (EKA Group) Recruitment 2026 — DET & GET Mechanical',
+      company: 'Instor India Pvt. Ltd. (EKA Group)',
+      initials: 'II',
+      location: 'Sector 7, Pithampur, Indore, Madhya Pradesh',
+      state: 'Madhya Pradesh',
+      type: 'Direct Recruitment',
+      category: 'Diploma & Degree',
+      qualification: 'Diploma / BE / B.Tech in Mechanical Engineering',
+      trade: 'Mechanical Engineering (Electric Bus Plant)',
+      salary: '₹18,000 – ₹32,000 / month',
+      experience: 'Freshers to 1 Year (Immediate Joiners)',
+      vacancies: 'Multiple DET & GET Posts',
+      ageLimit: '18 to 28 Years',
+      interviewDate: 'Apply ASAP (Immediate Joining)',
+      posted: '28 Dec 2026',
+      skills: ['Mechanical Production', 'EV Bus Assembly', 'Quality Inspection', 'AutoCAD'],
+      facilities: 'EV Manufacturing Exposure, Canteen & Training',
+      description: 'Instor India Pvt. Ltd. (EKA Group), electric bus manufacturer, is recruiting Diploma Engineer Trainees (DET) and Graduate Engineer Trainees (GET) at Pithampur near Indore.',
+      sourceUrl: 'https://sarkaritantra.in/instor-india-recruitment-2026-for-diploma-be-b-tech/'
+    },
+    {
+      id: 'st-8561',
+      title: 'SDTORK Controls Recruitment 2026 — GET, ITI Fitter & Electrician',
+      company: 'SDTORK Controls Pvt. Ltd.',
       initials: 'SC',
-      title: 'Senior Data Analyst',
-      category: 'Data & Analytics',
-      location: 'New York, NY',
-      availability: 'Immediate',
-      experience: '5 years',
-      expectedSalary: '$110k',
-      skills: ['SQL', 'Python', 'Tableau', 'Power BI', 'Statistics'],
-      bio: 'Turns product and financial metrics into clear strategic insights for executive and growth teams.',
-      education: 'M.S. Data Analytics, NYU',
-      highlights: ['Automated 15 weekly financial reports', 'Built churn prediction model with 87% precision']
+      location: 'Alandi, Pune, Maharashtra',
+      state: 'Maharashtra',
+      type: 'Direct Recruitment',
+      category: 'ITI & Diploma',
+      qualification: 'ITI (Fitter / Electrician) or Diploma (Electrical / Mechanical)',
+      trade: 'Fitter, Electrician, Electrical, Mechanical',
+      salary: '₹16,500 – ₹28,000 / month',
+      experience: 'Freshers (GET) & Experienced ITI Technicians',
+      vacancies: '34 to 43+ Posts',
+      ageLimit: '18 to 35 Years',
+      interviewDate: 'Apply ASAP (Shortlisting Ongoing)',
+      posted: '28 Dec 2026',
+      skills: ['Electric Actuators', 'Valve Automation', 'ITI Fitter', 'ITI Electrician', 'Assembly'],
+      facilities: 'PF, ESIC, Industrial Training & Overtime',
+      description: 'SDTORK Controls Pvt. Ltd. in Alandi, Pune is hiring Graduate Engineer Trainees, 15–20 ITI Fitter/Electrician staff, and department executives.',
+      sourceUrl: 'https://sarkaritantra.in/sdtork-controls-recruitment-2026-for-iti-diploma/'
     },
     {
-      id: 'emp-5',
-      name: 'Daniel Brooks',
-      initials: 'DB',
-      title: 'Growth Marketing Manager',
-      category: 'Marketing',
-      location: 'Chicago, IL',
-      availability: '2 Weeks Notice',
-      experience: '7 years',
-      expectedSalary: '$105k',
-      skills: ['SEO', 'Paid Search', 'HubSpot', 'Lifecycle Email'],
-      bio: 'Data-driven marketer experienced in B2B lead generation, content strategy, and funnel optimization.',
-      education: 'B.A. Marketing, University of Illinois',
-      highlights: ['Grew organic traffic by 3.2x in 18 months', 'Managed $600k annual paid budget']
+      id: 'st-8557',
+      title: 'Biozenta Lifescience Walk-In Interview 2026 — ITI Freshers',
+      company: 'Biozenta Lifescience Pvt. Ltd.',
+      initials: 'BL',
+      location: 'Bathri Plant, Haroli, District Una, Himachal Pradesh',
+      state: 'Himachal Pradesh',
+      type: 'Walk-in Interview',
+      category: 'ITI Jobs',
+      qualification: 'ITI Pass (Any Trade)',
+      trade: 'All ITI Trades Eligible',
+      salary: '₹14,000 – ₹19,000 / month',
+      experience: 'Freshers Can Apply',
+      vacancies: 'Urgent Requirement',
+      ageLimit: '18 to 28 Years',
+      interviewDate: 'Open Walk-in at Bathri Plant',
+      posted: '27 Dec 2026',
+      skills: ['Pharma Manufacturing', 'GMP Compliance', 'Machine Operation', 'ITI Technical'],
+      facilities: 'Oncology & Critical Care Pharma Plant Training, Shift Allowances',
+      description: 'Biozenta Lifescience Pvt. Ltd. is urgently hiring enthusiastic ITI freshers from any trade at its Una, Himachal Pradesh pharmaceutical manufacturing plant.',
+      sourceUrl: 'https://sarkaritantra.in/biozenta-lifescience-pvt-ltd-walk-in-interview-2026/'
     },
     {
-      id: 'emp-6',
-      name: 'Priya Nair',
-      initials: 'PN',
-      title: 'People Operations & HR Partner',
-      category: 'Human Resources',
-      location: 'Seattle, WA (Hybrid)',
-      availability: 'Immediate',
-      experience: '4 years',
-      expectedSalary: '$86k',
-      skills: ['Talent Acquisition', 'HRIS', 'Onboarding', 'Employee Relations'],
-      bio: 'Helps fast-growing startups build structured hiring pipelines, inclusive onboarding, and strong retention programs.',
-      education: 'B.A. Organizational Psychology, UW',
-      highlights: ['Reduced time-to-hire from 48 to 26 days', 'Onboarded 90+ remote employees smoothly']
+      id: 'st-8553',
+      title: 'Maruti Suzuki Virtual Drive 2026 — 3,000 NAPS & NATS Trainees',
+      company: 'Maruti Suzuki India Ltd. (Project)',
+      initials: 'MS',
+      location: 'Manesar, Gurugram, Haryana',
+      state: 'Haryana',
+      type: 'Apprenticeship',
+      category: 'ITI, Diploma & Degree',
+      qualification: 'NAPS: 10th/12th/ITI | NATS: Diploma/Graduate (Male, 18–23 yrs)',
+      trade: 'All Technical & General Streams',
+      salary: 'NAPS: ₹22,000–₹24,500/mo | NATS: ₹25,000–₹26,500/mo (incl. OT)',
+      experience: 'Freshers Eligible',
+      vacancies: '3,000 Openings',
+      ageLimit: '18 to 23 Years (Male)',
+      interviewDate: 'Online Interview: 31 December 2026 (9:30 AM)',
+      posted: '27 Dec 2026',
+      skills: ['Automotive Assembly', 'NAPS Trainee', 'NATS Trainee', 'Quality Control'],
+      facilities: 'Canteen (Lunch, Dinner, 3x Tea & Snacks), Overtime ₹63–₹78/hr',
+      description: 'Mega virtual placement drive for Maruti Suzuki Manesar project with 3,000 openings under NAPS (₹18,000 NTH + OT) and NATS (₹19,614 NTH + OT).',
+      sourceUrl: 'https://sarkaritantra.in/maruti-suzuki-recruitment-2026/'
+    },
+    {
+      id: 'st-8548',
+      title: 'Akasa Clean Energy Recruitment 2026 — EV & Lithium Battery Engineer',
+      company: 'Akasa Clean Energy Pvt. Ltd.',
+      initials: 'AC',
+      location: 'Raipur & Durg, Chhattisgarh',
+      state: 'Chhattisgarh',
+      type: 'Direct Recruitment',
+      category: 'ITI, Diploma & Degree',
+      qualification: 'ITI / Diploma / B.Tech (Electrical, Electronics, Mechanical)',
+      trade: 'Electrical, Electronics, Mechanical (EV 2W & 3W)',
+      salary: '₹18,000 – ₹35,000 / month + Field TA',
+      experience: 'Freshers & Experienced Both Eligible',
+      vacancies: 'Multiple Field Service Roles',
+      ageLimit: '18 to 35 Years (2-Wheeler & Valid DL Mandatory)',
+      interviewDate: 'Apply Immediately',
+      posted: '26 Dec 2026',
+      skills: ['Lithium-Ion Battery', 'BMS Fault Diagnosis', 'EV 2W/3W Servicing', 'Customer Support'],
+      facilities: 'Field Travel Allowance, EV Tech Upskilling, Dealer Support Exposure',
+      description: 'Akasa Clean Energy Pvt. Ltd. is hiring Service Engineers in Raipur and Durg for lithium-ion battery servicing, BMS fault diagnosis, and EV 2W/3W support.',
+      sourceUrl: 'https://sarkaritantra.in/akasa-clean-energy-pvt-ltd-recruitment-2026/'
+    },
+    {
+      id: 'st-8545',
+      title: 'Havells India Limited Recruitment 2026 — Production / Assembly Incharge',
+      company: 'Havells India Limited',
+      initials: 'HI',
+      location: 'Consumer Lighting Plant, Neemrana, Rajasthan',
+      state: 'Rajasthan',
+      type: 'Direct Recruitment',
+      category: 'Diploma & Degree',
+      qualification: 'Diploma / B.Tech in Electrical or Electronics Engineering',
+      trade: 'Electrical & Electronics (Female Candidates Preferred)',
+      salary: '₹32,000 – ₹68,000 / month',
+      experience: '2 to 7 Years in Assembly / Lighting Production',
+      vacancies: 'Engineer / Sr. Engineer / Asst. Manager',
+      ageLimit: '22 to 36 Years',
+      interviewDate: 'Apply Online / CV Shortlisting',
+      posted: '26 Dec 2026',
+      skills: ['Lean Manufacturing', '5S', 'Assembly Line Operations', 'Manpower Handling', 'Quality Control'],
+      facilities: 'Corporate Benefits, Medical Coverage, Canteen & Career Progression',
+      description: 'Havells India Limited is recruiting Production – Assembly/MI Incharge for its Consumer Lighting plant in Neemrana, Rajasthan.',
+      sourceUrl: 'https://sarkaritantra.in/havells-india-limited-recruitment-2026/'
     }
   ];
 
-  function readStore(key, fallback) {
+  const DEFAULT_STATE = {
+    version: 2,
+    lastUpdated: '2026-12-29T08:30:00+05:30',
+    liveSyncSource: 'https://sarkaritantra.in/',
+    jobs: SEED_JOBS,
+    employees: [
+      {
+        id: 'emp-demo-1',
+        name: 'Rohan Deshmukh',
+        initials: 'RD',
+        email: 'rohan.iti@example.in',
+        phone: '+91 98234 51029',
+        passwordHash: hashPassword('rohan.iti@example.in', 'Employee@123'),
+        qualification: 'Diploma',
+        trade: 'Mechanical Engineering',
+        passingYear: '2023',
+        experienceYears: '3 Years',
+        city: 'Pune',
+        state: 'Maharashtra',
+        location: 'Pune, Maharashtra',
+        availability: 'Immediate',
+        expectedSalary: '₹32,000 / month',
+        napsId: 'NATS-MH-2023-8841',
+        title: 'Diploma Mechanical Maintenance & Production Engineer',
+        summary: 'Hands-on mechanical technician & diploma engineer experienced in PLC/VFD basics, preventive plant maintenance, 5S standards, and automotive assembly lines.',
+        skills: ['Mechanical Maintenance', 'AutoCAD', 'PLC Basics', '5S & Kaizen', 'Quality Control', 'CNC'],
+        savedJobIds: ['st-8593', 'st-8561'],
+        status: 'Active',
+        createdAt: '2026-12-20T09:15:00+05:30'
+      },
+      {
+        id: 'emp-demo-2',
+        name: 'Ananya Verma',
+        initials: 'AV',
+        email: 'ananya.elec@example.in',
+        phone: '+91 94251 77812',
+        passwordHash: hashPassword('ananya.elec@example.in', 'Employee@123'),
+        qualification: 'B.E. / B.Tech',
+        trade: 'Electrical & Electronics',
+        passingYear: '2024',
+        experienceYears: '2 Years',
+        city: 'Raipur',
+        state: 'Chhattisgarh',
+        location: 'Raipur, Chhattisgarh',
+        availability: '15 Days Notice',
+        expectedSalary: '₹42,000 / month',
+        napsId: 'NATS-CG-2024-3190',
+        title: 'Electrical Production & EV Systems Engineer',
+        summary: 'B.Tech Electrical graduate specializing in assembly line supervision, BMS diagnostics, switchgear testing, and lean manufacturing operations.',
+        skills: ['Electrical Assembly', 'BMS Fault Diagnosis', 'Lean Manufacturing', '5S', 'Testing'],
+        savedJobIds: ['st-8545', 'st-8583'],
+        status: 'Active',
+        createdAt: '2026-12-22T11:40:00+05:30'
+      },
+      {
+        id: 'emp-demo-3',
+        name: 'Vikash Kumar Yadav',
+        initials: 'VY',
+        email: 'vikash.fitter@example.in',
+        phone: '+91 97942 66104',
+        passwordHash: hashPassword('vikash.fitter@example.in', 'Employee@123'),
+        qualification: 'ITI',
+        trade: 'Fitter',
+        passingYear: '2025',
+        experienceYears: 'Fresher',
+        city: 'Deoria',
+        state: 'Uttar Pradesh',
+        location: 'Deoria, Uttar Pradesh',
+        availability: 'Immediate',
+        expectedSalary: '₹18,000 / month',
+        napsId: 'NAPS-UP-2025-4410',
+        title: 'ITI Fitter & Apprentice Candidate',
+        summary: 'NCVT certified ITI Fitter (86% marks) looking for industrial apprenticeship, tyre plant, or automotive manufacturing opportunities across Gujarat, Haryana, and Maharashtra.',
+        skills: ['ITI Fitter', 'Industrial Safety', 'Blueprint Reading', 'Machine Operation'],
+        savedJobIds: ['st-8578', 'st-8573', 'st-8553'],
+        status: 'Active',
+        createdAt: '2026-12-24T14:20:00+05:30'
+      },
+      {
+        id: 'emp-demo-4',
+        name: 'Sneha Kulkarni',
+        initials: 'SK',
+        email: 'sneha.chem@example.in',
+        phone: '+91 98672 34018',
+        passwordHash: hashPassword('sneha.chem@example.in', 'Employee@123'),
+        qualification: 'B.Sc / M.Sc',
+        trade: 'Chemistry / QA-QC',
+        passingYear: '2022',
+        experienceYears: '4 Years',
+        city: 'Thane',
+        state: 'Maharashtra',
+        location: 'Thane, Maharashtra',
+        availability: 'Immediate',
+        expectedSalary: '₹38,000 / month',
+        napsId: '',
+        title: 'Chemical Plant QA/QC & Process Chemist',
+        summary: 'M.Sc Chemistry specialist with 4 years in speciality chemicals QA/QC testing, titration, HPLC instrumentation, and plant batch documentation.',
+        skills: ['QA/QC Chemistry', 'HPLC', 'Chemical Safety', 'DCS Monitoring', 'ISO Compliance'],
+        savedJobIds: ['st-8583', 'st-8588'],
+        status: 'Active',
+        createdAt: '2026-12-25T16:10:00+05:30'
+      },
+      {
+        id: 'emp-demo-5',
+        name: 'Sandeep Patel',
+        initials: 'SP',
+        email: 'sandeep.civil@example.in',
+        phone: '+91 98981 20544',
+        passwordHash: hashPassword('sandeep.civil@example.in', 'Employee@123'),
+        qualification: 'B.E. / B.Tech',
+        trade: 'Civil Engineering',
+        passingYear: '2020',
+        experienceYears: '6 Years',
+        city: 'Navi Mumbai',
+        state: 'Maharashtra',
+        location: 'Navi Mumbai, Maharashtra',
+        availability: '1 Month Notice',
+        expectedSalary: '₹68,000 / month',
+        napsId: '',
+        title: 'Senior Civil Site Execution & QA/QC Engineer',
+        summary: 'Experienced in large commercial buildings and hyperscale data center concrete execution, BBS verification, structural QA/QC, and contractor supervision.',
+        skills: ['Site Execution', 'Structural QA/QC', 'Data Center Infra', 'AutoCAD Civil', 'MS Project'],
+        savedJobIds: ['st-8569'],
+        status: 'Active',
+        createdAt: '2026-12-26T10:05:00+05:30'
+      },
+      {
+        id: 'emp-demo-6',
+        name: 'Kiran Nair',
+        initials: 'KN',
+        email: 'kiran.inst@example.in',
+        phone: '+91 94471 88923',
+        passwordHash: hashPassword('kiran.inst@example.in', 'Employee@123'),
+        qualification: 'Diploma',
+        trade: 'Instrumentation & Control',
+        passingYear: '2021',
+        experienceYears: '5 Years',
+        city: 'Bharuch',
+        state: 'Gujarat',
+        location: 'Bharuch, Gujarat',
+        availability: 'Immediate',
+        expectedSalary: '₹48,000 / month',
+        napsId: '',
+        title: 'Instrumentation & DCS Operation Executive',
+        summary: '5 years of continuous process chemical plant experience in field transmitters, control valves, Siemens/Honeywell DCS, and hazardous zone calibration.',
+        skills: ['DCS Operation', 'PLC & SCADA', 'Control Valves', 'Instrumentation Calibration'],
+        savedJobIds: ['st-8588', 'st-8593'],
+        status: 'Active',
+        createdAt: '2026-12-27T12:30:00+05:30'
+      }
+    ],
+    employers: [
+      {
+        id: 'org-demo-1',
+        companyName: 'Aarti & Industrial Hiring Desk',
+        initials: 'AI',
+        recruiterName: 'Rajesh Mehta',
+        designation: 'Senior Talent Acquisition Manager',
+        email: 'hr@aarti-hiring.example.in',
+        phone: '+91 98201 44510',
+        passwordHash: hashPassword('hr@aarti-hiring.example.in', 'Employer@123'),
+        industry: 'Manufacturing, Chemicals & Engineering',
+        companySize: '1,000+ Employees',
+        city: 'Bharuch',
+        state: 'Gujarat',
+        location: 'Bharuch, Gujarat & Pan-India Plants',
+        gstin: '24AAACA4589K1Z5',
+        website: 'https://sarkaritantra.in/',
+        verified: true,
+        status: 'Active',
+        shortlistedEmployeeIds: ['emp-demo-1', 'emp-demo-6'],
+        createdAt: '2026-12-18T10:00:00+05:30'
+      },
+      {
+        id: 'org-demo-2',
+        companyName: 'BKT & Automotive Campus Recruiters',
+        initials: 'BK',
+        recruiterName: 'Priya Nair',
+        designation: 'Campus & Apprenticeship Lead',
+        email: 'campus@bkt-hiring.example.in',
+        phone: '+91 98112 77320',
+        passwordHash: hashPassword('campus@bkt-hiring.example.in', 'Employer@123'),
+        industry: 'Automotive, Tyres & EV Manufacturing',
+        companySize: '500–1,000 Employees',
+        city: 'Bhuj',
+        state: 'Gujarat',
+        location: 'Bhuj, Gujarat & Manesar, Haryana',
+        gstin: '24AABCB2941E1Z2',
+        website: 'https://sarkaritantra.in/',
+        verified: true,
+        status: 'Active',
+        shortlistedEmployeeIds: ['emp-demo-3'],
+        createdAt: '2026-12-19T15:30:00+05:30'
+      }
+    ],
+    applications: [
+      {
+        id: 'app-1001',
+        jobId: 'st-8593',
+        jobTitle: 'MRF Walk-in Interview 2027 — Engineer & Supervisor',
+        company: 'MRF Ltd.',
+        location: 'Puducherry & Tamil Nadu Plants',
+        employeeId: 'emp-demo-1',
+        employeeName: 'Rohan Deshmukh',
+        employeeEmail: 'rohan.iti@example.in',
+        employeePhone: '+91 98234 51029',
+        qualification: 'Diploma',
+        trade: 'Mechanical Engineering',
+        experience: '3 Years',
+        passingYear: '2023',
+        coverNote: 'Experienced in plant mechanical maintenance, VFD troubleshooting, and shift production supervision.',
+        appliedDate: '2026-12-28',
+        updatedAt: '2026-12-28T16:10:00+05:30',
+        status: 'Shortlisted',
+        employerRemark: 'Profile shortlisted for the 9 Jan 2027 technical maintenance panel. Bring original diploma & experience letters.',
+        reviewedBy: 'Rajesh Mehta (Aarti & Industrial Hiring Desk)'
+      },
+      {
+        id: 'app-1002',
+        jobId: 'st-8578',
+        jobTitle: 'BKT Tyres Campus Placement 2026 — 300 ITI Posts',
+        company: 'BKT Tyres (Balkrishna Industries Ltd.)',
+        location: 'Bhuj, Gujarat (Campus Drive: Govt. ITI Deoria, UP)',
+        employeeId: 'emp-demo-3',
+        employeeName: 'Vikash Kumar Yadav',
+        employeeEmail: 'vikash.fitter@example.in',
+        employeePhone: '+91 97942 66104',
+        qualification: 'ITI',
+        trade: 'Fitter',
+        experience: 'Fresher',
+        passingYear: '2025',
+        coverNote: 'ITI Fitter pass-out from UP, ready to relocate immediately to Bhuj plant.',
+        appliedDate: '2026-12-28',
+        updatedAt: '2026-12-28T17:45:00+05:30',
+        status: 'Interview Scheduled',
+        employerRemark: 'Report at Govt. ITI College Deoria on 31 Dec 2026 at 11:00 AM with Aadhaar, ITI marksheet & 4 photos.',
+        reviewedBy: 'Priya Nair (BKT & Automotive Campus Recruiters)'
+      },
+      {
+        id: 'app-1003',
+        jobId: 'st-8583',
+        jobTitle: 'Godrej Chemicals Diversity Walk-in Drive 2027 — Associate / JO',
+        company: 'Godrej Industries Ltd. (Chemicals)',
+        location: 'Ambernath, Maharashtra',
+        employeeId: 'emp-demo-4',
+        employeeName: 'Sneha Kulkarni',
+        employeeEmail: 'sneha.chem@example.in',
+        employeePhone: '+91 98672 34018',
+        qualification: 'B.Sc / M.Sc',
+        trade: 'Chemistry / QA-QC',
+        experience: '4 Years',
+        passingYear: '2022',
+        coverNote: 'M.Sc Chemistry candidate with 4 years in QA/QC chemical analysis near Ambernath.',
+        appliedDate: '2026-12-28',
+        updatedAt: '2026-12-29T08:05:00+05:30',
+        status: 'Under Review',
+        employerRemark: 'QA/QC department head reviewing lab experience credentials.',
+        reviewedBy: 'Rajesh Mehta (Aarti & Industrial Hiring Desk)'
+      },
+      {
+        id: 'app-1004',
+        jobId: 'st-8545',
+        jobTitle: 'Havells India Limited Recruitment 2026 — Production / Assembly Incharge',
+        company: 'Havells India Limited',
+        location: 'Consumer Lighting Plant, Neemrana, Rajasthan',
+        employeeId: 'emp-demo-2',
+        employeeName: 'Ananya Verma',
+        employeeEmail: 'ananya.elec@example.in',
+        employeePhone: '+91 94251 77812',
+        qualification: 'B.E. / B.Tech',
+        trade: 'Electrical & Electronics',
+        experience: '2 Years',
+        passingYear: '2024',
+        coverNote: 'B.Tech Electrical graduate with 5S and lighting assembly supervision experience.',
+        appliedDate: '2026-12-27',
+        updatedAt: '2026-12-28T19:00:00+05:30',
+        status: 'Accepted',
+        employerRemark: 'Selected for Production Assembly Engineer role! HR offer letter dispatched via email.',
+        reviewedBy: 'Rajesh Mehta (Aarti & Industrial Hiring Desk)'
+      }
+    ],
+    activityLog: [
+      {
+        id: 'act-1',
+        time: '2026-12-29T08:30:00+05:30',
+        type: 'SYNC',
+        actor: 'GitHub Live Sync',
+        device: 'Auto Sync Engine',
+        message: 'Synced 12 live Indian ITI, Diploma & Degree jobs from sarkaritantra.in'
+      },
+      {
+        id: 'act-2',
+        time: '2026-12-29T08:05:00+05:30',
+        type: 'REVIEW',
+        actor: 'Rajesh Mehta (Employer)',
+        device: 'Windows Desktop',
+        message: 'Marked Sneha Kulkarni as "Under Review" for Godrej Chemicals Diversity Walk-in Drive'
+      },
+      {
+        id: 'act-3',
+        time: '2026-12-28T19:00:00+05:30',
+        type: 'REVIEW',
+        actor: 'Rajesh Mehta (Employer)',
+        device: 'Windows Desktop',
+        message: 'Marked Ananya Verma as "Accepted" for Havells India Limited Recruitment 2026'
+      },
+      {
+        id: 'act-4',
+        time: '2026-12-28T17:45:00+05:30',
+        type: 'APPLY',
+        actor: 'Vikash Kumar Yadav (Employee)',
+        device: 'Android Mobile',
+        message: 'Applied for BKT Tyres Campus Placement 2026 — 300 ITI Posts'
+      }
+    ]
+  };
+
+  let stateCache = null;
+  const listeners = new Set();
+  let channel = null;
+  let sseSource = null;
+  let liveJobSyncInfo = { mode: 'GitHub Live', lastSynced: DEFAULT_STATE.lastUpdated };
+
+  try {
+    if (typeof BroadcastChannel !== 'undefined') {
+      channel = new BroadcastChannel('hirebridge_india_live');
+      channel.onmessage = (ev) => {
+        if (ev.data && ev.data.type === 'STATE_UPDATED') {
+          stateCache = readLocalState();
+          notifyListeners();
+        }
+      };
+    }
+  } catch (e) {}
+
+  window.addEventListener('storage', (ev) => {
+    if (ev.key === STORAGE_KEY) {
+      stateCache = readLocalState();
+      notifyListeners();
+    }
+  });
+
+  function clone(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
+  function getCloudDbUrl() {
     try {
-      const raw = localStorage.getItem(key);
-      return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(fallback));
+      const params = new URLSearchParams(window.location.search);
+      const fromUrl = params.get('cloud');
+      if (fromUrl && /^https:\/\/.+\.firebaseio\.com\/?$/i.test(fromUrl.trim())) {
+        const clean = fromUrl.trim().replace(/\/+$/, '');
+        localStorage.setItem(CLOUD_URL_KEY, clean);
+        return clean;
+      }
+      const saved = localStorage.getItem(CLOUD_URL_KEY);
+      if (saved) return saved.replace(/\/+$/, '');
+    } catch (e) {}
+    const cfg = (window.HIREBRIDGE_CLOUD_CONFIG && window.HIREBRIDGE_CLOUD_CONFIG.firebaseDbUrl) || '';
+    return cfg.trim().replace(/\/+$/, '');
+  }
+
+  function setCloudDbUrl(url) {
+    const clean = String(url || '').trim().replace(/\/+$/, '');
+    try {
+      if (clean) localStorage.setItem(CLOUD_URL_KEY, clean);
+      else localStorage.removeItem(CLOUD_URL_KEY);
+    } catch (e) {}
+    disconnectCloudStream();
+    if (clean) {
+      connectCloudStream();
+      pushStateToCloud(getState());
+    }
+    notifyListeners();
+    updateLiveBadgeUI();
+  }
+
+  function readLocalState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.version === 2) return parsed;
+      }
+    } catch (e) {}
+    return clone(DEFAULT_STATE);
+  }
+
+  function getState() {
+    if (!stateCache) stateCache = readLocalState();
+    return stateCache;
+  }
+
+  function saveState(nextState, skipCloudPush) {
+    nextState.lastUpdated = new Date().toISOString();
+    stateCache = nextState;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
+    } catch (e) {}
+    if (channel) {
+      try { channel.postMessage({ type: 'STATE_UPDATED', ts: nextState.lastUpdated }); } catch (e) {}
+    }
+    if (!skipCloudPush) {
+      pushStateToCloud(nextState);
+    }
+    notifyListeners();
+  }
+
+  async function pushStateToCloud(st) {
+    const dbUrl = getCloudDbUrl();
+    if (!dbUrl) return;
+    try {
+      await fetch(dbUrl + '/hirebridge_india_v2.json', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(st)
+      });
     } catch (e) {
-      return JSON.parse(JSON.stringify(fallback));
+      // Offline or rules restriction; local state stays intact
     }
   }
 
-  function writeStore(key, value) {
-    try {
-      localStorage.setItem(key, JSON.stringify(value));
-    } catch (e) {
-      // Ignore storage quota errors in private mode
+  function disconnectCloudStream() {
+    if (sseSource) {
+      try { sseSource.close(); } catch (e) {}
+      sseSource = null;
     }
+  }
+
+  function connectCloudStream() {
+    const dbUrl = getCloudDbUrl();
+    if (!dbUrl) return;
+    liveJobSyncInfo.mode = 'Live Cloud Sync';
+    updateLiveBadgeUI();
+
+    // Initial pull from Firebase Realtime DB
+    fetch(dbUrl + '/hirebridge_india_v2.json')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((remote) => {
+        if (remote && remote.version === 2) {
+          saveState(remote, true);
+        } else {
+          pushStateToCloud(getState());
+        }
+      })
+      .catch(() => {});
+
+    // Real-time Server-Sent Events stream across all devices
+    if (typeof EventSource !== 'undefined') {
+      try {
+        sseSource = new EventSource(dbUrl + '/hirebridge_india_v2.json');
+        sseSource.addEventListener('put', (e) => {
+          try {
+            const payload = JSON.parse(e.data);
+            if (payload && payload.path === '/' && payload.data && payload.data.version === 2) {
+              saveState(payload.data, true);
+            }
+          } catch (err) {}
+        });
+      } catch (e) {}
+    }
+  }
+
+  // Pull fresh live-jobs.json published by GitHub Pages / GitHub Actions
+  async function syncGitHubLiveJobs(forceNotify) {
+    try {
+      const res = await fetch('data/live-jobs.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return false;
+      const data = await res.json();
+      if (!data || !Array.isArray(data.jobs)) return false;
+
+      const st = getState();
+      const customJobs = (st.jobs || []).filter((j) => !String(j.id).startsWith('st-'));
+      const merged = [...customJobs, ...data.jobs];
+      st.jobs = merged;
+      st.liveSyncSource = data.source || 'https://sarkaritantra.in/';
+      liveJobSyncInfo.lastSynced = data.lastSynced || new Date().toISOString();
+      if (!getCloudDbUrl()) liveJobSyncInfo.mode = 'Live • GitHub';
+      saveState(st, true);
+      updateLiveBadgeUI();
+      if (forceNotify) showToast(`Synced ${data.jobs.length} live Indian jobs from SarkariTantra feed!`);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function notifyListeners() {
+    listeners.forEach((fn) => {
+      try { fn(getState()); } catch (e) {}
+    });
+  }
+
+  function logActivity(type, actor, message) {
+    const st = getState();
+    st.activityLog = st.activityLog || [];
+    st.activityLog.unshift({
+      id: 'act-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+      time: new Date().toISOString(),
+      type,
+      actor,
+      device: getDeviceLabel(),
+      message
+    });
+    if (st.activityLog.length > 100) st.activityLog = st.activityLog.slice(0, 100);
+    saveState(st);
+  }
+
+  // Session Management (separate roles: employee, employer, superuser)
+  function getSession() {
+    try {
+      const raw = localStorage.getItem(SESSION_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function setSession(session) {
+    try {
+      if (session) localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      else localStorage.removeItem(SESSION_KEY);
+    } catch (e) {}
+    notifyListeners();
+  }
+
+  function logout() {
+    const sess = getSession();
+    if (sess) {
+      logActivity('LOGOUT', `${sess.name} (${sess.role})`, `Signed out from ${sess.role} portal`);
+    }
+    setSession(null);
+  }
+
+  function getCurrentEmployee() {
+    const sess = getSession();
+    if (!sess || sess.role !== 'employee') return null;
+    return getState().employees.find((e) => e.id === sess.userId) || null;
+  }
+
+  function getCurrentEmployer() {
+    const sess = getSession();
+    if (!sess || sess.role !== 'employer') return null;
+    return getState().employers.find((e) => e.id === sess.userId) || null;
+  }
+
+  function isSuperuser() {
+    const sess = getSession();
+    return Boolean(sess && sess.role === 'superuser' && sess.verifiedHash === SUPERUSER_HASH);
+  }
+
+  function registerEmployee(data) {
+    const st = getState();
+    const email = data.email.trim().toLowerCase();
+    const phone = data.phone.trim();
+    if (st.employees.some((e) => e.email.toLowerCase() === email)) {
+      return { ok: false, error: 'An employee account with this email already exists.' };
+    }
+    if (st.employers.some((e) => e.email.toLowerCase() === email)) {
+      return { ok: false, error: 'This email is registered as an Employer account. Use a separate email for Employee signup.' };
+    }
+    const initials = data.name.trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase() || 'EM';
+    const newEmp = {
+      id: 'emp-' + Date.now(),
+      name: data.name.trim(),
+      initials,
+      email,
+      phone,
+      passwordHash: hashPassword(email, data.password),
+      qualification: data.qualification,
+      trade: data.trade.trim(),
+      passingYear: data.passingYear || '2026',
+      experienceYears: data.experienceYears || 'Fresher',
+      city: data.city.trim(),
+      state: data.state,
+      location: `${data.city.trim()}, ${data.state}`,
+      availability: data.availability || 'Immediate',
+      expectedSalary: data.expectedSalary || '₹20,000 / month',
+      napsId: (data.napsId || '').trim(),
+      title: data.title || `${data.qualification} — ${data.trade}`,
+      summary: data.summary || `${data.qualification} (${data.trade}) candidate from ${data.city}, ${data.state} seeking technical/industrial roles.`,
+      skills: (data.skills || []).length ? data.skills : [data.qualification, data.trade],
+      savedJobIds: [],
+      status: 'Active',
+      createdAt: new Date().toISOString()
+    };
+    st.employees.unshift(newEmp);
+    saveState(st);
+    setSession({ role: 'employee', userId: newEmp.id, name: newEmp.name, email: newEmp.email, loginAt: new Date().toISOString() });
+    logActivity('SIGNUP', `${newEmp.name} (Employee)`, `Registered new Employee account (${newEmp.qualification} - ${newEmp.trade}, ${newEmp.state})`);
+    return { ok: true, user: newEmp };
+  }
+
+  function loginEmployee(identifier, password) {
+    const idClean = identifier.trim().toLowerCase();
+    const st = getState();
+    const emp = st.employees.find((e) =>
+      e.email.toLowerCase() === idClean || e.phone.replace(/\s+/g, '') === idClean.replace(/\s+/g, '')
+    );
+    if (!emp) {
+      if (st.employers.some((o) => o.email.toLowerCase() === idClean)) {
+        return { ok: false, error: 'This is an Employer account. Please sign in on the Employer Login page.' };
+      }
+      return { ok: false, error: 'No Employee account found with that email or mobile number.' };
+    }
+    if (emp.status === 'Suspended') {
+      return { ok: false, error: 'This Employee account has been suspended by the administrator.' };
+    }
+    if (emp.passwordHash !== hashPassword(emp.email, password)) {
+      return { ok: false, error: 'Incorrect password. Please try again.' };
+    }
+    setSession({ role: 'employee', userId: emp.id, name: emp.name, email: emp.email, loginAt: new Date().toISOString() });
+    logActivity('LOGIN', `${emp.name} (Employee)`, `Logged into Employee Portal`);
+    return { ok: true, user: emp };
+  }
+
+  function registerEmployer(data) {
+    const st = getState();
+    const email = data.email.trim().toLowerCase();
+    if (st.employers.some((e) => e.email.toLowerCase() === email)) {
+      return { ok: false, error: 'An Employer account with this official email already exists.' };
+    }
+    if (st.employees.some((e) => e.email.toLowerCase() === email)) {
+      return { ok: false, error: 'This email is registered as an Employee account. Employers must use a separate work email.' };
+    }
+    const initials = data.companyName.trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase() || 'CO';
+    const newOrg = {
+      id: 'org-' + Date.now(),
+      companyName: data.companyName.trim(),
+      initials,
+      recruiterName: data.recruiterName.trim(),
+      designation: data.designation.trim() || 'HR Manager',
+      email,
+      phone: data.phone.trim(),
+      passwordHash: hashPassword(email, data.password),
+      industry: data.industry,
+      companySize: data.companySize || '100–500 Employees',
+      city: data.city.trim(),
+      state: data.state,
+      location: `${data.city.trim()}, ${data.state}`,
+      gstin: (data.gstin || '').trim().toUpperCase(),
+      website: (data.website || '').trim(),
+      verified: Boolean((data.gstin || '').trim()),
+      status: 'Active',
+      shortlistedEmployeeIds: [],
+      createdAt: new Date().toISOString()
+    };
+    st.employers.unshift(newOrg);
+    saveState(st);
+    setSession({ role: 'employer', userId: newOrg.id, name: newOrg.companyName, recruiter: newOrg.recruiterName, email: newOrg.email, loginAt: new Date().toISOString() });
+    logActivity('SIGNUP', `${newOrg.companyName} (Employer)`, `Registered new Employer account (HR: ${newOrg.recruiterName}, ${newOrg.location})`);
+    return { ok: true, user: newOrg };
+  }
+
+  function loginEmployer(email, password) {
+    const clean = email.trim().toLowerCase();
+    const st = getState();
+    const org = st.employers.find((o) => o.email.toLowerCase() === clean);
+    if (!org) {
+      if (st.employees.some((e) => e.email.toLowerCase() === clean)) {
+        return { ok: false, error: 'This is an Employee account. Please use the Employee Login page.' };
+      }
+      return { ok: false, error: 'No Employer account found for that official email.' };
+    }
+    if (org.status === 'Suspended') {
+      return { ok: false, error: 'This Employer account has been suspended by the administrator.' };
+    }
+    if (org.passwordHash !== hashPassword(org.email, password)) {
+      return { ok: false, error: 'Incorrect Employer password.' };
+    }
+    setSession({ role: 'employer', userId: org.id, name: org.companyName, recruiter: org.recruiterName, email: org.email, loginAt: new Date().toISOString() });
+    logActivity('LOGIN', `${org.companyName} (Employer)`, `Logged into Employer Dashboard (Recruiter: ${org.recruiterName})`);
+    return { ok: true, user: org };
+  }
+
+  function loginSuperuser(suId, passcode) {
+    const computed = sha256(String(suId).trim() + '::' + String(passcode));
+    if (computed !== SUPERUSER_HASH) {
+      return { ok: false, error: 'Invalid Superuser ID or Passcode.' };
+    }
+    setSession({
+      role: 'superuser',
+      userId: 'root-admin',
+      name: 'Superuser Root',
+      email: suId.trim(),
+      verifiedHash: SUPERUSER_HASH,
+      loginAt: new Date().toISOString()
+    });
+    logActivity('ADMIN', 'Superuser Root', 'Authenticated into Hidden Live Operations Console');
+    return { ok: true };
   }
 
   function showToast(message) {
@@ -303,20 +1047,71 @@
     toast.textContent = message;
     toast.classList.add('show');
     clearTimeout(toast._timer);
-    toast._timer = setTimeout(() => toast.classList.remove('show'), 2800);
+    toast._timer = setTimeout(() => toast.classList.remove('show'), 3200);
+  }
+
+  function statusBadgeClass(status) {
+    const map = {
+      'Accepted': 'badge-green',
+      'Offer': 'badge-green',
+      'Shortlisted': 'badge-blue',
+      'Interview Scheduled': 'badge-purple',
+      'Under Review': 'badge-amber',
+      'Reviewing': 'badge-amber',
+      'On Hold': 'badge-saffron',
+      'Rejected': 'badge-red',
+      'Applied': 'badge-gray'
+    };
+    return map[status] || 'badge-gray';
+  }
+
+  function updateLiveBadgeUI() {
+    const el = document.getElementById('hbLiveBadgeText');
+    if (el) {
+      el.textContent = getCloudDbUrl() ? 'LIVE CLOUD' : 'LIVE';
+    }
   }
 
   function renderHeaderFooter(activePage) {
-    const isEmployee = ['employee-profile', 'employee-applications', 'employee-directory'].includes(activePage);
-    const isEmployer = ['employer-dashboard', 'employer-post-job'].includes(activePage);
+    const isEmployeePage = ['employee-profile', 'employee-applications', 'employee-directory', 'employee-auth'].includes(activePage);
+    const isEmployerPage = ['employer-dashboard', 'employer-post-job', 'employer-auth'].includes(activePage);
+    const sess = getSession();
+
+    let authButtonsHtml = `
+      <a href="employee-auth.html" class="btn btn-outline btn-sm">Employee Login</a>
+      <a href="employer-auth.html" class="btn btn-primary btn-sm">Employer Login</a>
+    `;
+
+    if (sess && sess.role === 'employee') {
+      authButtonsHtml = `
+        <a href="employee-profile.html" class="user-pill" title="Employee Account">&#128100; ${sess.name}</a>
+        <button type="button" id="hbLogoutBtn" class="btn btn-outline btn-sm">Logout</button>
+      `;
+    } else if (sess && sess.role === 'employer') {
+      authButtonsHtml = `
+        <a href="employer-dashboard.html" class="user-pill" style="background:var(--accent-light);color:#047857;" title="Employer Account">&#127970; ${sess.name}</a>
+        <button type="button" id="hbLogoutBtn" class="btn btn-outline btn-sm">Logout</button>
+      `;
+    } else if (sess && sess.role === 'superuser') {
+      authButtonsHtml = `
+        <span class="user-pill" style="background:#1e293b;color:#fff;">&#128737; Root Session</span>
+        <button type="button" id="hbLogoutBtn" class="btn btn-outline btn-sm">Logout</button>
+      `;
+    }
 
     const headerHtml = `
       <header class="site-header">
         <div class="container nav-inner">
-          <a href="index.html" class="brand">
-            <span class="brand-mark">HB</span>
-            <span>HireBridge</span>
-          </a>
+          <div class="flex-gap" style="gap:0.65rem;">
+            <a href="index.html" class="brand">
+              <span class="brand-mark">HB</span>
+              <span>HireBridge <small style="font-size:0.72rem;font-weight:700;color:var(--primary);">INDIA</small></span>
+            </a>
+            <span class="live-pill" title="Live job updates enabled">
+              <span class="live-dot"></span>
+              <span id="hbLiveBadgeText">${getCloudDbUrl() ? 'LIVE CLOUD' : 'LIVE'}</span>
+            </span>
+          </div>
 
           <button class="mobile-toggle" id="mobileMenuBtn" aria-label="Toggle Menu">&#9776;</button>
 
@@ -324,37 +1119,45 @@
             <a href="index.html" class="nav-link ${activePage === 'index' ? 'active' : ''}">Jobs</a>
 
             <div class="nav-item">
-              <button type="button" class="dropdown-toggle ${isEmployee ? 'active' : ''}">
+              <button type="button" class="dropdown-toggle ${isEmployeePage ? 'active' : ''}">
                 Employees &#9662;
               </button>
               <div class="dropdown-menu">
+                <a href="employee-auth.html" class="${activePage === 'employee-auth' ? 'active' : ''}">
+                  <strong>Employee Login / Sign Up</strong>
+                  <span class="sub">Separate job seeker credentials</span>
+                </a>
                 <a href="employee-profile.html" class="${activePage === 'employee-profile' ? 'active' : ''}">
                   <strong>My Employee Profile</strong>
-                  <span class="sub">Resume, skills &amp; bio details</span>
+                  <span class="sub">ITI / Diploma / Degree resume</span>
                 </a>
                 <a href="employee-applications.html" class="${activePage === 'employee-applications' ? 'active' : ''}">
                   <strong>My Applications</strong>
-                  <span class="sub">Track applications &amp; saved jobs</span>
+                  <span class="sub">Live status &amp; saved jobs</span>
                 </a>
                 <a href="employee-directory.html" class="${activePage === 'employee-directory' ? 'active' : ''}">
                   <strong>Talent Directory</strong>
-                  <span class="sub">Browse employee profiles</span>
+                  <span class="sub">Browse Indian technical talent</span>
                 </a>
               </div>
             </div>
 
             <div class="nav-item">
-              <button type="button" class="dropdown-toggle ${isEmployer ? 'active' : ''}">
+              <button type="button" class="dropdown-toggle ${isEmployerPage ? 'active' : ''}">
                 Employers &#9662;
               </button>
               <div class="dropdown-menu">
+                <a href="employer-auth.html" class="${activePage === 'employer-auth' ? 'active' : ''}">
+                  <strong>Employer Login / Sign Up</strong>
+                  <span class="sub">Company &amp; HR credentials</span>
+                </a>
                 <a href="employer-dashboard.html" class="${activePage === 'employer-dashboard' ? 'active' : ''}">
                   <strong>Employer Dashboard</strong>
-                  <span class="sub">Company profile &amp; applicants</span>
+                  <span class="sub">Review, accept &amp; reject applicants</span>
                 </a>
                 <a href="employer-post-job.html" class="${activePage === 'employer-post-job' ? 'active' : ''}">
-                  <strong>Post a Job</strong>
-                  <span class="sub">Publish a new opening</span>
+                  <strong>Post a Job / Walk-in</strong>
+                  <span class="sub">Publish campus or direct drive</span>
                 </a>
               </div>
             </div>
@@ -366,8 +1169,7 @@
           </nav>
 
           <div class="nav-actions">
-            <a href="employee-profile.html" class="btn btn-outline btn-sm">My Profile</a>
-            <a href="employer-post-job.html" class="btn btn-primary btn-sm">Post a Job</a>
+            ${authButtonsHtml}
           </div>
         </div>
       </header>
@@ -380,45 +1182,47 @@
             <div>
               <a href="index.html" class="brand" style="color:#fff;margin-bottom:0.75rem;">
                 <span class="brand-mark">HB</span>
-                <span>HireBridge</span>
+                <span>HireBridge India</span>
               </a>
-              <p class="text-sm" style="color:#94a3b8;max-width:300px;">
-                Connecting skilled professionals with verified employers through transparent job listings, rich candidate profiles, and simple hiring tools.
+              <p class="text-sm" style="color:#94a3b8;max-width:310px;">
+                India's live job portal for ITI, Diploma, B.E./B.Tech, B.Sc/M.Sc walk-in interviews, campus placements, NAPS/NATS apprenticeships, and direct hiring. Powered by live updates from SarkariTantra.in.
               </p>
             </div>
 
             <div>
-              <h4 class="footer-heading">For Employees (3 Pages)</h4>
+              <h4 class="footer-heading">For Employees</h4>
               <ul class="footer-links">
+                <li><a href="employee-auth.html">Employee Login &amp; Sign Up</a></li>
                 <li><a href="employee-profile.html">Employee Profile &amp; Resume</a></li>
                 <li><a href="employee-applications.html">Applications &amp; Saved Jobs</a></li>
-                <li><a href="employee-directory.html">Employee Talent Directory</a></li>
+                <li><a href="employee-directory.html">Indian Talent Directory</a></li>
               </ul>
             </div>
 
             <div>
-              <h4 class="footer-heading">For Employers (2 Pages)</h4>
+              <h4 class="footer-heading">For Employers</h4>
               <ul class="footer-links">
-                <li><a href="employer-dashboard.html">Employer Dashboard</a></li>
-                <li><a href="employer-post-job.html">Post a New Job</a></li>
+                <li><a href="employer-auth.html">Employer Login &amp; Sign Up</a></li>
+                <li><a href="employer-dashboard.html">Employer Review Dashboard</a></li>
+                <li><a href="employer-post-job.html">Post Job / Walk-In Drive</a></li>
               </ul>
             </div>
 
             <div>
-              <h4 class="footer-heading">Platform &amp; Support (5 Pages)</h4>
+              <h4 class="footer-heading">Platform &amp; Support</h4>
               <ul class="footer-links">
-                <li><a href="index.html">Home &amp; Job Listings</a></li>
-                <li><a href="about.html">About HireBridge</a></li>
-                <li><a href="pricing.html">Pricing &amp; Plans</a></li>
+                <li><a href="index.html">Live Indian Job Listings</a></li>
+                <li><a href="about.html">About HireBridge India</a></li>
+                <li><a href="pricing.html">Pricing &amp; Plans (₹ INR)</a></li>
                 <li><a href="support.html">Help &amp; Support Center</a></li>
-                <li><a href="resources.html">Career Resources &amp; Policies</a></li>
+                <li><a href="resources.html">Walk-in Checklist &amp; Policies</a></li>
               </ul>
             </div>
           </div>
 
           <div class="footer-bottom">
-            <span>&copy; 2026 HireBridge Job Portal. All rights reserved.</span>
-            <span>10-Page Job Portal &bull; Built for Employees &amp; Employers</span>
+            <span>&copy; 2026 HireBridge India Job Portal. Live listings sourced with reference to SarkariTantra.in.</span>
+            <span>ITI &bull; Diploma &bull; B.E./B.Tech &bull; Apprenticeships</span>
           </div>
         </div>
       </footer>
@@ -432,8 +1236,15 @@
     const mobileBtn = document.getElementById('mobileMenuBtn');
     const navLinks = document.getElementById('mainNavLinks');
     if (mobileBtn && navLinks) {
-      mobileBtn.addEventListener('click', () => {
-        navLinks.classList.toggle('mobile-open');
+      mobileBtn.addEventListener('click', () => navLinks.classList.toggle('mobile-open'));
+    }
+
+    const logoutBtn = document.getElementById('hbLogoutBtn');
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', () => {
+        logout();
+        showToast('Signed out successfully.');
+        setTimeout(() => { window.location.href = 'index.html'; }, 400);
       });
     }
 
@@ -453,70 +1264,231 @@
     });
   }
 
+  // Initialize live sync automatically on page load
+  if (getCloudDbUrl()) {
+    connectCloudStream();
+  }
+  syncGitHubLiveJobs(false);
+  setInterval(() => syncGitHubLiveJobs(false), 30000);
+
   window.HireBridge = {
     renderLayout: renderHeaderFooter,
     showToast,
-    getJobs: () => readStore(STORAGE_KEYS.jobs, DEFAULT_JOBS),
-    saveJobs: (jobs) => writeStore(STORAGE_KEYS.jobs, jobs),
-    getSavedJobIds: () => readStore(STORAGE_KEYS.savedJobs, ['job-104']),
+    statusBadgeClass,
+    onLiveUpdate: (fn) => {
+      listeners.add(fn);
+      return () => listeners.delete(fn);
+    },
+    getState,
+    saveState,
+    getSession,
+    logout,
+    getCurrentEmployee,
+    getCurrentEmployer,
+    isSuperuser,
+    registerEmployee,
+    loginEmployee,
+    registerEmployer,
+    loginEmployer,
+    loginSuperuser,
+    getCloudDbUrl,
+    setCloudDbUrl,
+    syncGitHubLiveJobs,
+    getLiveInfo: () => ({ ...liveJobSyncInfo, cloudUrl: getCloudDbUrl() }),
+    getActivityLog: () => getState().activityLog || [],
+    logActivity,
+
+    // Jobs API
+    getJobs: () => getState().jobs || [],
+    addJob: (job, actorName) => {
+      const st = getState();
+      st.jobs.unshift(job);
+      saveState(st);
+      logActivity('JOB_POST', actorName || job.company, `Published new job: ${job.title} (${job.location})`);
+      return job;
+    },
+    deleteJob: (jobId, actorName) => {
+      const st = getState();
+      const target = st.jobs.find((j) => j.id === jobId);
+      st.jobs = st.jobs.filter((j) => j.id !== jobId);
+      saveState(st);
+      if (target) logActivity('JOB_CLOSE', actorName || 'Employer', `Closed job listing: ${target.title}`);
+    },
+
+    // Saved jobs (per logged-in employee, or fallback to demo-1)
+    getSavedJobIds: () => {
+      const emp = getCurrentEmployee();
+      if (emp) return emp.savedJobIds || [];
+      const fallback = getState().employees[0];
+      return fallback ? (fallback.savedJobIds || []) : [];
+    },
     toggleSaveJob: (jobId) => {
-      const saved = readStore(STORAGE_KEYS.savedJobs, ['job-104']);
-      const idx = saved.indexOf(jobId);
+      const st = getState();
+      const sess = getSession();
+      const emp = (sess && sess.role === 'employee')
+        ? st.employees.find((e) => e.id === sess.userId)
+        : st.employees[0];
+      if (!emp) return false;
+      emp.savedJobIds = emp.savedJobIds || [];
+      const idx = emp.savedJobIds.indexOf(jobId);
       let isSaved;
       if (idx >= 0) {
-        saved.splice(idx, 1);
+        emp.savedJobIds.splice(idx, 1);
         isSaved = false;
       } else {
-        saved.push(jobId);
+        emp.savedJobIds.push(jobId);
         isSaved = true;
       }
-      writeStore(STORAGE_KEYS.savedJobs, saved);
+      saveState(st);
       return isSaved;
     },
-    getApplications: () => readStore(STORAGE_KEYS.applications, DEFAULT_APPLICATIONS),
-    addApplication: (job, coverNote) => {
-      const apps = readStore(STORAGE_KEYS.applications, DEFAULT_APPLICATIONS);
-      if (apps.some((a) => a.jobId === job.id)) {
-        return false;
+
+    // Applications & Employer Decision API
+    getApplications: () => getState().applications || [],
+    getMyApplications: () => {
+      const emp = getCurrentEmployee();
+      const all = getState().applications || [];
+      if (!emp) return all;
+      return all.filter((a) => a.employeeId === emp.id || a.employeeEmail.toLowerCase() === emp.email.toLowerCase());
+    },
+    submitApplication: (job, formDetails) => {
+      const st = getState();
+      const emp = getCurrentEmployee();
+      const applicantEmail = (formDetails.email || (emp && emp.email) || '').trim().toLowerCase();
+      if (st.applications.some((a) => a.jobId === job.id && a.employeeEmail.toLowerCase() === applicantEmail)) {
+        return { ok: false, error: 'You have already applied to this job opening.' };
       }
-      const today = new Date().toISOString().slice(0, 10);
-      apps.unshift({
+      const app = {
         id: 'app-' + Date.now(),
         jobId: job.id,
         jobTitle: job.title,
         company: job.company,
         location: job.location,
-        appliedDate: today,
+        employeeId: emp ? emp.id : 'guest-' + Date.now(),
+        employeeName: formDetails.name.trim(),
+        employeeEmail: applicantEmail,
+        employeePhone: formDetails.phone.trim(),
+        qualification: formDetails.qualification || (emp && emp.qualification) || 'ITI / Diploma',
+        trade: formDetails.trade || (emp && emp.trade) || 'Technical',
+        experience: formDetails.experience || (emp && emp.experienceYears) || 'Fresher',
+        passingYear: formDetails.passingYear || (emp && emp.passingYear) || '2026',
+        coverNote: formDetails.coverNote || 'Applied via HireBridge India portal.',
+        appliedDate: new Date().toISOString().slice(0, 10),
+        updatedAt: new Date().toISOString(),
         status: 'Applied',
-        note: coverNote || 'Application submitted via HireBridge.'
-      });
-      writeStore(STORAGE_KEYS.applications, apps);
+        employerRemark: 'Application received. Waiting for employer screening.',
+        reviewedBy: ''
+      };
+      st.applications.unshift(app);
+      saveState(st);
+      logActivity('APPLY', `${app.employeeName} (Employee)`, `Applied for "${job.title}" at ${job.company}`);
+      return { ok: true, application: app };
+    },
+    updateApplicationStatus: (appId, newStatus, remark, reviewerName) => {
+      const st = getState();
+      const app = st.applications.find((a) => a.id === appId);
+      if (!app) return false;
+      app.status = newStatus;
+      if (remark !== undefined && remark !== null && remark.trim() !== '') {
+        app.employerRemark = remark.trim();
+      } else if (!app.employerRemark) {
+        app.employerRemark = `Status updated to ${newStatus}.`;
+      }
+      app.reviewedBy = reviewerName || 'Employer Desk';
+      app.updatedAt = new Date().toISOString();
+      saveState(st);
+      logActivity('REVIEW', reviewerName || 'Employer', `Set ${app.employeeName}'s application for "${app.jobTitle}" to "${newStatus}"`);
       return true;
     },
     withdrawApplication: (appId) => {
-      const apps = readStore(STORAGE_KEYS.applications, DEFAULT_APPLICATIONS).filter((a) => a.id !== appId);
-      writeStore(STORAGE_KEYS.applications, apps);
-      return apps;
+      const st = getState();
+      const target = st.applications.find((a) => a.id === appId);
+      st.applications = st.applications.filter((a) => a.id !== appId);
+      saveState(st);
+      if (target) {
+        logActivity('WITHDRAW', `${target.employeeName} (Employee)`, `Withdrew application for "${target.jobTitle}"`);
+      }
     },
-    getProfile: () => readStore(STORAGE_KEYS.profile, DEFAULT_PROFILE),
-    saveProfile: (profile) => writeStore(STORAGE_KEYS.profile, profile),
-    getEmployerApplicants: () => readStore(STORAGE_KEYS.applicants, DEFAULT_EMPLOYER_APPLICANTS),
-    saveEmployerApplicants: (list) => writeStore(STORAGE_KEYS.applicants, list),
-    getTalentDirectory: () => TALENT_DIRECTORY,
-    getShortlistedTalent: () => readStore(STORAGE_KEYS.shortlisted, ['emp-1']),
+
+    // Employee Profile & Talent Directory
+    getEmployees: () => getState().employees || [],
+    updateEmployeeProfile: (empId, updates) => {
+      const st = getState();
+      const emp = st.employees.find((e) => e.id === empId);
+      if (!emp) return null;
+      Object.assign(emp, updates);
+      emp.initials = emp.name.split(/\s+/).filter(Boolean).map((w) => w[0]).slice(0, 2).join('').toUpperCase() || 'EM';
+      emp.location = emp.city && emp.state ? `${emp.city}, ${emp.state}` : (emp.location || '');
+      saveState(st);
+      const sess = getSession();
+      if (sess && sess.role === 'employee' && sess.userId === emp.id) {
+        sess.name = emp.name;
+        setSession(sess);
+      }
+      logActivity('PROFILE', `${emp.name} (Employee)`, 'Updated employee resume profile & skills');
+      return emp;
+    },
+    getEmployers: () => getState().employers || [],
+    getShortlistedTalent: () => {
+      const org = getCurrentEmployer() || getState().employers[0];
+      return org ? (org.shortlistedEmployeeIds || []) : [];
+    },
     toggleShortlistTalent: (empId) => {
-      const list = readStore(STORAGE_KEYS.shortlisted, ['emp-1']);
-      const idx = list.indexOf(empId);
+      const st = getState();
+      const sess = getSession();
+      const org = (sess && sess.role === 'employer')
+        ? st.employers.find((o) => o.id === sess.userId)
+        : st.employers[0];
+      if (!org) return false;
+      org.shortlistedEmployeeIds = org.shortlistedEmployeeIds || [];
+      const idx = org.shortlistedEmployeeIds.indexOf(empId);
       let added;
       if (idx >= 0) {
-        list.splice(idx, 1);
+        org.shortlistedEmployeeIds.splice(idx, 1);
         added = false;
       } else {
-        list.push(empId);
+        org.shortlistedEmployeeIds.push(empId);
         added = true;
       }
-      writeStore(STORAGE_KEYS.shortlisted, list);
+      saveState(st);
+      const emp = st.employees.find((e) => e.id === empId);
+      if (emp) {
+        logActivity('SHORTLIST', org.companyName, `${added ? 'Shortlisted' : 'Removed shortlist for'} candidate ${emp.name}`);
+      }
       return added;
+    },
+
+    // Superuser Admin Management Controls
+    setAccountStatus: (role, id, status) => {
+      const st = getState();
+      const list = role === 'employer' ? st.employers : st.employees;
+      const item = list.find((x) => x.id === id);
+      if (!item) return;
+      item.status = status;
+      saveState(st);
+      logActivity('ADMIN', 'Superuser Root', `Set ${role} "${item.companyName || item.name}" account status to ${status}`);
+    },
+    verifyEmployer: (id, verified) => {
+      const st = getState();
+      const org = st.employers.find((o) => o.id === id);
+      if (!org) return;
+      org.verified = verified;
+      saveState(st);
+      logActivity('ADMIN', 'Superuser Root', `${verified ? 'Verified' : 'Unverified'} employer "${org.companyName}"`);
+    },
+    deleteAccount: (role, id) => {
+      const st = getState();
+      if (role === 'employer') {
+        const org = st.employers.find((o) => o.id === id);
+        st.employers = st.employers.filter((o) => o.id !== id);
+        saveState(st);
+        if (org) logActivity('ADMIN', 'Superuser Root', `Deleted employer account "${org.companyName}"`);
+      } else {
+        const emp = st.employees.find((e) => e.id === id);
+        st.employees = st.employees.filter((e) => e.id !== id);
+        saveState(st);
+        if (emp) logActivity('ADMIN', 'Superuser Root', `Deleted employee account "${emp.name}"`);
+      }
     }
   };
 })();

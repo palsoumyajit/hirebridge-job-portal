@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Employee Profile &amp; Resume — HireBridge Job Portal</title>
+  <title>My Employee Profile &amp; Resume — HireBridge India</title>
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
@@ -14,11 +14,11 @@
       <div class="container flex-between">
         <div>
           <span class="eyebrow">Employee Portal &bull; Page 1 of 3</span>
-          <h1>My Employee Profile &amp; Resume</h1>
-          <p>Keep your professional details, skills, work history, and availability up to date for employers.</p>
+          <h1>My Employee Profile &amp; Technical Resume</h1>
+          <p>Maintain your ITI / Diploma / Degree qualifications, trade, NAPS/NATS ID, and skills for Indian employers.</p>
         </div>
         <div class="flex-gap">
-          <button type="button" id="toggleEditBtn" class="btn btn-primary">Edit Profile Details</button>
+          <button type="button" id="toggleEditBtn" class="btn btn-primary">Edit Profile</button>
           <a href="employee-applications.html" class="btn btn-outline" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.25);">My Applications &rarr;</a>
         </div>
       </div>
@@ -26,53 +26,53 @@
 
     <section class="section">
       <div class="container">
+        <div id="empLoginBanner" class="alert alert-info flex-between" style="display:none;">
+          <span>You are viewing a sample Indian employee profile. Sign in or create your own separate Employee account to save changes and track your personal applications.</span>
+          <a href="employee-auth.html" class="btn btn-primary btn-sm">Employee Login / Sign Up</a>
+        </div>
+
         <div class="layout-sidebar">
-          <!-- Left Sidebar: Summary Card -->
+          <!-- Sidebar -->
           <aside class="grid" style="gap:1.25rem;">
             <div class="card text-center">
-              <div class="avatar-lg" id="profInitials" style="margin:0 auto 0.9rem;">AS</div>
-              <h2 id="profName">Aarav Sharma</h2>
-              <p class="text-muted text-sm" id="profTitle">Full-Stack Web Developer</p>
-              <div class="mt-1">
-                <span class="badge badge-green" id="profAvailability">Available in 2 Weeks</span>
+              <div class="avatar-lg" id="profInitials" style="margin:0 auto 0.9rem;">RD</div>
+              <h2 id="profName">Loading...</h2>
+              <p class="text-muted text-sm" id="profTitle"></p>
+              <div class="mt-1 flex-gap" style="justify-content:center;">
+                <span class="badge badge-green" id="profAvailability"></span>
+                <span class="badge badge-blue" id="profQualBadge"></span>
               </div>
 
               <div style="text-align:left;border-top:1px solid var(--border);margin-top:1.2rem;padding-top:1rem;font-size:0.9rem;" class="grid">
+                <div><strong>Trade / Branch:</strong> <span class="text-muted" id="profTrade"></span></div>
+                <div><strong>Passing Year:</strong> <span class="text-muted" id="profPassYear"></span></div>
                 <div><strong>Location:</strong> <span class="text-muted" id="profLocation"></span></div>
                 <div><strong>Email:</strong> <span class="text-muted" id="profEmail"></span></div>
-                <div><strong>Phone:</strong> <span class="text-muted" id="profPhone"></span></div>
+                <div><strong>Mobile:</strong> <span class="text-muted" id="profPhone"></span></div>
                 <div><strong>Experience:</strong> <span class="text-muted" id="profExp"></span></div>
                 <div><strong>Expected Salary:</strong> <span class="text-muted" id="profSalary"></span></div>
+                <div><strong>NAPS / NATS ID:</strong> <span class="text-muted" id="profNaps"></span></div>
               </div>
             </div>
 
             <div class="card">
-              <h3 class="mb-1">Profile Strength</h3>
+              <h3 class="mb-1">Profile Readiness</h3>
               <div style="background:#e2e8f0;height:10px;border-radius:999px;overflow:hidden;margin:0.6rem 0;">
-                <div style="width:92%;height:100%;background:var(--accent);"></div>
+                <div style="width:94%;height:100%;background:var(--accent);"></div>
               </div>
-              <p class="text-sm text-muted"><strong>92% Complete</strong> &mdash; Your profile appears in employer searches and the Talent Directory.</p>
-              <div class="mt-2 flex-gap">
-                <a href="employee-directory.html" class="btn btn-soft btn-sm" style="width:100%;">View Talent Directory</a>
+              <p class="text-sm text-muted"><strong>94% Complete</strong> &mdash; Visible to verified Indian plant HR teams in the Talent Directory.</p>
+              <div class="mt-2 grid" style="gap:0.5rem;">
+                <a href="employee-directory.html" class="btn btn-soft btn-sm">View in Talent Directory</a>
+                <a href="resources.html" class="btn btn-outline btn-sm">Walk-in Document Checklist</a>
               </div>
-            </div>
-
-            <div class="card">
-              <h3 class="mb-1">Links &amp; Portfolio</h3>
-              <ul class="footer-links" style="color:var(--primary);">
-                <li><a href="#work-history">&#128196; Resume Summary (Verified)</a></li>
-                <li><a href="employee-applications.html">&#128203; Active Job Applications</a></li>
-                <li><a href="resources.html">&#128214; Resume Optimization Guide</a></li>
-              </ul>
             </div>
           </aside>
 
-          <!-- Main Content -->
+          <!-- Main Profile Details -->
           <div class="grid" style="gap:1.25rem;">
-            <!-- Interactive Edit Form (hidden until toggled) -->
             <div class="card" id="editProfileCard" style="display:none;border:2px solid var(--primary);">
               <div class="flex-between mb-2">
-                <h3>Edit Employee Details</h3>
+                <h3>Edit Employee Profile Details</h3>
                 <button type="button" class="btn btn-outline btn-sm" id="cancelEditBtn">Close</button>
               </div>
               <form id="editProfileForm">
@@ -82,43 +82,66 @@
                     <input type="text" id="inpName" class="form-control" required />
                   </div>
                   <div class="form-group">
-                    <label class="form-label" for="inpTitle">Headline / Role Title</label>
+                    <label class="form-label" for="inpTitle">Profile Headline</label>
                     <input type="text" id="inpTitle" class="form-control" required />
                   </div>
                 </div>
                 <div class="form-row">
                   <div class="form-group">
-                    <label class="form-label" for="inpLocation">Location</label>
-                    <input type="text" id="inpLocation" class="form-control" required />
+                    <label class="form-label" for="inpQual">Qualification</label>
+                    <select id="inpQual" class="form-control">
+                      <option>ITI</option><option>Diploma</option><option>B.E. / B.Tech</option>
+                      <option>B.Sc / M.Sc</option><option>10th / 12th Pass</option><option>Graduate / Other</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="inpTrade">Trade / Branch</label>
+                    <input type="text" id="inpTrade" class="form-control" required />
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="inpCity">City</label>
+                    <input type="text" id="inpCity" class="form-control" required />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="inpState">State</label>
+                    <input type="text" id="inpState" class="form-control" required />
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="inpPhone">Mobile Number (+91)</label>
+                    <input type="text" id="inpPhone" class="form-control" />
                   </div>
                   <div class="form-group">
                     <label class="form-label" for="inpAvailability">Availability</label>
                     <select id="inpAvailability" class="form-control">
                       <option>Immediate</option>
-                      <option>Available in 2 Weeks</option>
+                      <option>15 Days Notice</option>
                       <option>1 Month Notice</option>
-                      <option>Open to Offers</option>
+                      <option>Open to Walk-ins</option>
                     </select>
                   </div>
                 </div>
                 <div class="form-row">
                   <div class="form-group">
-                    <label class="form-label" for="inpEmail">Email</label>
-                    <input type="email" id="inpEmail" class="form-control" required />
+                    <label class="form-label" for="inpExp">Experience</label>
+                    <input type="text" id="inpExp" class="form-control" />
                   </div>
                   <div class="form-group">
-                    <label class="form-label" for="inpPhone">Phone</label>
-                    <input type="text" id="inpPhone" class="form-control" />
+                    <label class="form-label" for="inpSalary">Expected Monthly Salary (₹)</label>
+                    <input type="text" id="inpSalary" class="form-control" />
                   </div>
                 </div>
                 <div class="form-row">
                   <div class="form-group">
-                    <label class="form-label" for="inpExp">Total Experience</label>
-                    <input type="text" id="inpExp" class="form-control" />
+                    <label class="form-label" for="inpPassYear">Passing Year</label>
+                    <input type="text" id="inpPassYear" class="form-control" />
                   </div>
                   <div class="form-group">
-                    <label class="form-label" for="inpSalary">Expected Compensation</label>
-                    <input type="text" id="inpSalary" class="form-control" />
+                    <label class="form-label" for="inpNaps">NAPS / NATS Registration ID</label>
+                    <input type="text" id="inpNaps" class="form-control" placeholder="Optional" />
                   </div>
                 </div>
                 <div class="form-group">
@@ -126,70 +149,39 @@
                   <input type="text" id="inpSkills" class="form-control" />
                 </div>
                 <div class="form-group">
-                  <label class="form-label" for="inpSummary">Professional Summary</label>
+                  <label class="form-label" for="inpSummary">Career Summary</label>
                   <textarea id="inpSummary" class="form-control"></textarea>
                 </div>
-                <button type="submit" class="btn btn-primary">Save Profile Changes</button>
+                <button type="submit" class="btn btn-primary">Save Live Profile Updates</button>
               </form>
             </div>
 
-            <!-- About Summary -->
             <div class="card">
-              <h3 class="mb-1">Professional Summary</h3>
+              <h3 class="mb-1">Career Summary</h3>
               <p class="text-muted" id="profSummary"></p>
             </div>
 
-            <!-- Skills -->
             <div class="card">
               <div class="flex-between mb-2">
-                <h3>Core Skills &amp; Technologies</h3>
-                <span class="badge badge-blue" id="skillsCountBadge">8 Skills</span>
+                <h3>Technical Skills &amp; Certifications</h3>
+                <span class="badge badge-blue" id="skillsCountBadge">0 Skills</span>
               </div>
               <div class="tags" id="profSkillsList"></div>
             </div>
 
-            <!-- Work Experience -->
-            <div class="card" id="work-history">
-              <h3 class="mb-2">Work Experience</h3>
-              <div class="timeline">
-                <div class="timeline-item">
-                  <div class="flex-between">
-                    <strong>Senior Frontend Developer &mdash; CloudPulse Systems</strong>
-                    <span class="badge badge-gray">2023 &ndash; Present</span>
-                  </div>
-                  <p class="text-sm text-light mb-1">Austin, TX (Hybrid)</p>
-                  <p class="text-sm text-muted">
-                    Architected a reusable component library adopted across 5 customer apps, improved page performance scores by 42%, and partnered with UX designers to ship analytics dashboards.
-                  </p>
-                </div>
-
-                <div class="timeline-item">
-                  <div class="flex-between">
-                    <strong>Web Application Developer &mdash; Verve Digital Studio</strong>
-                    <span class="badge badge-gray">2021 &ndash; 2023</span>
-                  </div>
-                  <p class="text-sm text-light mb-1">Remote</p>
-                  <p class="text-sm text-muted">
-                    Developed full-stack React and Node.js portals for fintech and healthcare clients, integrating REST APIs, role-based access controls, and automated end-to-end test suites.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <!-- Education & Certifications -->
             <div class="grid grid-2">
               <div class="card">
-                <h3 class="mb-1">Education</h3>
-                <strong>B.S. in Computer Science</strong>
-                <p class="text-sm text-muted">University of Texas at Austin &bull; 2017 &ndash; 2021</p>
-                <p class="text-sm text-light mt-1">Focus in Software Engineering &amp; Human-Computer Interaction.</p>
+                <h3 class="mb-1">Education &amp; Trade Record</h3>
+                <strong id="eduHeading"></strong>
+                <p class="text-sm text-muted" id="eduSub"></p>
+                <p class="text-sm text-light mt-1">Eligible for verified campus placements, walk-in drives, and direct technical recruitments.</p>
               </div>
               <div class="card">
-                <h3 class="mb-1">Certifications</h3>
+                <h3 class="mb-1">Walk-in Readiness Checklist</h3>
                 <ul class="feature-list" style="margin:0.5rem 0 0;">
-                  <li>&#10003; AWS Certified Cloud Practitioner (2025)</li>
-                  <li>&#10003; Meta Frontend Developer Professional Certificate</li>
-                  <li>&#10003; W3C Web Accessibility Fundamentals</li>
+                  <li>&#10003; Aadhaar &amp; PAN Card Ready</li>
+                  <li>&#10003; 10th / 12th &amp; Technical Marksheets</li>
+                  <li>&#10003; Bank Passbook &amp; 4 Passport Photos</li>
                 </ul>
               </div>
             </div>
@@ -200,73 +192,102 @@
   </main>
 
   <div id="site-footer"></div>
+  <script src="js/cloud-config.js"></script>
   <script src="js/app.js"></script>
   <script>
     HireBridge.renderLayout('employee-profile');
-
     const editCard = document.getElementById('editProfileCard');
 
+    function getActiveProfile() {
+      return HireBridge.getCurrentEmployee() || HireBridge.getEmployees()[0];
+    }
+
     function renderProfile() {
-      const p = HireBridge.getProfile();
-      const initials = p.name.split(' ').filter(Boolean).map((n) => n[0]).slice(0, 2).join('').toUpperCase() || 'EP';
-      document.getElementById('profInitials').textContent = initials;
+      const loggedIn = HireBridge.getCurrentEmployee();
+      document.getElementById('empLoginBanner').style.display = loggedIn ? 'none' : 'flex';
+      const p = getActiveProfile();
+      if (!p) return;
+
+      document.getElementById('profInitials').textContent = p.initials || 'EM';
       document.getElementById('profName').textContent = p.name;
-      document.getElementById('profTitle').textContent = p.title;
-      document.getElementById('profAvailability').textContent = p.availability;
+      document.getElementById('profTitle').textContent = p.title || `${p.qualification} — ${p.trade}`;
+      document.getElementById('profAvailability').textContent = p.availability || 'Immediate';
+      document.getElementById('profQualBadge').textContent = p.qualification;
+      document.getElementById('profTrade').textContent = p.trade;
+      document.getElementById('profPassYear').textContent = p.passingYear || '—';
       document.getElementById('profLocation').textContent = p.location;
       document.getElementById('profEmail').textContent = p.email;
       document.getElementById('profPhone').textContent = p.phone;
       document.getElementById('profExp').textContent = p.experienceYears;
       document.getElementById('profSalary').textContent = p.expectedSalary;
+      document.getElementById('profNaps').textContent = p.napsId || 'Not Linked';
       document.getElementById('profSummary').textContent = p.summary;
 
-      document.getElementById('skillsCountBadge').textContent = `${p.skills.length} Skills`;
-      document.getElementById('profSkillsList').innerHTML = p.skills
+      document.getElementById('eduHeading').textContent = `${p.qualification} in ${p.trade}`;
+      document.getElementById('eduSub').textContent = `Batch of ${p.passingYear || '2025'} • ${p.location}`;
+
+      const skills = p.skills || [];
+      document.getElementById('skillsCountBadge').textContent = `${skills.length} Skills`;
+      document.getElementById('profSkillsList').innerHTML = skills
         .map((s) => `<span class="tag" style="background:var(--primary-light);color:var(--primary);">${s}</span>`)
         .join('');
 
       document.getElementById('inpName').value = p.name;
-      document.getElementById('inpTitle').value = p.title;
-      document.getElementById('inpLocation').value = p.location;
-      document.getElementById('inpAvailability').value = p.availability;
-      document.getElementById('inpEmail').value = p.email;
+      document.getElementById('inpTitle').value = p.title || '';
+      document.getElementById('inpQual').value = p.qualification;
+      document.getElementById('inpTrade').value = p.trade;
+      document.getElementById('inpCity').value = p.city || '';
+      document.getElementById('inpState').value = p.state || '';
       document.getElementById('inpPhone').value = p.phone;
+      document.getElementById('inpAvailability').value = p.availability || 'Immediate';
       document.getElementById('inpExp').value = p.experienceYears;
       document.getElementById('inpSalary').value = p.expectedSalary;
-      document.getElementById('inpSkills').value = p.skills.join(', ');
+      document.getElementById('inpPassYear').value = p.passingYear || '';
+      document.getElementById('inpNaps').value = p.napsId || '';
+      document.getElementById('inpSkills').value = skills.join(', ');
       document.getElementById('inpSummary').value = p.summary;
     }
 
     document.getElementById('toggleEditBtn').addEventListener('click', () => {
-      const isHidden = editCard.style.display === 'none';
-      editCard.style.display = isHidden ? 'block' : 'none';
-      if (isHidden) editCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (!HireBridge.getCurrentEmployee()) {
+        HireBridge.showToast('Please sign in as an Employee to edit your own profile.');
+        setTimeout(() => { window.location.href = 'employee-auth.html'; }, 700);
+        return;
+      }
+      const hidden = editCard.style.display === 'none';
+      editCard.style.display = hidden ? 'block' : 'none';
+      if (hidden) editCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
 
-    document.getElementById('cancelEditBtn').addEventListener('click', () => {
-      editCard.style.display = 'none';
-    });
+    document.getElementById('cancelEditBtn').addEventListener('click', () => { editCard.style.display = 'none'; });
 
     document.getElementById('editProfileForm').addEventListener('submit', (e) => {
       e.preventDefault();
-      const updated = {
+      const emp = HireBridge.getCurrentEmployee();
+      if (!emp) return;
+      HireBridge.updateEmployeeProfile(emp.id, {
         name: document.getElementById('inpName').value.trim(),
         title: document.getElementById('inpTitle').value.trim(),
-        location: document.getElementById('inpLocation').value.trim(),
-        availability: document.getElementById('inpAvailability').value,
-        email: document.getElementById('inpEmail').value.trim(),
+        qualification: document.getElementById('inpQual').value,
+        trade: document.getElementById('inpTrade').value.trim(),
+        city: document.getElementById('inpCity').value.trim(),
+        state: document.getElementById('inpState').value.trim(),
         phone: document.getElementById('inpPhone').value.trim(),
+        availability: document.getElementById('inpAvailability').value,
         experienceYears: document.getElementById('inpExp').value.trim(),
         expectedSalary: document.getElementById('inpSalary').value.trim(),
+        passingYear: document.getElementById('inpPassYear').value.trim(),
+        napsId: document.getElementById('inpNaps').value.trim(),
         skills: document.getElementById('inpSkills').value.split(',').map((s) => s.trim()).filter(Boolean),
         summary: document.getElementById('inpSummary').value.trim()
-      };
-      HireBridge.saveProfile(updated);
+      });
       editCard.style.display = 'none';
+      HireBridge.renderLayout('employee-profile');
       renderProfile();
-      HireBridge.showToast('Employee profile updated and saved!');
+      HireBridge.showToast('Employee profile updated live!');
     });
 
+    HireBridge.onLiveUpdate(renderProfile);
     renderProfile();
   </script>
 </body>

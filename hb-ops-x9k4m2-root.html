@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Restricted Operations Console</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    .su-bar {
+      background: #020617;
+      color: #f8fafc;
+      border-bottom: 1px solid #1e293b;
+      padding: 0.9rem 0;
+    }
+    .su-login-wrap {
+      max-width: 440px;
+      margin: 4.5rem auto;
+    }
+  </style>
+</head>
+<body>
+  <header class="su-bar">
+    <div class="container flex-between">
+      <div class="flex-gap">
+        <span class="brand-mark" style="background:linear-gradient(135deg,#dc2626,#7c3aed);">SU</span>
+        <div>
+          <strong>HireBridge Root Command Center</strong>
+          <div style="font-size:0.75rem;color:#94a3b8;">Hidden Superuser Console &bull; Unlisted Route</div>
+        </div>
+      </div>
+      <div class="flex-gap">
+        <span class="live-pill" style="background:#052e16;color:#4ade80;border-color:#166534;">
+          <span class="live-dot"></span>
+          <span id="suSyncBadge">LIVE MONITOR</span>
+        </span>
+        <a href="index.html" class="btn btn-outline btn-sm" style="background:transparent;color:#cbd5e1;border-color:#334155;">Open Public Site</a>
+        <button type="button" id="suLogoutBtn" class="btn btn-danger-outline btn-sm" style="display:none;">Lock Console</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Superuser Login Gate -->
+    <section id="suLoginView" class="container">
+      <div class="card su-login-wrap">
+        <span class="badge badge-red mb-1">Restricted Access</span>
+        <h2 class="mb-1">Superuser Authentication</h2>
+        <p class="text-sm text-muted mb-2">Enter your private Superuser ID and Root Passcode to access live telemetry and full platform authority.</p>
+
+        <div id="suLoginErr" class="alert" style="display:none;background:var(--danger-light);color:#b91c1c;border:1px solid #fecaca;"></div>
+
+        <form id="suLoginForm">
+          <div class="form-group">
+            <label class="form-label" for="suId">Superuser ID</label>
+            <input type="text" id="suId" class="form-control" autocomplete="username" placeholder="Enter Superuser ID" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="suPass">Root Passcode</label>
+            <input type="password" id="suPass" class="form-control" autocomplete="current-password" placeholder="Enter Root Passcode" required />
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg" style="width:100%;background:#0f172a;">Unlock Root Console</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Authenticated Superuser Live Dashboard -->
+    <section id="suDashboardView" class="section" style="display:none;">
+      <div class="container">
+        <div class="flex-between mb-2">
+          <div>
+            <h1 class="section-title">Live Operations Monitor</h1>
+            <p class="text-sm text-muted" id="suLastClock">Auto-updating in real time across devices &amp; tabs.</p>
+          </div>
+          <div class="flex-gap">
+            <button type="button" id="suSyncJobsBtn" class="btn btn-soft btn-sm">&#8635; Pull Latest SarkariTantra Feed</button>
+            <a href="employer-post-job.html" class="btn btn-primary btn-sm">+ Post New Job</a>
+          </div>
+        </div>
+
+        <!-- Live KPIs -->
+        <div class="stats-grid mb-3">
+          <div class="stat-card">
+            <div class="stat-value" id="suJobsCount">0</div>
+            <div class="stat-label">Live Indian Jobs</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="suAppsCount">0</div>
+            <div class="stat-label">Total Applications</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="suEmpCount">0</div>
+            <div class="stat-label">Registered Employees</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="suOrgCount">0</div>
+            <div class="stat-label">Registered Employers</div>
+          </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="tabs" id="suTabs">
+          <button type="button" class="tab-btn active" data-pane="activity">Live Activity Feed</button>
+          <button type="button" class="tab-btn" data-pane="applications">All Applications (Override)</button>
+          <button type="button" class="tab-btn" data-pane="employees">Employee Accounts</button>
+          <button type="button" class="tab-btn" data-pane="employers">Employer Accounts</button>
+          <button type="button" class="tab-btn" data-pane="jobs">Manage Live Jobs</button>
+          <button type="button" class="tab-btn" data-pane="cloud">Cross-Device Cloud Sync</button>
+        </div>
+
+        <!-- Pane 1: Live Activity Stream -->
+        <div id="pane-activity" class="su-pane card">
+          <div class="flex-between mb-2">
+            <h3>Real-Time Event Stream</h3>
+            <span class="badge badge-green" id="suEventsCount">0 Events</span>
+          </div>
+          <div id="suActivityList"></div>
+        </div>
+
+        <!-- Pane 2: All Applications -->
+        <div id="pane-applications" class="su-pane" style="display:none;">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Candidate &amp; Qualification</th>
+                  <th>Job &amp; Company</th>
+                  <th>Status</th>
+                  <th>Superuser Override Action</th>
+                </tr>
+              </thead>
+              <tbody id="suAppsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Pane 3: Employees -->
+        <div id="pane-employees" class="su-pane" style="display:none;">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Employee</th>
+                  <th>Email &amp; Mobile</th>
+                  <th>Qualification &amp; State</th>
+                  <th>Status</th>
+                  <th>Controls</th>
+                </tr>
+              </thead>
+              <tbody id="suEmpBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Pane 4: Employers -->
+        <div id="pane-employers" class="su-pane" style="display:none;">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Company &amp; Recruiter</th>
+                  <th>Work Email &amp; Mobile</th>
+                  <th>Location &amp; GSTIN</th>
+                  <th>Verification / Status</th>
+                  <th>Controls</th>
+                </tr>
+              </thead>
+              <tbody id="suOrgBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Pane 5: Jobs -->
+        <div id="pane-jobs" class="su-pane" style="display:none;">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Job Title</th>
+                  <th>Company</th>
+                  <th>Type &amp; Location</th>
+                  <th>Salary (₹)</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="suJobsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Pane 6: Cross-Device Live Cloud Sync -->
+        <div id="pane-cloud" class="su-pane grid grid-2" style="display:none;">
+          <div class="card">
+            <span class="badge badge-green mb-1">Active Automatically</span>
+            <h3 class="mb-1">1. GitHub Auto-Live Job Sync</h3>
+            <p class="text-sm text-muted mb-2">
+              Your GitHub Actions workflow (<code>.github/workflows/sync-jobs.yml</code>) automatically fetches fresh Indian ITI, Diploma &amp; Degree listings from <strong>sarkaritantra.in</strong> every 6 hours into <code>data/live-jobs.json</code> and updates all devices automatically.
+            </p>
+            <button type="button" id="suManualJobSyncBtn" class="btn btn-soft btn-sm">Sync data/live-jobs.json Now</button>
+          </div>
+
+          <div class="card">
+            <span class="badge badge-blue mb-1">Cross-Device Real-Time State</span>
+            <h3 class="mb-1">2. Firebase Realtime Database Sync</h3>
+            <p class="text-sm text-muted mb-2">
+              To watch signups, applications, and employer accept/reject updates LIVE from your phone or any computer worldwide, paste a free Firebase Realtime Database URL below (e.g. <code>https://your-app-default-rtdb.firebaseio.com</code>).
+            </p>
+            <form id="cloudSyncForm">
+              <div class="form-group">
+                <label class="form-label" for="cloudDbInput">Firebase Realtime Database URL</label>
+                <input type="url" id="cloudDbInput" class="form-control" placeholder="https://your-project-default-rtdb.firebaseio.com" />
+              </div>
+              <div class="flex-gap">
+                <button type="submit" class="btn btn-primary btn-sm">Connect Live Cloud Sync</button>
+                <button type="button" id="disconnectCloudBtn" class="btn btn-outline btn-sm">Disconnect</button>
+              </div>
+            </form>
+            <div id="cloudSnippetBox" class="mt-2" style="display:none;">
+              <p class="text-sm text-muted">To enable for ALL visitors automatically, paste that URL into <code>js/cloud-config.js</code> in your GitHub repo or open this link on any device:</p>
+              <input type="text" id="cloudShareUrl" class="form-control mt-1" readonly />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/cloud-config.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    const loginView = document.getElementById('suLoginView');
+    const dashView = document.getElementById('suDashboardView');
+    const logoutBtn = document.getElementById('suLogoutBtn');
+    const loginErr = document.getElementById('suLoginErr');
+
+    function formatTime(iso) {
+      try {
+        return new Date(iso).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+      } catch (e) {
+        return iso || '';
+      }
+    }
+
+    function renderConsole() {
+      const authed = HireBridge.isSuperuser();
+      loginView.style.display = authed ? 'none' : 'block';
+      dashView.style.display = authed ? 'block' : 'none';
+      logoutBtn.style.display = authed ? 'inline-flex' : 'none';
+      if (!authed) return;
+
+      const st = HireBridge.getState();
+      const cloudUrl = HireBridge.getCloudDbUrl();
+      document.getElementById('suSyncBadge').textContent = cloudUrl ? 'LIVE CLOUD CONNECTED' : 'LIVE • GITHUB SYNC';
+      document.getElementById('suLastClock').textContent = `Last live refresh: ${new Date().toLocaleTimeString('en-IN')} • Mode: ${cloudUrl ? 'Firebase Realtime Cross-Device' : 'GitHub Live Jobs + Local/Tab Sync'}`;
+
+      document.getElementById('suJobsCount').textContent = (st.jobs || []).length;
+      document.getElementById('suAppsCount').textContent = (st.applications || []).length;
+      document.getElementById('suEmpCount').textContent = (st.employees || []).length;
+      document.getElementById('suOrgCount').textContent = (st.employers || []).length;
+
+      // Activity feed
+      const acts = st.activityLog || [];
+      document.getElementById('suEventsCount').textContent = `${acts.length} Events`;
+      document.getElementById('suActivityList').innerHTML = acts.length === 0
+        ? '<p class="text-muted text-sm">No activity recorded yet.</p>'
+        : acts.map((a) => `
+          <div class="activity-item">
+            <div>
+              <span class="badge badge-blue" style="margin-right:0.4rem;">${a.type}</span>
+              <strong>${a.actor}</strong> &mdash; ${a.message}
+              <div class="text-sm text-light">${a.device || 'Web'}</div>
+            </div>
+            <span class="text-sm text-light" style="white-space:nowrap;">${formatTime(a.time)}</span>
+          </div>
+        `).join('');
+
+      // Applications override
+      document.getElementById('suAppsBody').innerHTML = (st.applications || []).map((app) => `
+        <tr>
+          <td><strong>${app.employeeName}</strong><div class="text-sm text-muted">${app.qualification} (${app.trade}) &bull; ${app.employeePhone}</div></td>
+          <td><strong>${app.jobTitle}</strong><div class="text-sm text-muted">${app.company}</div></td>
+          <td><span class="badge ${HireBridge.statusBadgeClass(app.status)}">${app.status}</span></td>
+          <td>
+            <div class="flex-gap">
+              <select class="form-control su-app-status" data-id="${app.id}" style="padding:0.35rem 0.6rem;font-size:0.84rem;max-width:170px;">
+                ${['Applied', 'Under Review', 'Shortlisted', 'Interview Scheduled', 'On Hold', 'Accepted', 'Rejected'].map((s) =>
+                  `<option value="${s}" ${app.status === s ? 'selected' : ''}>${s}</option>`
+                ).join('')}
+              </select>
+              <button type="button" class="btn btn-danger-outline btn-sm su-del-app" data-id="${app.id}">Delete</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+
+      document.querySelectorAll('.su-app-status').forEach((sel) => {
+        sel.addEventListener('change', () => {
+          HireBridge.updateApplicationStatus(sel.dataset.id, sel.value, `Updated by Superuser Root to ${sel.value}.`, 'Superuser Root');
+          HireBridge.showToast(`Status overridden to "${sel.value}".`);
+          renderConsole();
+        });
+      });
+      document.querySelectorAll('.su-del-app').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          HireBridge.withdrawApplication(btn.dataset.id);
+          HireBridge.showToast('Application removed.');
+          renderConsole();
+        });
+      });
+
+      // Employees table
+      document.getElementById('suEmpBody').innerHTML = (st.employees || []).map((e) => `
+        <tr>
+          <td><strong>${e.name}</strong><div class="text-sm text-light">${e.id}</div></td>
+          <td>${e.email}<div class="text-sm text-muted">${e.phone}</div></td>
+          <td>${e.qualification} &bull; ${e.trade}<div class="text-sm text-muted">${e.location}</div></td>
+          <td><span class="badge ${e.status === 'Suspended' ? 'badge-red' : 'badge-green'}">${e.status || 'Active'}</span></td>
+          <td>
+            <div class="flex-gap">
+              <button type="button" class="btn btn-outline btn-sm su-toggle-emp" data-id="${e.id}" data-next="${e.status === 'Suspended' ? 'Active' : 'Suspended'}">
+                ${e.status === 'Suspended' ? 'Activate' : 'Suspend'}
+              </button>
+              <button type="button" class="btn btn-danger-outline btn-sm su-del-emp" data-id="${e.id}">Delete</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+
+      document.querySelectorAll('.su-toggle-emp').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          HireBridge.setAccountStatus('employee', btn.dataset.id, btn.dataset.next);
+          renderConsole();
+        });
+      });
+      document.querySelectorAll('.su-del-emp').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          HireBridge.deleteAccount('employee', btn.dataset.id);
+          renderConsole();
+        });
+      });
+
+      // Employers table
+      document.getElementById('suOrgBody').innerHTML = (st.employers || []).map((o) => `
+        <tr>
+          <td><strong>${o.companyName}</strong><div class="text-sm text-muted">${o.recruiterName} (${o.designation})</div></td>
+          <td>${o.email}<div class="text-sm text-muted">${o.phone}</div></td>
+          <td>${o.location}<div class="text-sm text-light">GSTIN: ${o.gstin || '—'}</div></td>
+          <td>
+            <span class="badge ${o.verified ? 'badge-green' : 'badge-amber'}">${o.verified ? 'Verified' : 'Unverified'}</span>
+            <span class="badge ${o.status === 'Suspended' ? 'badge-red' : 'badge-blue'}">${o.status || 'Active'}</span>
+          </td>
+          <td>
+            <div class="flex-gap">
+              <button type="button" class="btn btn-soft btn-sm su-verify-org" data-id="${o.id}" data-next="${!o.verified}">${o.verified ? 'Unverify' : 'Verify'}</button>
+              <button type="button" class="btn btn-outline btn-sm su-toggle-org" data-id="${o.id}" data-next="${o.status === 'Suspended' ? 'Active' : 'Suspended'}">${o.status === 'Suspended' ? 'Activate' : 'Suspend'}</button>
+              <button type="button" class="btn btn-danger-outline btn-sm su-del-org" data-id="${o.id}">Delete</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+
+      document.querySelectorAll('.su-verify-org').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          HireBridge.verifyEmployer(btn.dataset.id, btn.dataset.next === 'true');
+          renderConsole();
+        });
+      });
+      document.querySelectorAll('.su-toggle-org').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          HireBridge.setAccountStatus('employer', btn.dataset.id, btn.dataset.next);
+          renderConsole();
+        });
+      });
+      document.querySelectorAll('.su-del-org').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          HireBridge.deleteAccount('employer', btn.dataset.id);
+          renderConsole();
+        });
+      });
+
+      // Jobs table
+      document.getElementById('suJobsBody').innerHTML = (st.jobs || []).map((j) => `
+        <tr>
+          <td><strong>${j.title}</strong></td>
+          <td>${j.company}</td>
+          <td><span class="badge badge-blue">${j.type}</span> ${j.location}</td>
+          <td>${j.salary}</td>
+          <td><button type="button" class="btn btn-danger-outline btn-sm su-del-job" data-id="${j.id}">Remove</button></td>
+        </tr>
+      `).join('');
+
+      document.querySelectorAll('.su-del-job').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          HireBridge.deleteJob(btn.dataset.id, 'Superuser Root');
+          renderConsole();
+        });
+      });
+
+      // Cloud Sync panel
+      document.getElementById('cloudDbInput').value = cloudUrl;
+      const box = document.getElementById('cloudSnippetBox');
+      if (cloudUrl) {
+        box.style.display = 'block';
+        document.getElementById('cloudShareUrl').value = `${window.location.origin}${window.location.pathname}?cloud=${encodeURIComponent(cloudUrl)}`;
+      } else {
+        box.style.display = 'none';
+      }
+    }
+
+    document.getElementById('suLoginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      loginErr.style.display = 'none';
+      const res = HireBridge.loginSuperuser(
+        document.getElementById('suId').value,
+        document.getElementById('suPass').value
+      );
+      if (!res.ok) {
+        loginErr.textContent = res.error;
+        loginErr.style.display = 'block';
+        return;
+      }
+      HireBridge.showToast('Superuser Root authenticated.');
+      renderConsole();
+    });
+
+    logoutBtn.addEventListener('click', () => {
+      HireBridge.logout();
+      HireBridge.showToast('Superuser console locked.');
+      renderConsole();
+    });
+
+    document.querySelectorAll('#suTabs .tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#suTabs .tab-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.su-pane').forEach((p) => (p.style.display = 'none'));
+        document.getElementById('pane-' + btn.dataset.pane).style.display = btn.dataset.pane === 'cloud' ? 'grid' : 'block';
+      });
+    });
+
+    document.getElementById('suSyncJobsBtn').addEventListener('click', () => HireBridge.syncGitHubLiveJobs(true));
+    document.getElementById('suManualJobSyncBtn').addEventListener('click', () => HireBridge.syncGitHubLiveJobs(true));
+
+    document.getElementById('cloudSyncForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const url = document.getElementById('cloudDbInput').value.trim();
+      if (!/^https:\/\/.+\.firebaseio\.com\/?$/i.test(url)) {
+        HireBridge.showToast('Please enter a valid Firebase Realtime Database URL (https://...firebaseio.com).');
+        return;
+      }
+      HireBridge.setCloudDbUrl(url);
+      HireBridge.showToast('Live Cloud Sync connected across devices!');
+      renderConsole();
+    });
+
+    document.getElementById('disconnectCloudBtn').addEventListener('click', () => {
+      HireBridge.setCloudDbUrl('');
+      HireBridge.showToast('Disconnected Firebase Cloud Sync.');
+      renderConsole();
+    });
+
+    HireBridge.onLiveUpdate(renderConsole);
+    renderConsole();
+  </script>
+</body>
+</html>
