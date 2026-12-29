@@ -53,9 +53,11 @@
             <div class="tabs" id="orgAuthTabs">
               <button type="button" class="tab-btn active" data-tab="login">Employer Login</button>
               <button type="button" class="tab-btn" data-tab="signup">Register New Employer</button>
+              <button type="button" class="tab-btn" data-tab="forgot">Forgot Password</button>
             </div>
 
             <div id="orgAuthError" class="alert" style="display:none;background:var(--danger-light);color:#b91c1c;border:1px solid #fecaca;"></div>
+            <div id="orgAuthSuccess" class="alert alert-success" style="display:none;"></div>
 
             <!-- Employer Login Form -->
             <form id="orgLoginForm">
@@ -64,7 +66,10 @@
                 <input type="email" id="orgLoginEmail" class="form-control" placeholder="hr@company.co.in" required />
               </div>
               <div class="form-group">
-                <label class="form-label" for="orgLoginPassword">Employer Password *</label>
+                <div class="flex-between" style="margin-bottom:0.35rem;">
+                  <label class="form-label" for="orgLoginPassword" style="margin:0;">Employer Password *</label>
+                  <a href="#" id="goToOrgForgot" class="text-sm" style="color:var(--primary);font-weight:600;">Forgot Password?</a>
+                </div>
                 <div class="flex-gap" style="flex-wrap:nowrap;">
                   <input type="password" id="orgLoginPassword" class="form-control" placeholder="Enter employer password" required />
                   <button type="button" class="btn btn-outline btn-sm toggle-pw" data-target="orgLoginPassword">Show</button>
@@ -75,6 +80,37 @@
                 New hiring team? <a href="#" id="goToOrgSignup" style="color:var(--primary);font-weight:600;">Register Your Company</a>
               </p>
             </form>
+
+            <!-- Employer Forgot Password Form -->
+            <div id="orgForgotBox" style="display:none;">
+              <form id="orgOtpReqForm">
+                <p class="text-sm text-muted mb-2">Enter your registered official Company Work Email to generate a 6-digit Employer reset OTP.</p>
+                <div class="form-group">
+                  <label class="form-label" for="forgotOrgEmail">Official Work Email *</label>
+                  <input type="email" id="forgotOrgEmail" class="form-control" placeholder="e.g. hr@aarti-hiring.example.in" required />
+                </div>
+                <button type="submit" class="btn btn-success" style="width:100%;">Send 6-Digit Employer OTP</button>
+              </form>
+
+              <form id="orgOtpResetForm" style="display:none;margin-top:1.25rem;padding-top:1.25rem;border-top:1px solid var(--border);">
+                <div id="orgOtpDemoAlert" class="alert alert-info text-sm"></div>
+                <div class="form-group">
+                  <label class="form-label" for="orgOtpCode">Enter 6-Digit OTP *</label>
+                  <input type="text" id="orgOtpCode" class="form-control" maxlength="6" placeholder="6-digit code" required />
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="orgNewPass">New Employer Password *</label>
+                    <input type="password" id="orgNewPass" class="form-control" minlength="6" placeholder="Min. 6 characters" required />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="orgConfirmNewPass">Confirm New Password *</label>
+                    <input type="password" id="orgConfirmNewPass" class="form-control" minlength="6" placeholder="Re-enter password" required />
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;">Verify OTP &amp; Reset Employer Password</button>
+              </form>
+            </div>
 
             <!-- Employer Sign Up Form -->
             <form id="orgSignupForm" style="display:none;">
@@ -184,15 +220,24 @@
     HireBridge.renderLayout('employer-auth');
 
     const errBox = document.getElementById('orgAuthError');
+    const okBox = document.getElementById('orgAuthSuccess');
     const loginForm = document.getElementById('orgLoginForm');
     const signupForm = document.getElementById('orgSignupForm');
+    const forgotBox = document.getElementById('orgForgotBox');
 
     function showError(msg) {
+      okBox.style.display = 'none';
       errBox.textContent = msg;
       errBox.style.display = 'block';
     }
+    function showSuccess(msg) {
+      errBox.style.display = 'none';
+      okBox.textContent = msg;
+      okBox.style.display = 'block';
+    }
     function clearError() {
       errBox.style.display = 'none';
+      okBox.style.display = 'none';
     }
 
     function switchTab(tab) {
@@ -200,6 +245,7 @@
       document.querySelectorAll('#orgAuthTabs .tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
       loginForm.style.display = tab === 'login' ? 'block' : 'none';
       signupForm.style.display = tab === 'signup' ? 'block' : 'none';
+      forgotBox.style.display = tab === 'forgot' ? 'block' : 'none';
     }
 
     document.querySelectorAll('#orgAuthTabs .tab-btn').forEach((btn) => {
@@ -209,6 +255,37 @@
     document.getElementById('goToOrgSignup').addEventListener('click', (e) => {
       e.preventDefault();
       switchTab('signup');
+    });
+    document.getElementById('goToOrgForgot').addEventListener('click', (e) => {
+      e.preventDefault();
+      switchTab('forgot');
+    });
+
+    document.getElementById('orgOtpReqForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      clearError();
+      const res = HireBridge.requestPasswordReset('employer', document.getElementById('forgotOrgEmail').value);
+      if (!res.ok) return showError(res.error);
+      document.getElementById('orgOtpDemoAlert').innerHTML =
+        `OTP sent to <strong>${res.email}</strong> (valid 5 mins). <br/>Verification Code: <strong style="font-size:1.05rem;letter-spacing:0.12em;">${res.otp}</strong>`;
+      document.getElementById('orgOtpResetForm').style.display = 'block';
+      HireBridge.showToast(`Employer OTP generated for ${res.email}`);
+    });
+
+    document.getElementById('orgOtpResetForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      clearError();
+      const p1 = document.getElementById('orgNewPass').value;
+      const p2 = document.getElementById('orgConfirmNewPass').value;
+      if (p1 !== p2) return showError('New passwords do not match.');
+      const res = HireBridge.completePasswordReset('employer', document.getElementById('orgOtpCode').value, p1);
+      if (!res.ok) return showError(res.error);
+      document.getElementById('orgOtpResetForm').reset();
+      document.getElementById('orgOtpResetForm').style.display = 'none';
+      switchTab('login');
+      document.getElementById('orgLoginEmail').value = res.email;
+      showSuccess('Employer password updated! Sign in below with your new password.');
+      HireBridge.showToast('Employer password reset live!');
     });
 
     document.querySelectorAll('.toggle-pw').forEach((btn) => {

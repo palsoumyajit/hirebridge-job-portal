@@ -359,6 +359,8 @@
         passwordHash: hashPassword('rohan.iti@example.in', 'Employee@123'),
         qualification: 'Diploma',
         trade: 'Mechanical Engineering',
+        college: 'Government Polytechnic, Pune',
+        percentage: '78.4%',
         passingYear: '2023',
         experienceYears: '3 Years',
         city: 'Pune',
@@ -370,6 +372,18 @@
         title: 'Diploma Mechanical Maintenance & Production Engineer',
         summary: 'Hands-on mechanical technician & diploma engineer experienced in PLC/VFD basics, preventive plant maintenance, 5S standards, and automotive assembly lines.',
         skills: ['Mechanical Maintenance', 'AutoCAD', 'PLC Basics', '5S & Kaizen', 'Quality Control', 'CNC'],
+        experiences: [
+          {
+            id: 'exp-1',
+            role: 'Junior Maintenance Technician',
+            company: 'Precision Auto Components, Chakan, Pune',
+            duration: 'Jul 2023 – Present',
+            details: 'Handled preventive maintenance for CNC/VMC production lines, pneumatic presses, and 5S shop-floor compliance.'
+          }
+        ],
+        certifications: ['NATS Apprenticeship Completion Certificate', 'Industrial Safety & LOTO Training'],
+        templateStyle: 'tpl-modern',
+        resumeFile: null,
         savedJobIds: ['st-8593', 'st-8561'],
         status: 'Active',
         createdAt: '2026-12-20T09:15:00+05:30'
@@ -658,7 +672,49 @@
         device: 'Android Mobile',
         message: 'Applied for BKT Tyres Campus Placement 2026 — 300 ITI Posts'
       }
-    ]
+    ],
+    notifications: [
+      {
+        id: 'notif-seed-1',
+        recipientRole: 'employee',
+        recipientId: 'emp-demo-1',
+        title: 'Application Shortlisted — MRF Ltd.',
+        body: 'Your application for MRF Walk-in Interview 2027 was marked Shortlisted. Bring original diploma & experience letters.',
+        link: 'employee-applications.html?chat=app-1001',
+        time: '2026-12-28T16:10:00+05:30',
+        read: false
+      },
+      {
+        id: 'notif-seed-2',
+        recipientRole: 'employer',
+        recipientId: 'all-employers',
+        title: 'New Application Received',
+        body: 'Sneha Kulkarni (B.Sc / M.Sc — Chemistry) applied for Godrej Chemicals Diversity Walk-in Drive 2027.',
+        link: 'employer-dashboard.html?chat=app-1003',
+        time: '2026-12-28T18:00:00+05:30',
+        read: false
+      }
+    ],
+    conversations: {
+      'app-1001': [
+        {
+          id: 'msg-1',
+          senderRole: 'employer',
+          senderId: 'org-demo-1',
+          senderName: 'Rajesh Mehta (Aarti & Industrial Hiring Desk)',
+          text: 'Hello Rohan! Your Diploma Mechanical profile is shortlisted for the MRF Walk-in Interview on 9 Jan 2027. Do you have hands-on experience with PLC & VFD troubleshooting?',
+          time: '2026-12-28T16:12:00+05:30'
+        },
+        {
+          id: 'msg-2',
+          senderRole: 'employee',
+          senderId: 'emp-demo-1',
+          senderName: 'Rohan Deshmukh',
+          text: 'Thank you sir! Yes, I have 2+ years hands-on experience in preventive maintenance and basic PLC/VFD fault checks. I will attend with all original documents.',
+          time: '2026-12-28T16:25:00+05:30'
+        }
+      ]
+    }
   };
 
   let stateCache = null;
@@ -790,6 +846,8 @@
       .then((r) => (r.ok ? r.json() : null))
       .then((remote) => {
         if (remote && remote.version === 2) {
+          if (!Array.isArray(remote.notifications)) remote.notifications = clone(DEFAULT_STATE.notifications);
+          if (!remote.conversations || typeof remote.conversations !== 'object') remote.conversations = clone(DEFAULT_STATE.conversations);
           const local = getState();
           const remoteTs = Date.parse(remote.lastUpdated || 0) || 0;
           const localTs = Date.parse(local.lastUpdated || 0) || 0;
@@ -855,6 +913,7 @@
   }
 
   function notifyListeners() {
+    renderNotifDropdownContent();
     listeners.forEach((fn) => {
       try { fn(getState()); } catch (e) {}
     });
@@ -1088,11 +1147,105 @@
     return map[status] || 'badge-gray';
   }
 
+  function pushNotification(recipientRole, recipientId, title, body, link) {
+    const st = getState();
+    st.notifications = st.notifications || [];
+    st.notifications.unshift({
+      id: 'notif-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+      recipientRole,
+      recipientId,
+      title,
+      body,
+      link: link || '',
+      time: new Date().toISOString(),
+      read: false
+    });
+    if (st.notifications.length > 150) st.notifications = st.notifications.slice(0, 150);
+    saveState(st);
+  }
+
+  function getMyNotifications() {
+    const sess = getSession();
+    if (!sess) return [];
+    const list = getState().notifications || [];
+    if (sess.role === 'employee') {
+      return list.filter((n) => n.recipientRole === 'employee' && (n.recipientId === sess.userId || n.recipientId === 'all-employees'));
+    }
+    if (sess.role === 'employer') {
+      return list.filter((n) => n.recipientRole === 'employer' && (n.recipientId === sess.userId || n.recipientId === 'all-employers'));
+    }
+    if (sess.role === 'superuser') {
+      return list.slice(0, 30);
+    }
+    return [];
+  }
+
+  function markNotificationsRead(notifId) {
+    const sess = getSession();
+    if (!sess) return;
+    const st = getState();
+    st.notifications = st.notifications || [];
+    st.notifications.forEach((n) => {
+      if (notifId) {
+        if (n.id === notifId) n.read = true;
+      } else {
+        if (sess.role === 'employee' && n.recipientRole === 'employee' && (n.recipientId === sess.userId || n.recipientId === 'all-employees')) n.read = true;
+        if (sess.role === 'employer' && n.recipientRole === 'employer' && (n.recipientId === sess.userId || n.recipientId === 'all-employers')) n.read = true;
+      }
+    });
+    saveState(st);
+  }
+
+  function formatRelativeTime(iso) {
+    try {
+      const diffSec = Math.floor((Date.now() - Date.parse(iso)) / 1000);
+      if (diffSec < 60) return 'Just now';
+      if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`;
+      if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h ago`;
+      return new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function renderNotifDropdownContent() {
+    const badge = document.getElementById('hbNotifCount');
+    const listEl = document.getElementById('hbNotifList');
+    if (!listEl) return;
+    const myNotifs = getMyNotifications();
+    const unreadCount = myNotifs.filter((n) => !n.read).length;
+    if (badge) {
+      badge.textContent = unreadCount > 9 ? '9+' : String(unreadCount);
+      badge.style.display = unreadCount > 0 ? 'inline-flex' : 'none';
+    }
+    if (myNotifs.length === 0) {
+      listEl.innerHTML = `<div style="padding:1.25rem;text-align:center;" class="text-sm text-muted">No notifications yet. Live job status &amp; message alerts appear here.</div>`;
+      return;
+    }
+    listEl.innerHTML = myNotifs.slice(0, 20).map((n) => `
+      <a href="${n.link || '#'}" class="notif-item ${n.read ? '' : 'unread'}" data-nid="${n.id}">
+        <div class="notif-item-title">
+          <span>${n.title}</span>
+          ${n.read ? '' : '<span style="width:8px;height:8px;border-radius:50%;background:var(--primary);flex-shrink:0;margin-top:4px;"></span>'}
+        </div>
+        <div class="notif-item-body">${n.body}</div>
+        <div class="notif-item-time">${formatRelativeTime(n.time)}</div>
+      </a>
+    `).join('');
+
+    listEl.querySelectorAll('.notif-item').forEach((item) => {
+      item.addEventListener('click', () => {
+        markNotificationsRead(item.dataset.nid);
+      });
+    });
+  }
+
   function updateLiveBadgeUI() {
     const el = document.getElementById('hbLiveBadgeText');
     if (el) {
       el.textContent = getCloudDbUrl() ? 'LIVE CLOUD' : 'LIVE';
     }
+    renderNotifDropdownContent();
   }
 
   function renderHeaderFooter(activePage) {
@@ -1106,13 +1259,31 @@
       <a href="employer-auth.html" class="btn btn-primary btn-sm">Employer Login</a>
     `;
 
+    const notifBellHtml = (role === 'employee' || role === 'employer') ? `
+      <div class="notif-wrap" id="hbNotifWrap">
+        <button type="button" class="notif-btn" id="hbNotifBtn" aria-label="Notifications" title="Live Job Status &amp; Message Notifications">
+          &#128276;
+          <span class="notif-count" id="hbNotifCount" style="display:none;">0</span>
+        </button>
+        <div class="notif-panel" id="hbNotifPanel">
+          <div class="notif-head">
+            <strong class="text-sm">Live Notifications</strong>
+            <button type="button" id="hbMarkAllReadBtn" class="btn btn-outline btn-sm" style="padding:0.2rem 0.55rem;font-size:0.75rem;">Mark all read</button>
+          </div>
+          <div class="notif-list" id="hbNotifList"></div>
+        </div>
+      </div>
+    ` : '';
+
     if (role === 'employee') {
       authButtonsHtml = `
+        ${notifBellHtml}
         <a href="employee-profile.html" class="user-pill" title="Employee Account">&#128100; ${sess.name}</a>
         <button type="button" id="hbLogoutBtn" class="btn btn-outline btn-sm">Logout</button>
       `;
     } else if (role === 'employer') {
       authButtonsHtml = `
+        ${notifBellHtml}
         <a href="employer-dashboard.html" class="user-pill" style="background:var(--accent-light);color:#047857;" title="Employer Account">&#127970; ${sess.name}</a>
         <button type="button" id="hbLogoutBtn" class="btn btn-outline btn-sm">Logout</button>
       `;
@@ -1292,7 +1463,29 @@
 
     document.addEventListener('click', () => {
       document.querySelectorAll('.nav-item.open').forEach((item) => item.classList.remove('open'));
+      const np = document.getElementById('hbNotifPanel');
+      if (np) np.classList.remove('open');
     });
+
+    const notifBtn = document.getElementById('hbNotifBtn');
+    const notifPanel = document.getElementById('hbNotifPanel');
+    if (notifBtn && notifPanel) {
+      notifBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        notifPanel.classList.toggle('open');
+        renderNotifDropdownContent();
+      });
+      notifPanel.addEventListener('click', (e) => e.stopPropagation());
+    }
+    const markAllBtn = document.getElementById('hbMarkAllReadBtn');
+    if (markAllBtn) {
+      markAllBtn.addEventListener('click', () => {
+        markNotificationsRead(null);
+        renderNotifDropdownContent();
+        showToast('All notifications marked as read.');
+      });
+    }
+    renderNotifDropdownContent();
   }
 
   // Initialize live sync automatically on page load
@@ -1426,6 +1619,20 @@
       };
       st.applications.unshift(app);
       saveState(st);
+      pushNotification(
+        'employer',
+        'all-employers',
+        `New Applicant: ${app.employeeName}`,
+        `${app.employeeName} (${app.qualification} - ${app.trade}) applied for "${job.title}".`,
+        `employer-dashboard.html?chat=${encodeURIComponent(app.id)}`
+      );
+      pushNotification(
+        'employee',
+        emp.id,
+        `Application Submitted — ${job.company}`,
+        `Your application for "${job.title}" was received and is awaiting employer screening.`,
+        `employee-applications.html`
+      );
       logActivity('APPLY', `${app.employeeName} (Employee)`, `Applied for "${job.title}" at ${job.company}`);
       return { ok: true, application: app };
     },
@@ -1445,6 +1652,13 @@
       app.reviewedBy = reviewerName || 'Employer Desk';
       app.updatedAt = new Date().toISOString();
       saveState(st);
+      pushNotification(
+        'employee',
+        app.employeeId,
+        `Status Updated: ${newStatus}`,
+        `${app.company} updated "${app.jobTitle}" to "${newStatus}". ${app.employerRemark}`,
+        `employee-applications.html?chat=${encodeURIComponent(app.id)}`
+      );
       logActivity('REVIEW', reviewerName || 'Employer', `Set ${app.employeeName}'s application for "${app.jobTitle}" to "${newStatus}"`);
       return true;
     },
@@ -1460,8 +1674,149 @@
       }
       st.applications = st.applications.filter((a) => a.id !== appId);
       saveState(st);
+      pushNotification(
+        'employer',
+        'all-employers',
+        `Application Withdrawn`,
+        `${target.employeeName} withdrew their application for "${target.jobTitle}".`,
+        `employer-dashboard.html`
+      );
       logActivity('WITHDRAW', root ? 'Superuser Root' : `${target.employeeName} (Employee)`, `Withdrew application for "${target.jobTitle}"`);
       return true;
+    },
+
+    // Job-Specific Employer <-> Applied Employee Conversations (strict RBAC)
+    getConversation: (appId) => {
+      const st = getState();
+      const app = (st.applications || []).find((a) => a.id === appId);
+      if (!app) return [];
+      const emp = getCurrentEmployee();
+      const org = getCurrentEmployer();
+      const root = isSuperuser();
+      if (!root && !org) {
+        if (!emp || (app.employeeId !== emp.id && app.employeeEmail.toLowerCase() !== emp.email.toLowerCase())) {
+          return [];
+        }
+      }
+      return (st.conversations && st.conversations[appId]) ? st.conversations[appId] : [];
+    },
+    sendConversationMessage: (appId, text) => {
+      const clean = String(text || '').trim();
+      if (!clean) return { ok: false, error: 'Message cannot be empty.' };
+      const st = getState();
+      const app = (st.applications || []).find((a) => a.id === appId);
+      if (!app) return { ok: false, error: 'Application not found.' };
+
+      const emp = getCurrentEmployee();
+      const org = getCurrentEmployer();
+      const root = isSuperuser();
+      let senderRole = '';
+      let senderId = '';
+      let senderName = '';
+
+      if (org) {
+        senderRole = 'employer';
+        senderId = org.id;
+        senderName = `${org.recruiterName} (${org.companyName})`;
+      } else if (emp) {
+        if (app.employeeId !== emp.id && app.employeeEmail.toLowerCase() !== emp.email.toLowerCase()) {
+          return { ok: false, error: 'You can only message employers on your own job applications.' };
+        }
+        senderRole = 'employee';
+        senderId = emp.id;
+        senderName = emp.name;
+      } else if (root) {
+        senderRole = 'employer';
+        senderId = 'root-admin';
+        senderName = 'HireBridge Admin Desk';
+      } else {
+        return { ok: false, error: 'Please sign in to send messages.' };
+      }
+
+      st.conversations = st.conversations || {};
+      st.conversations[appId] = st.conversations[appId] || [];
+      const msg = {
+        id: 'msg-' + Date.now() + '-' + Math.floor(Math.random() * 999),
+        senderRole,
+        senderId,
+        senderName,
+        text: clean,
+        time: new Date().toISOString()
+      };
+      st.conversations[appId].push(msg);
+      saveState(st);
+
+      if (senderRole === 'employer') {
+        pushNotification(
+          'employee',
+          app.employeeId,
+          `New Message from ${senderName}`,
+          `Re: ${app.jobTitle} — "${clean.slice(0, 90)}"`,
+          `employee-applications.html?chat=${encodeURIComponent(appId)}`
+        );
+      } else {
+        pushNotification(
+          'employer',
+          'all-employers',
+          `Reply from ${app.employeeName}`,
+          `Re: ${app.jobTitle} — "${clean.slice(0, 90)}"`,
+          `employer-dashboard.html?chat=${encodeURIComponent(appId)}`
+        );
+      }
+      logActivity('CHAT', senderName, `Sent message on "${app.jobTitle}" (${app.employeeName})`);
+      return { ok: true, message: msg };
+    },
+
+    // Role-Isolated Forgot Password OTP Flow (Employee vs Employer)
+    requestPasswordReset: (role, identifier) => {
+      const clean = String(identifier || '').trim().toLowerCase();
+      const st = getState();
+      const list = role === 'employer' ? (st.employers || []) : (st.employees || []);
+      const account = list.find((u) =>
+        u.email.toLowerCase() === clean ||
+        (role === 'employee' && u.phone && u.phone.replace(/\s+/g, '') === clean.replace(/\s+/g, ''))
+      );
+      if (!account) {
+        return {
+          ok: false,
+          error: role === 'employer'
+            ? 'No Employer account found with that official work email.'
+            : 'No Employee account found with that registered email or mobile number.'
+        };
+      }
+      const otp = String(Math.floor(100000 + Math.random() * 900000));
+      const expiresAt = Date.now() + 5 * 60 * 1000;
+      try {
+        sessionStorage.setItem('hb_reset_' + role, JSON.stringify({
+          userId: account.id,
+          email: account.email,
+          otp,
+          expiresAt
+        }));
+      } catch (e) {}
+      return { ok: true, otp, email: account.email, name: account.companyName || account.name };
+    },
+    completePasswordReset: (role, otpInput, newPassword) => {
+      if (!newPassword || newPassword.length < 6) {
+        return { ok: false, error: 'New password must be at least 6 characters long.' };
+      }
+      let pending = null;
+      try {
+        pending = JSON.parse(sessionStorage.getItem('hb_reset_' + role) || 'null');
+      } catch (e) {}
+      if (!pending) return { ok: false, error: 'No active reset request. Please request a new OTP.' };
+      if (Date.now() > pending.expiresAt) return { ok: false, error: 'OTP has expired. Please request a fresh code.' };
+      if (String(otpInput || '').trim() !== pending.otp) return { ok: false, error: 'Invalid 6-digit OTP code.' };
+
+      const st = getState();
+      const list = role === 'employer' ? (st.employers || []) : (st.employees || []);
+      const account = list.find((u) => u.id === pending.userId);
+      if (!account) return { ok: false, error: 'Account could not be found.' };
+      account.passwordHash = hashPassword(account.email, newPassword);
+      saveState(st);
+      try { sessionStorage.removeItem('hb_reset_' + role); } catch (e) {}
+      logActivity('PASSWORD_RESET', `${account.companyName || account.name} (${role})`, `Completed ${role} password reset via OTP`);
+      return { ok: true, email: account.email };
     },
 
     // Employee Profile (own profile only) & Employer-only Talent Directory (public fields only, NO applied/saved jobs)
@@ -1503,7 +1858,12 @@
       const st = getState();
       const emp = st.employees.find((e) => e.id === empId);
       if (!emp) return null;
-      const safeFields = ['name', 'title', 'qualification', 'trade', 'city', 'state', 'phone', 'availability', 'experienceYears', 'expectedSalary', 'passingYear', 'napsId', 'skills', 'summary'];
+      const safeFields = [
+        'name', 'title', 'qualification', 'trade', 'college', 'percentage',
+        'city', 'state', 'phone', 'availability', 'experienceYears',
+        'expectedSalary', 'passingYear', 'napsId', 'skills', 'summary',
+        'experiences', 'certifications', 'templateStyle', 'resumeFile'
+      ];
       safeFields.forEach((k) => {
         if (updates[k] !== undefined) emp[k] = updates[k];
       });
@@ -1565,9 +1925,18 @@
       const emp = (getState().employees || []).find((e) => e.id === empId);
       if (!emp) return { ok: false, error: 'Candidate not found.' };
       const actor = org ? org.companyName : 'Superuser Root';
+      pushNotification(
+        'employee',
+        emp.id,
+        `Interview Invite from ${actor}`,
+        `${actor} viewed your talent profile and sent you a direct walk-in / interview invite!`,
+        `employee-profile.html`
+      );
       logActivity('INVITE', actor, `Sent interview invite to ${emp.name}`);
       return { ok: true, candidateName: emp.name };
     },
+    getMyNotifications,
+    markNotificationsRead,
 
     // Superuser Admin Management Controls
     setAccountStatus: (role, id, status) => {

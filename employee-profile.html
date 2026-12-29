@@ -3,23 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>My Employee Profile &amp; Resume — HireBridge India</title>
+  <title>My Employee Profile, Resume Auto-Fill &amp; Templates — HireBridge India</title>
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
   <div id="site-header"></div>
 
   <main>
-    <section class="page-header">
+    <section class="page-header no-print">
       <div class="container flex-between">
         <div>
-          <span class="eyebrow">Employee Portal &bull; My Personal Account</span>
-          <h1>My Employee Profile &amp; Technical Resume</h1>
-          <p>Manage only your own ITI / Diploma / Degree qualifications, trade, NAPS/NATS ID, and skills.</p>
+          <span class="eyebrow">Employee Portal &bull; Smart Profile Builder</span>
+          <h1>My Employee Profile, Resume Upload &amp; Auto-Templates</h1>
+          <p>Upload your resume to auto-fetch details, update any profile section effortlessly, or apply 1-click Indian resume templates.</p>
         </div>
-        <div class="flex-gap" id="profHeaderActions">
-          <button type="button" id="toggleEditBtn" class="btn btn-primary" style="display:none;">Edit My Profile</button>
-          <a href="employee-applications.html" class="btn btn-outline" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.25);">My Applications &rarr;</a>
+        <div class="flex-gap">
+          <a href="employee-applications.html" class="btn btn-outline" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.25);">My Applied Jobs &amp; Chat &rarr;</a>
         </div>
       </div>
     </section>
@@ -27,18 +26,19 @@
     <section class="section">
       <div class="container">
         <!-- Strict Role Gate -->
-        <div id="empProfileGate" class="card text-center" style="display:none;max-width:640px;margin:1rem auto;padding:2.5rem;">
+        <div id="empProfileGate" class="card text-center no-print" style="display:none;max-width:640px;margin:1rem auto;padding:2.5rem;">
           <span class="badge badge-blue mb-1" id="profGateBadge">Employee Account Required</span>
           <h2 class="mb-1" id="profGateTitle">Sign In to Access Your Profile</h2>
           <p class="text-muted text-sm mb-2" id="profGateMsg">
-            Please sign in with your Employee account to view or edit your personal resume profile.
+            Please sign in with your Employee account to view, upload resume, or edit your personal profile.
           </p>
           <div class="flex-gap" style="justify-content:center;" id="profGateActions"></div>
         </div>
 
-        <!-- Authenticated Employee Self-Profile Workspace -->
+        <!-- Authenticated Employee Profile Studio -->
         <div id="empProfileWorkspace" class="layout-sidebar" style="display:none;">
-          <aside class="grid" style="gap:1.25rem;">
+          <!-- Left Live Profile Summary Card -->
+          <aside class="grid no-print" style="gap:1.25rem;">
             <div class="card text-center">
               <div class="avatar-lg" id="profInitials" style="margin:0 auto 0.9rem;">EM</div>
               <h2 id="profName"></h2>
@@ -48,8 +48,9 @@
                 <span class="badge badge-blue" id="profQualBadge"></span>
               </div>
 
-              <div style="text-align:left;border-top:1px solid var(--border);margin-top:1.2rem;padding-top:1rem;font-size:0.9rem;" class="grid">
+              <div style="text-align:left;border-top:1px solid var(--border);margin-top:1.1rem;padding-top:1rem;font-size:0.88rem;" class="grid">
                 <div><strong>Trade / Branch:</strong> <span class="text-muted" id="profTrade"></span></div>
+                <div><strong>College / ITI:</strong> <span class="text-muted" id="profCollege"></span></div>
                 <div><strong>Passing Year:</strong> <span class="text-muted" id="profPassYear"></span></div>
                 <div><strong>Location:</strong> <span class="text-muted" id="profLocation"></span></div>
                 <div><strong>Email:</strong> <span class="text-muted" id="profEmail"></span></div>
@@ -61,65 +62,92 @@
             </div>
 
             <div class="card">
-              <h3 class="mb-1">Profile Readiness</h3>
-              <div style="background:#e2e8f0;height:10px;border-radius:999px;overflow:hidden;margin:0.6rem 0;">
-                <div style="width:94%;height:100%;background:var(--accent);"></div>
+              <div class="flex-between mb-1">
+                <h3>Profile Score</h3>
+                <strong id="profScoreText" style="color:var(--accent);">90%</strong>
               </div>
-              <p class="text-sm text-muted"><strong>94% Complete</strong> &mdash; Your public skills and qualifications are visible to verified employers while your applied jobs stay private.</p>
+              <div style="background:#e2e8f0;height:10px;border-radius:999px;overflow:hidden;margin:0.4rem 0 0.75rem;">
+                <div id="profScoreBar" style="width:90%;height:100%;background:var(--accent);transition:width 0.3s;"></div>
+              </div>
+              <p class="text-sm text-muted" id="resumeBadgeLine">No resume file attached yet.</p>
               <div class="mt-2 grid" style="gap:0.5rem;">
-                <a href="employee-applications.html" class="btn btn-soft btn-sm">Track My Applied Jobs</a>
-                <a href="resources.html" class="btn btn-outline btn-sm">Walk-in Document Checklist</a>
+                <a href="employee-applications.html" class="btn btn-soft btn-sm">Track Applied Jobs &amp; Chat</a>
+                <a href="index.html" class="btn btn-outline btn-sm">Apply to Live Indian Jobs</a>
               </div>
             </div>
           </aside>
 
-          <div class="grid" style="gap:1.25rem;">
-            <div class="card" id="editProfileCard" style="display:none;border:2px solid var(--primary);">
+          <!-- Right Sectioned Update Studio -->
+          <div>
+            <div class="tabs no-print" id="profileSectionTabs">
+              <button type="button" class="tab-btn active" data-sec="resume">&#128196; Resume Auto-Fetch</button>
+              <button type="button" class="tab-btn" data-sec="basic">&#128100; Basic &amp; Summary</button>
+              <button type="button" class="tab-btn" data-sec="education">&#127891; Education &amp; Trade</button>
+              <button type="button" class="tab-btn" data-sec="experience">&#128188; Experience &amp; Skills</button>
+              <button type="button" class="tab-btn" data-sec="templates">&#10024; Auto-Templates &amp; PDF</button>
+            </div>
+
+            <!-- SECTION 1: Resume Upload & Auto Details Fetching -->
+            <div id="sec-resume" class="prof-sec card no-print">
               <div class="flex-between mb-2">
-                <h3>Edit My Profile Details</h3>
-                <button type="button" class="btn btn-outline btn-sm" id="cancelEditBtn">Close</button>
+                <div>
+                  <h3>Upload Resume &amp; Auto-Fetch Details</h3>
+                  <p class="text-sm text-muted">Upload your PDF, DOCX, or TXT resume — we automatically extract Name, Mobile, Qualification, Trade, City, Skills &amp; Summary into your profile.</p>
+                </div>
+                <button type="button" id="sampleResumeBtn" class="btn btn-soft btn-sm">Try Sample Indian Resume</button>
               </div>
-              <form id="editProfileForm">
+
+              <div class="upload-zone" id="resumeDropZone">
+                <input type="file" id="resumeFileInput" accept=".pdf,.docx,.txt" style="display:none;" />
+                <div style="font-size:2rem;margin-bottom:0.35rem;">&#128228;</div>
+                <strong>Click to choose a Resume or drag &amp; drop here</strong>
+                <p class="text-sm text-muted mt-1">Supports <code>.PDF</code>, <code>.DOCX</code> (Word), and <code>.TXT</code> — parsed privately inside your browser.</p>
+                <div id="uploadedFileMeta" class="mt-2"></div>
+              </div>
+
+              <div id="parseStatusBox" class="alert alert-info mt-2" style="display:none;"></div>
+
+              <!-- Auto-Extracted Preview Panel -->
+              <div id="extractedPreviewCard" style="display:none;margin-top:1.25rem;border:1px solid #bfdbfe;border-radius:10px;padding:1.1rem;background:#f8fbff;">
+                <div class="flex-between mb-2">
+                  <div>
+                    <span class="badge badge-green">Auto-Fetched from Resume</span>
+                    <h4 class="mt-1">Review Detected Profile Details</h4>
+                  </div>
+                  <button type="button" id="applyExtractedBtn" class="btn btn-primary btn-sm">&#10003; Apply All to My Profile</button>
+                </div>
+                <table class="overview-table">
+                  <tbody id="extractedTableBody"></tbody>
+                </table>
+                <details class="mt-1">
+                  <summary class="text-sm text-muted" style="cursor:pointer;">View Raw Extracted Resume Text</summary>
+                  <pre id="extractedRawText" style="white-space:pre-wrap;font-size:0.78rem;background:#fff;padding:0.75rem;border:1px solid var(--border);border-radius:8px;max-height:180px;overflow:auto;margin-top:0.5rem;"></pre>
+                </details>
+              </div>
+            </div>
+
+            <!-- SECTION 2: Basic & Summary Inline Section -->
+            <div id="sec-basic" class="prof-sec card no-print" style="display:none;">
+              <h3 class="mb-1">Basic Information &amp; Career Summary</h3>
+              <p class="text-sm text-muted mb-2">Quickly update your headline, contact info, salary expectations, and bio.</p>
+              <form id="basicSectionForm">
                 <div class="form-row">
                   <div class="form-group">
-                    <label class="form-label" for="inpName">Full Name</label>
+                    <label class="form-label" for="inpName">Full Name *</label>
                     <input type="text" id="inpName" class="form-control" required />
                   </div>
                   <div class="form-group">
-                    <label class="form-label" for="inpTitle">Profile Headline</label>
+                    <label class="form-label" for="inpTitle">Profile Headline *</label>
                     <input type="text" id="inpTitle" class="form-control" required />
                   </div>
                 </div>
                 <div class="form-row">
                   <div class="form-group">
-                    <label class="form-label" for="inpQual">Qualification</label>
-                    <select id="inpQual" class="form-control">
-                      <option>ITI</option><option>Diploma</option><option>B.E. / B.Tech</option>
-                      <option>B.Sc / M.Sc</option><option>10th / 12th Pass</option><option>Graduate / Other</option>
-                    </select>
+                    <label class="form-label" for="inpPhone">Mobile Number (+91) *</label>
+                    <input type="tel" id="inpPhone" class="form-control" required />
                   </div>
                   <div class="form-group">
-                    <label class="form-label" for="inpTrade">Trade / Branch</label>
-                    <input type="text" id="inpTrade" class="form-control" required />
-                  </div>
-                </div>
-                <div class="form-row">
-                  <div class="form-group">
-                    <label class="form-label" for="inpCity">City</label>
-                    <input type="text" id="inpCity" class="form-control" required />
-                  </div>
-                  <div class="form-group">
-                    <label class="form-label" for="inpState">State</label>
-                    <input type="text" id="inpState" class="form-control" required />
-                  </div>
-                </div>
-                <div class="form-row">
-                  <div class="form-group">
-                    <label class="form-label" for="inpPhone">Mobile Number (+91)</label>
-                    <input type="text" id="inpPhone" class="form-control" />
-                  </div>
-                  <div class="form-group">
-                    <label class="form-label" for="inpAvailability">Availability</label>
+                    <label class="form-label" for="inpAvailability">Joining Availability</label>
                     <select id="inpAvailability" class="form-control">
                       <option>Immediate</option>
                       <option>15 Days Notice</option>
@@ -130,64 +158,150 @@
                 </div>
                 <div class="form-row">
                   <div class="form-group">
-                    <label class="form-label" for="inpExp">Experience</label>
-                    <input type="text" id="inpExp" class="form-control" />
+                    <label class="form-label" for="inpCity">Current City *</label>
+                    <input type="text" id="inpCity" class="form-control" required />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="inpState">State *</label>
+                    <input type="text" id="inpState" class="form-control" required />
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="inpExp">Total Work Experience</label>
+                    <input type="text" id="inpExp" class="form-control" placeholder="e.g. Fresher or 3 Years" />
                   </div>
                   <div class="form-group">
                     <label class="form-label" for="inpSalary">Expected Monthly Salary (₹)</label>
-                    <input type="text" id="inpSalary" class="form-control" />
+                    <input type="text" id="inpSalary" class="form-control" placeholder="e.g. ₹28,000 / month" />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="inpSummary">Career Objective / Professional Summary</label>
+                  <textarea id="inpSummary" class="form-control"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Save Basic Details</button>
+              </form>
+            </div>
+
+            <!-- SECTION 3: Education & Trade Section -->
+            <div id="sec-education" class="prof-sec card no-print" style="display:none;">
+              <h3 class="mb-1">Education, Trade &amp; NAPS/NATS Registration</h3>
+              <p class="text-sm text-muted mb-2">Keep your ITI/Diploma/Degree credentials accurate for walk-in and campus eligibility.</p>
+              <form id="eduSectionForm">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="inpQual">Highest Qualification *</label>
+                    <select id="inpQual" class="form-control">
+                      <option>ITI</option><option>Diploma</option><option>B.E. / B.Tech</option>
+                      <option>B.Sc / M.Sc</option><option>10th / 12th Pass</option><option>Graduate / Other</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="inpTrade">Trade / Engineering Branch *</label>
+                    <input type="text" id="inpTrade" class="form-control" required />
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="inpCollege">ITI / Polytechnic / College Name</label>
+                    <input type="text" id="inpCollege" class="form-control" placeholder="e.g. Government ITI / Polytechnic" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="inpPercentage">Marks / Percentage / CGPA</label>
+                    <input type="text" id="inpPercentage" class="form-control" placeholder="e.g. 78.5% or 8.2 CGPA" />
                   </div>
                 </div>
                 <div class="form-row">
                   <div class="form-group">
                     <label class="form-label" for="inpPassYear">Passing Year</label>
-                    <input type="text" id="inpPassYear" class="form-control" />
+                    <input type="text" id="inpPassYear" class="form-control" placeholder="e.g. 2025" />
                   </div>
                   <div class="form-group">
-                    <label class="form-label" for="inpNaps">NAPS / NATS Registration ID</label>
-                    <input type="text" id="inpNaps" class="form-control" placeholder="Optional" />
+                    <label class="form-label" for="inpNaps">NAPS / NATS Portal Reg. ID</label>
+                    <input type="text" id="inpNaps" class="form-control" placeholder="e.g. NAPS-2026-XXXXX" />
                   </div>
                 </div>
-                <div class="form-group">
-                  <label class="form-label" for="inpSkills">Skills (comma separated)</label>
-                  <input type="text" id="inpSkills" class="form-control" />
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="inpSummary">Career Summary</label>
-                  <textarea id="inpSummary" class="form-control"></textarea>
-                </div>
-                <button type="submit" class="btn btn-primary">Save Live Profile Updates</button>
+                <button type="submit" class="btn btn-primary">Save Education Section</button>
               </form>
             </div>
 
-            <div class="card">
-              <h3 class="mb-1">Career Summary</h3>
-              <p class="text-muted" id="profSummary"></p>
+            <!-- SECTION 4: Work Experience, Skills & Certifications -->
+            <div id="sec-experience" class="prof-sec grid no-print" style="display:none;gap:1.25rem;">
+              <!-- Skills Chip Builder -->
+              <div class="card">
+                <h3 class="mb-1">Technical Skills (1-Click Chip Editor)</h3>
+                <div class="tags mb-2" id="skillsChipContainer"></div>
+                <div class="flex-gap mb-2">
+                  <input type="text" id="newSkillInput" class="form-control" style="max-width:300px;" placeholder="Add a skill (e.g. PLC, AutoCAD, Welding)" />
+                  <button type="button" id="addSkillBtn" class="btn btn-primary btn-sm">+ Add Skill</button>
+                </div>
+                <div class="text-sm text-light mb-1">Quick Add Popular Indian Industrial Skills:</div>
+                <div class="tags" id="quickSkillSuggestions"></div>
+              </div>
+
+              <!-- Work Experience List + Add Form -->
+              <div class="card">
+                <h3 class="mb-2">Work Experience &amp; Apprenticeships</h3>
+                <div id="experienceList" class="timeline mb-2"></div>
+                <form id="addExpForm" style="border-top:1px solid var(--border);padding-top:1rem;">
+                  <strong class="text-sm">Add Experience / Apprenticeship Entry</strong>
+                  <div class="form-row mt-1">
+                    <div class="form-group">
+                      <input type="text" id="expRole" class="form-control" placeholder="Role (e.g. Maintenance Technician)" required />
+                    </div>
+                    <div class="form-group">
+                      <input type="text" id="expCompany" class="form-control" placeholder="Company / Plant Name" required />
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group">
+                      <input type="text" id="expDuration" class="form-control" placeholder="Duration (e.g. Jan 2024 – Present)" required />
+                    </div>
+                    <div class="form-group">
+                      <input type="text" id="expDetails" class="form-control" placeholder="Key work done (e.g. CNC, 5S, shift ops)" />
+                    </div>
+                  </div>
+                  <button type="submit" class="btn btn-soft btn-sm">+ Add Experience Entry</button>
+                </form>
+              </div>
+
+              <!-- Certifications -->
+              <div class="card">
+                <h3 class="mb-1">Certifications &amp; Licenses</h3>
+                <ul id="certsList" class="feature-list" style="margin:0.5rem 0 1rem;"></ul>
+                <div class="flex-gap">
+                  <input type="text" id="newCertInput" class="form-control" style="max-width:360px;" placeholder="e.g. NCVT Trade Certificate / Valid 2W Driving Licence" />
+                  <button type="button" id="addCertBtn" class="btn btn-outline btn-sm">+ Add Certification</button>
+                </div>
+              </div>
             </div>
 
-            <div class="card">
-              <div class="flex-between mb-2">
-                <h3>Technical Skills &amp; Certifications</h3>
-                <span class="badge badge-blue" id="skillsCountBadge">0 Skills</span>
+            <!-- SECTION 5: Auto-Templates & Live Printable Resume Builder -->
+            <div id="sec-templates" class="prof-sec grid" style="display:none;gap:1.25rem;">
+              <div class="card no-print">
+                <h3 class="mb-1">1-Click Role Content Auto-Templates</h3>
+                <p class="text-sm text-muted mb-2">Pick an Indian technical role template to auto-fill a polished Headline, Career Summary, and Core Skills instantly.</p>
+                <div class="grid grid-3" id="roleTemplatesGrid"></div>
               </div>
-              <div class="tags" id="profSkillsList"></div>
-            </div>
 
-            <div class="grid grid-2">
-              <div class="card">
-                <h3 class="mb-1">Education &amp; Trade Record</h3>
-                <strong id="eduHeading"></strong>
-                <p class="text-sm text-muted" id="eduSub"></p>
-                <p class="text-sm text-light mt-1">Eligible for verified campus placements, walk-in drives, and direct technical recruitments.</p>
+              <div class="card no-print">
+                <div class="flex-between mb-2">
+                  <div>
+                    <h3>Visual Resume Layout &amp; PDF Download</h3>
+                    <p class="text-sm text-muted">Switch resume templates live and print or save as a clean PDF for walk-in drives.</p>
+                  </div>
+                  <div class="flex-gap">
+                    <button type="button" class="btn btn-outline btn-sm tpl-pick-btn" data-tpl="tpl-modern">Modern Technical</button>
+                    <button type="button" class="btn btn-outline btn-sm tpl-pick-btn" data-tpl="tpl-classic">Classic Industrial</button>
+                    <button type="button" class="btn btn-outline btn-sm tpl-pick-btn" data-tpl="tpl-compact">Compact Campus</button>
+                    <button type="button" id="printResumeBtn" class="btn btn-primary btn-sm">&#128424; Print / Save PDF</button>
+                  </div>
+                </div>
               </div>
-              <div class="card">
-                <h3 class="mb-1">Walk-in Readiness Checklist</h3>
-                <ul class="feature-list" style="margin:0.5rem 0 0;">
-                  <li>&#10003; Aadhaar &amp; PAN Card Ready</li>
-                  <li>&#10003; 10th / 12th &amp; Technical Marksheets</li>
-                  <li>&#10003; Bank Passbook &amp; 4 Passport Photos</li>
-                </ul>
-              </div>
+
+              <!-- Live Printable Resume Sheet -->
+              <div id="liveResumeSheet" class="resume-sheet tpl-modern"></div>
             </div>
           </div>
         </div>
@@ -196,48 +310,340 @@
   </main>
 
   <div id="site-footer"></div>
+  <!-- Client-side PDF & DOCX parsing libraries for Resume Auto-Fetch -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <script src="js/cloud-config.js"></script>
   <script src="js/app.js"></script>
   <script>
     HireBridge.renderLayout('employee-profile');
-    const editCard = document.getElementById('editProfileCard');
+
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    const QUICK_SKILLS = ['PLC & SCADA', 'VFD Setup', 'AutoCAD', '5S & Kaizen', 'CNC Machine', 'QA/QC Testing', 'DCS Operation', 'EV & BMS Servicing', 'ITI Fitter', 'Electrical Maintenance', 'Industrial Safety (LOTO)', 'Site Execution'];
+
+    const ROLE_TEMPLATES = [
+      {
+        id: 'iti-fitter',
+        label: 'ITI Fitter / Plant Tech',
+        qualification: 'ITI',
+        trade: 'Fitter',
+        title: 'ITI Fitter & Industrial Maintenance Technician',
+        summary: 'NCVT-qualified ITI Fitter skilled in mechanical assembly, preventive machine maintenance, blueprint reading, vernier/micrometer inspection, and 5S shop-floor safety.',
+        skills: ['ITI Fitter', 'Mechanical Assembly', 'Preventive Maintenance', 'Blueprint Reading', '5S & Kaizen', 'Industrial Safety']
+      },
+      {
+        id: 'iti-elec',
+        label: 'ITI Electrician / Controls',
+        qualification: 'ITI',
+        trade: 'Electrician',
+        title: 'ITI Electrician — Industrial Wiring & Panel Maintenance',
+        summary: 'Certified ITI Electrician experienced in 3-phase induction motors, control panels, starter wiring, multimeter diagnostics, and lockout-tagout (LOTO) plant safety.',
+        skills: ['ITI Electrician', 'Control Panels', 'Motor Maintenance', 'Electrical Wiring', 'Multimeter Testing', 'Safety (LOTO)']
+      },
+      {
+        id: 'dip-mech',
+        label: 'Diploma Mechanical (DET)',
+        qualification: 'Diploma',
+        trade: 'Mechanical Engineering',
+        title: 'Diploma Mechanical Production & Maintenance Engineer',
+        summary: 'Result-oriented Mechanical Diploma Engineer proficient in production line monitoring, CNC/VMC operations, AutoCAD drafting, quality control, and lean manufacturing.',
+        skills: ['Mechanical Production', 'AutoCAD', 'CNC Operations', 'Quality Control', 'Lean Manufacturing', '5S & Kaizen']
+      },
+      {
+        id: 'btech-ev',
+        label: 'B.Tech Electrical & EV',
+        qualification: 'B.E. / B.Tech',
+        trade: 'Electrical & Electronics',
+        title: 'Electrical & EV Battery Systems Engineer (GET)',
+        summary: 'B.Tech Electrical Engineer specializing in lithium-ion battery diagnostics, BMS troubleshooting, PLC/VFD automation, assembly line supervision, and reliability testing.',
+        skills: ['PLC & VFD', 'EV & BMS Servicing', 'Lithium-Ion Battery', 'Assembly Supervision', 'Electrical Testing', 'Lean Manufacturing']
+      },
+      {
+        id: 'chem-qaqc',
+        label: 'Chemical / Pharma QA-QC',
+        qualification: 'B.Sc / M.Sc',
+        trade: 'Chemistry / QA-QC',
+        title: 'Chemical & Pharmaceutical QA/QC Process Specialist',
+        summary: 'Chemistry graduate trained in analytical QA/QC testing, HPLC/titration methods, GMP/ISO batch documentation, DCS process monitoring, and chemical plant safety.',
+        skills: ['QA/QC Chemistry', 'GMP Compliance', 'HPLC', 'DCS Monitoring', 'Chemical Safety', 'ISO Documentation']
+      },
+      {
+        id: 'civil-site',
+        label: 'Civil Site & QA/QC',
+        qualification: 'B.E. / B.Tech',
+        trade: 'Civil Engineering',
+        title: 'Civil Site Execution & Structural QA/QC Engineer',
+        summary: 'Civil Engineer experienced in structural RCC execution, BBS verification, data center & commercial finishing works, contractor billing, and site safety compliance.',
+        skills: ['Site Execution', 'Structural QA/QC', 'BBS Verification', 'AutoCAD Civil', 'Data Center Projects', 'Site Supervision']
+      }
+    ];
+
+    let lastExtractedData = null;
+
+    // Smart Indian Resume Text Parser
+    function parseIndianResumeText(rawText) {
+      const text = String(rawText || '').replace(/\r/g, '\n');
+      const lines = text.split('\n').map((l) => l.trim()).filter(Boolean);
+
+      // Name: first clean line without email/phone/resume header
+      let name = '';
+      for (const line of lines.slice(0, 6)) {
+        if (/resume|curriculum vitae|cv|bio-?data|@|\d{6,}/i.test(line)) continue;
+        if (line.length >= 3 && line.length <= 42 && /^[A-Za-z.\s]+$/.test(line)) {
+          name = line.replace(/\s+/g, ' ').trim();
+          break;
+        }
+      }
+
+      const emailMatch = text.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+      const phoneMatch = text.match(/(?:\+91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}/);
+      const napsMatch = text.match(/\b(?:NAPS|NATS)[-\s]?[A-Z0-9-]{4,20}\b/i);
+      const yearMatches = text.match(/\b(201[5-9]|202[0-7])\b/g);
+      const passingYear = yearMatches ? yearMatches[yearMatches.length - 1] : '';
+      const pctMatch = text.match(/(\d{2}(?:\.\d{1,2})?\s?%|\d\.\d{1,2}\s?CGPA)/i);
+      const expMatch = text.match(/(\d+\+?\s*(?:years?|yrs?))\s*(?:of\s+)?(?:experience|exp)/i);
+      const experienceYears = expMatch ? expMatch[1].replace(/yrs?/i, 'Years') : (/fresher/i.test(text) ? 'Fresher' : '');
+
+      // Qualification detection
+      let qualification = '';
+      if (/b\.?\s?tech|b\.?\s?e\.?\b|bachelor of engineering/i.test(text)) qualification = 'B.E. / B.Tech';
+      else if (/m\.?\s?sc|b\.?\s?sc/i.test(text)) qualification = 'B.Sc / M.Sc';
+      else if (/diploma|polytechnic/i.test(text)) qualification = 'Diploma';
+      else if (/\biti\b|ncvt|scvt/i.test(text)) qualification = 'ITI';
+      else if (/12th|10th|ssc|hsc/i.test(text)) qualification = '10th / 12th Pass';
+
+      // Trade / Branch detection
+      const branchMap = [
+        ['Mechanical Engineering', /mechanical/i],
+        ['Electrical & Electronics', /electrical|electronics|eee|ece/i],
+        ['Civil Engineering', /\bcivil\b/i],
+        ['Instrumentation & Control', /instrumentation|imcp/i],
+        ['Chemical Engineering', /chemical/i],
+        ['Chemistry / QA-QC', /chemistry|pharma|qa\/?qc/i],
+        ['Fitter', /\bfitter\b/i],
+        ['Electrician', /\belectrician\b/i],
+        ['Welder', /\bwelder|welding\b/i],
+        ['Machinist / Turner', /machinist|turner/i],
+        ['CSE / IT', /computer science|\bcse\b|information technology|copa/i]
+      ];
+      let trade = '';
+      for (const [label, rx] of branchMap) {
+        if (rx.test(text)) { trade = label; break; }
+      }
+
+      // City & State detection
+      const cityStateMap = [
+        ['Pune', 'Maharashtra'], ['Mumbai', 'Maharashtra'], ['Navi Mumbai', 'Maharashtra'], ['Thane', 'Maharashtra'], ['Ambernath', 'Maharashtra'], ['Nagpur', 'Maharashtra'],
+        ['Bharuch', 'Gujarat'], ['Ahmedabad', 'Gujarat'], ['Surat', 'Gujarat'], ['Vadodara', 'Gujarat'], ['Bhuj', 'Gujarat'], ['Kosamba', 'Gujarat'],
+        ['Raipur', 'Chhattisgarh'], ['Bilaspur', 'Chhattisgarh'], ['Durg', 'Chhattisgarh'],
+        ['Indore', 'Madhya Pradesh'], ['Pithampur', 'Madhya Pradesh'], ['Bhopal', 'Madhya Pradesh'],
+        ['Chennai', 'Tamil Nadu'], ['Puducherry', 'Tamil Nadu'], ['Coimbatore', 'Tamil Nadu'],
+        ['Gurugram', 'Haryana'], ['Manesar', 'Haryana'], ['Faridabad', 'Haryana'],
+        ['Neemrana', 'Rajasthan'], ['Jaipur', 'Rajasthan'],
+        ['Deoria', 'Uttar Pradesh'], ['Lucknow', 'Uttar Pradesh'], ['Noida', 'Uttar Pradesh'], ['Kanpur', 'Uttar Pradesh'],
+        ['Una', 'Himachal Pradesh'], ['Bengaluru', 'Karnataka'], ['Hyderabad', 'Telangana'], ['Kolkata', 'West Bengal'], ['Delhi', 'Delhi NCR']
+      ];
+      let city = '', state = '';
+      for (const [c, s] of cityStateMap) {
+        if (new RegExp('\\b' + c + '\\b', 'i').test(text)) { city = c; state = s; break; }
+      }
+
+      // Skills dictionary scan
+      const skillDict = [
+        'PLC', 'SCADA', 'VFD', 'DCS', 'AutoCAD', 'SolidWorks', 'CNC', 'VMC', '5S', 'Kaizen',
+        'Lean Manufacturing', 'QA/QC', 'GMP', 'HPLC', 'BMS', 'Lithium-Ion Battery', 'EV Servicing',
+        'ITI Fitter', 'ITI Electrician', 'Welding', 'Preventive Maintenance', 'Production Planning',
+        'Site Execution', 'Structural QA/QC', 'Industrial Safety', 'LOTO', 'MS Excel', 'Python', 'SQL', 'JavaScript'
+      ];
+      const skills = skillDict.filter((sk) => new RegExp(sk.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i').test(text));
+
+      // Career summary / objective snippet
+      const objMatch = text.match(/(?:career\s+objective|professional\s+summary|summary|profile|about\s+me)\s*[:\-]?\s*([^\n]{30,320})/i);
+      const summary = objMatch ? objMatch[1].trim() : '';
+
+      const collegeMatch = text.match(/((?:Government|Govt\.?|Private)?\s*(?:ITI|Polytechnic|Institute|College|University)[^\n,]{3,60})/i);
+
+      return {
+        name,
+        email: emailMatch ? emailMatch[0] : '',
+        phone: phoneMatch ? phoneMatch[0] : '',
+        qualification,
+        trade,
+        college: collegeMatch ? collegeMatch[1].trim() : '',
+        passingYear,
+        percentage: pctMatch ? pctMatch[1] : '',
+        experienceYears,
+        city,
+        state,
+        napsId: napsMatch ? napsMatch[0].toUpperCase() : '',
+        skills,
+        summary
+      };
+    }
+
+    async function extractTextFromFile(file) {
+      const ext = file.name.split('.').pop().toLowerCase();
+      if (ext === 'txt') {
+        return await file.text();
+      }
+      if (ext === 'pdf') {
+        if (!window.pdfjsLib) throw new Error('PDF parser library did not load (check internet connection) — you can also upload a .DOCX or .TXT resume.');
+        const buf = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+        let fullText = '';
+        for (let p = 1; p <= Math.min(pdf.numPages, 6); p++) {
+          const page = await pdf.getPage(p);
+          const tc = await page.getTextContent();
+          fullText += tc.items.map((it) => it.str).join(' ') + '\n';
+        }
+        return fullText;
+      }
+      if (ext === 'docx') {
+        if (!window.JSZip) throw new Error('DOCX parser library did not load.');
+        const buf = await file.arrayBuffer();
+        const zip = await JSZip.loadAsync(buf);
+        const xmlFile = zip.file('word/document.xml');
+        if (!xmlFile) throw new Error('Invalid DOCX document.');
+        const xml = await xmlFile.async('string');
+        return xml.replace(/<\/w:p>/g, '\n').replace(/<[^>]+>/g, ' ').replace(/[ \t]+/g, ' ');
+      }
+      throw new Error('Unsupported format. Please upload .PDF, .DOCX, or .TXT');
+    }
+
+    function showExtractedPreview(parsed, rawText, fileMeta) {
+      lastExtractedData = { parsed, fileMeta };
+      const rows = [
+        ['Detected Name', parsed.name || '—'],
+        ['Mobile (+91)', parsed.phone || '—'],
+        ['Qualification', parsed.qualification || '—'],
+        ['Trade / Branch', parsed.trade || '—'],
+        ['College / ITI', parsed.college || '—'],
+        ['Passing Year & Marks', [parsed.passingYear, parsed.percentage].filter(Boolean).join(' • ') || '—'],
+        ['Experience', parsed.experienceYears || '—'],
+        ['City & State', [parsed.city, parsed.state].filter(Boolean).join(', ') || '—'],
+        ['NAPS / NATS ID', parsed.napsId || '—'],
+        ['Detected Skills', parsed.skills.length ? parsed.skills.join(', ') : '—'],
+        ['Career Summary', parsed.summary || '—']
+      ];
+      document.getElementById('extractedTableBody').innerHTML = rows.map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join('');
+      document.getElementById('extractedRawText').textContent = rawText.slice(0, 2500);
+      document.getElementById('extractedPreviewCard').style.display = 'block';
+    }
+
+    async function handleResumeFile(file) {
+      const statusBox = document.getElementById('parseStatusBox');
+      statusBox.style.display = 'block';
+      statusBox.textContent = `Reading "${file.name}" (${Math.round(file.size / 1024)} KB) and auto-fetching details...`;
+      try {
+        const rawText = await extractTextFromFile(file);
+        const parsed = parseIndianResumeText(rawText);
+        const fileMeta = {
+          name: file.name,
+          sizeKb: Math.max(1, Math.round(file.size / 1024)),
+          uploadedAt: new Date().toISOString()
+        };
+        statusBox.textContent = `Success! Extracted details from "${file.name}". Review below and click "Apply All to My Profile".`;
+        showExtractedPreview(parsed, rawText, fileMeta);
+      } catch (err) {
+        statusBox.textContent = `Could not parse "${file.name}": ${err.message}`;
+      }
+    }
+
+    function computeScore(p) {
+      let score = 40;
+      if (p.summary && p.summary.length > 25) score += 10;
+      if (p.college) score += 10;
+      if (p.skills && p.skills.length >= 3) score += 10;
+      if (p.experiences && p.experiences.length > 0) score += 10;
+      if (p.certifications && p.certifications.length > 0) score += 10;
+      if (p.resumeFile) score += 10;
+      return Math.min(100, score);
+    }
+
+    function renderResumeSheet(p) {
+      const sheet = document.getElementById('liveResumeSheet');
+      const tpl = p.templateStyle || 'tpl-modern';
+      sheet.className = 'resume-sheet ' + tpl;
+      const exps = p.experiences || [];
+      const certs = p.certifications || [];
+      sheet.innerHTML = `
+        <div class="flex-between" style="border-bottom:2px solid var(--border);padding-bottom:0.9rem;margin-bottom:1rem;">
+          <div>
+            <h2 style="font-size:1.6rem;margin-bottom:0.2rem;">${p.name}</h2>
+            <div style="color:var(--primary);font-weight:600;">${p.title || `${p.qualification} — ${p.trade}`}</div>
+          </div>
+          <div style="text-align:right;font-size:0.85rem;color:var(--text-muted);">
+            <div>${p.phone} &bull; ${p.email}</div>
+            <div>${p.location}</div>
+            ${p.napsId ? `<div>NAPS/NATS: <strong>${p.napsId}</strong></div>` : ''}
+          </div>
+        </div>
+
+        <div class="mb-2">
+          <h4 style="text-transform:uppercase;font-size:0.82rem;letter-spacing:0.06em;color:var(--text-light);margin-bottom:0.35rem;">Career Summary</h4>
+          <p class="text-sm">${p.summary || 'Dedicated technical professional seeking industrial growth opportunities.'}</p>
+        </div>
+
+        <div class="mb-2">
+          <h4 style="text-transform:uppercase;font-size:0.82rem;letter-spacing:0.06em;color:var(--text-light);margin-bottom:0.35rem;">Technical Qualification</h4>
+          <div class="text-sm"><strong>${p.qualification} in ${p.trade}</strong> ${p.college ? `— ${p.college}` : ''}</div>
+          <div class="text-sm text-muted">Passing Year: ${p.passingYear || 'N/A'} ${p.percentage ? `• Score: ${p.percentage}` : ''} • Experience: ${p.experienceYears}</div>
+        </div>
+
+        <div class="mb-2">
+          <h4 style="text-transform:uppercase;font-size:0.82rem;letter-spacing:0.06em;color:var(--text-light);margin-bottom:0.35rem;">Core Technical Skills</h4>
+          <div class="tags">${(p.skills || []).map((s) => `<span class="tag">${s}</span>`).join('')}</div>
+        </div>
+
+        ${exps.length ? `
+          <div class="mb-2">
+            <h4 style="text-transform:uppercase;font-size:0.82rem;letter-spacing:0.06em;color:var(--text-light);margin-bottom:0.35rem;">Work Experience &amp; Training</h4>
+            ${exps.map((e) => `
+              <div style="margin-bottom:0.65rem;">
+                <div class="flex-between text-sm"><strong>${e.role} — ${e.company}</strong><span class="text-muted">${e.duration}</span></div>
+                ${e.details ? `<p class="text-sm text-muted">${e.details}</p>` : ''}
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+
+        ${certs.length ? `
+          <div>
+            <h4 style="text-transform:uppercase;font-size:0.82rem;letter-spacing:0.06em;color:var(--text-light);margin-bottom:0.35rem;">Certifications</h4>
+            <ul class="text-sm text-muted">${certs.map((c) => `<li>&#10003; ${c}</li>`).join('')}</ul>
+          </div>
+        ` : ''}
+      `;
+    }
 
     function renderProfile() {
       const emp = HireBridge.getCurrentEmployee();
       const org = HireBridge.getCurrentEmployer();
       const gate = document.getElementById('empProfileGate');
       const ws = document.getElementById('empProfileWorkspace');
-      const editBtn = document.getElementById('toggleEditBtn');
 
       if (!emp) {
         ws.style.display = 'none';
-        editBtn.style.display = 'none';
         gate.style.display = 'block';
         if (org) {
           document.getElementById('profGateBadge').textContent = 'Employee Self-Service Only';
           document.getElementById('profGateTitle').textContent = 'You Are Signed In as an Employer';
-          document.getElementById('profGateMsg').textContent =
-            'This page is for Employees to manage their own personal resume. To browse candidate profiles, use the Employer Talent Directory.';
-          document.getElementById('profGateActions').innerHTML = `
-            <a href="employee-directory.html" class="btn btn-primary">Open Talent Directory</a>
-            <a href="employer-dashboard.html" class="btn btn-outline">Employer Dashboard</a>
-          `;
+          document.getElementById('profGateMsg').textContent = 'Use the Employer Talent Directory to view public candidate profiles.';
+          document.getElementById('profGateActions').innerHTML = `<a href="employee-directory.html" class="btn btn-primary">Open Talent Directory</a><a href="employer-dashboard.html" class="btn btn-outline">Employer Dashboard</a>`;
         } else {
           document.getElementById('profGateBadge').textContent = 'Employee Login Required';
-          document.getElementById('profGateTitle').textContent = 'Sign In to View Your Employee Profile';
-          document.getElementById('profGateMsg').textContent =
-            'Employee profiles are private to each account holder. Sign in or create an Employee account to manage your resume and skills.';
-          document.getElementById('profGateActions').innerHTML = `
-            <a href="employee-auth.html" class="btn btn-primary btn-lg">Employee Login / Sign Up</a>
-            <a href="index.html" class="btn btn-outline">Browse Jobs</a>
-          `;
+          document.getElementById('profGateTitle').textContent = 'Sign In to Manage Your Resume & Profile';
+          document.getElementById('profGateMsg').textContent = 'Sign in with your Employee account to upload a resume, auto-fetch details, and use profile templates.';
+          document.getElementById('profGateActions').innerHTML = `<a href="employee-auth.html" class="btn btn-primary btn-lg">Employee Login / Sign Up</a><a href="index.html" class="btn btn-outline">Browse Jobs</a>`;
         }
         return;
       }
 
       gate.style.display = 'none';
       ws.style.display = 'grid';
-      editBtn.style.display = 'inline-flex';
 
       const p = emp;
       document.getElementById('profInitials').textContent = p.initials || 'EM';
@@ -246,73 +652,309 @@
       document.getElementById('profAvailability').textContent = p.availability || 'Immediate';
       document.getElementById('profQualBadge').textContent = p.qualification;
       document.getElementById('profTrade').textContent = p.trade;
-      document.getElementById('profPassYear').textContent = p.passingYear || '—';
+      document.getElementById('profCollege').textContent = p.college || 'Not Added';
+      document.getElementById('profPassYear').textContent = [p.passingYear, p.percentage].filter(Boolean).join(' • ') || '—';
       document.getElementById('profLocation').textContent = p.location;
       document.getElementById('profEmail').textContent = p.email;
       document.getElementById('profPhone').textContent = p.phone;
       document.getElementById('profExp').textContent = p.experienceYears;
       document.getElementById('profSalary').textContent = p.expectedSalary;
       document.getElementById('profNaps').textContent = p.napsId || 'Not Linked';
-      document.getElementById('profSummary').textContent = p.summary;
 
-      document.getElementById('eduHeading').textContent = `${p.qualification} in ${p.trade}`;
-      document.getElementById('eduSub').textContent = `Batch of ${p.passingYear || '2025'} • ${p.location}`;
+      const score = computeScore(p);
+      document.getElementById('profScoreText').textContent = score + '%';
+      document.getElementById('profScoreBar').style.width = score + '%';
 
-      const skills = p.skills || [];
-      document.getElementById('skillsCountBadge').textContent = `${skills.length} Skills`;
-      document.getElementById('profSkillsList').innerHTML = skills
-        .map((s) => `<span class="tag" style="background:var(--primary-light);color:var(--primary);">${s}</span>`)
-        .join('');
+      const rMeta = p.resumeFile;
+      document.getElementById('resumeBadgeLine').innerHTML = rMeta
+        ? `Attached Resume: <strong>${rMeta.name}</strong> (${rMeta.sizeKb} KB)`
+        : 'Upload your resume to boost profile score to 100%.';
+      document.getElementById('uploadedFileMeta').innerHTML = rMeta
+        ? `<span class="badge badge-green">&#10003; Uploaded: ${rMeta.name} (${rMeta.sizeKb} KB)</span>`
+        : '';
 
-      document.getElementById('inpName').value = p.name;
+      // Populate Basic & Education inputs
+      document.getElementById('inpName').value = p.name || '';
       document.getElementById('inpTitle').value = p.title || '';
-      document.getElementById('inpQual').value = p.qualification;
-      document.getElementById('inpTrade').value = p.trade;
+      document.getElementById('inpPhone').value = p.phone || '';
+      document.getElementById('inpAvailability').value = p.availability || 'Immediate';
       document.getElementById('inpCity').value = p.city || '';
       document.getElementById('inpState').value = p.state || '';
-      document.getElementById('inpPhone').value = p.phone;
-      document.getElementById('inpAvailability').value = p.availability || 'Immediate';
-      document.getElementById('inpExp').value = p.experienceYears;
-      document.getElementById('inpSalary').value = p.expectedSalary;
+      document.getElementById('inpExp').value = p.experienceYears || '';
+      document.getElementById('inpSalary').value = p.expectedSalary || '';
+      document.getElementById('inpSummary').value = p.summary || '';
+
+      document.getElementById('inpQual').value = p.qualification || 'ITI';
+      document.getElementById('inpTrade').value = p.trade || '';
+      document.getElementById('inpCollege').value = p.college || '';
+      document.getElementById('inpPercentage').value = p.percentage || '';
       document.getElementById('inpPassYear').value = p.passingYear || '';
       document.getElementById('inpNaps').value = p.napsId || '';
-      document.getElementById('inpSkills').value = skills.join(', ');
-      document.getElementById('inpSummary').value = p.summary;
+
+      // Skills chips
+      const skills = p.skills || [];
+      document.getElementById('skillsChipContainer').innerHTML = skills.length
+        ? skills.map((s) => `<span class="skill-chip-removable">${s}<button type="button" class="rm-skill-btn" data-skill="${s.replace(/"/g, '&quot;')}">&times;</button></span>`).join('')
+        : '<span class="text-sm text-muted">No skills added yet.</span>';
+
+      document.querySelectorAll('.rm-skill-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const updated = (emp.skills || []).filter((s) => s !== btn.dataset.skill);
+          HireBridge.updateEmployeeProfile(emp.id, { skills: updated });
+          renderProfile();
+        });
+      });
+
+      document.getElementById('quickSkillSuggestions').innerHTML = QUICK_SKILLS
+        .filter((s) => !skills.includes(s))
+        .map((s) => `<button type="button" class="chat-quick-chip quick-add-skill" data-skill="${s}">+ ${s}</button>`)
+        .join('');
+
+      document.querySelectorAll('.quick-add-skill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const updated = [...(emp.skills || []), btn.dataset.skill];
+          HireBridge.updateEmployeeProfile(emp.id, { skills: updated });
+          HireBridge.showToast(`Added skill: ${btn.dataset.skill}`);
+          renderProfile();
+        });
+      });
+
+      // Experiences list
+      const exps = p.experiences || [];
+      document.getElementById('experienceList').innerHTML = exps.length
+        ? exps.map((e) => `
+            <div class="timeline-item">
+              <div class="flex-between">
+                <strong>${e.role} &mdash; ${e.company}</strong>
+                <div class="flex-gap">
+                  <span class="badge badge-gray">${e.duration}</span>
+                  <button type="button" class="btn btn-danger-outline btn-sm rm-exp-btn" data-id="${e.id}" style="padding:0.15rem 0.5rem;font-size:0.75rem;">Remove</button>
+                </div>
+              </div>
+              ${e.details ? `<p class="text-sm text-muted mt-1">${e.details}</p>` : ''}
+            </div>
+          `).join('')
+        : '<p class="text-sm text-muted">No work experience entries added yet (Freshers can add internships or ITI project training).</p>';
+
+      document.querySelectorAll('.rm-exp-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const updated = (emp.experiences || []).filter((x) => x.id !== btn.dataset.id);
+          HireBridge.updateEmployeeProfile(emp.id, { experiences: updated });
+          renderProfile();
+        });
+      });
+
+      // Certifications list
+      const certs = p.certifications || [];
+      document.getElementById('certsList').innerHTML = certs.length
+        ? certs.map((c, idx) => `<li class="flex-between"><span>&#10003; ${c}</span><button type="button" class="btn btn-outline btn-sm rm-cert-btn" data-idx="${idx}" style="padding:0.1rem 0.45rem;font-size:0.75rem;">&times;</button></li>`).join('')
+        : '<li class="text-muted">No certifications added yet.</li>';
+
+      document.querySelectorAll('.rm-cert-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const updated = (emp.certifications || []).filter((_, i) => i !== Number(btn.dataset.idx));
+          HireBridge.updateEmployeeProfile(emp.id, { certifications: updated });
+          renderProfile();
+        });
+      });
+
+      // Role Auto-Templates Grid
+      document.getElementById('roleTemplatesGrid').innerHTML = ROLE_TEMPLATES.map((t) => `
+        <div class="card" style="padding:1rem;">
+          <span class="badge badge-blue mb-1">${t.qualification}</span>
+          <h4 class="mb-1">${t.label}</h4>
+          <p class="text-sm text-muted mb-2">${t.skills.slice(0, 4).join(', ')}</p>
+          <button type="button" class="btn btn-soft btn-sm apply-role-tpl" data-tpl-id="${t.id}" style="width:100%;">Apply Template</button>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.apply-role-tpl').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tpl = ROLE_TEMPLATES.find((t) => t.id === btn.dataset.tplId);
+          if (!tpl) return;
+          HireBridge.updateEmployeeProfile(emp.id, {
+            qualification: tpl.qualification,
+            trade: tpl.trade,
+            title: tpl.title,
+            summary: tpl.summary,
+            skills: [...new Set([...(emp.skills || []), ...tpl.skills])]
+          });
+          HireBridge.showToast(`Applied "${tpl.label}" auto-template to your profile!`);
+          renderProfile();
+        });
+      });
+
+      renderResumeSheet(p);
     }
 
-    document.getElementById('toggleEditBtn').addEventListener('click', () => {
-      const hidden = editCard.style.display === 'none';
-      editCard.style.display = hidden ? 'block' : 'none';
-      if (hidden) editCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // Section tabs
+    document.querySelectorAll('#profileSectionTabs .tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#profileSectionTabs .tab-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.prof-sec').forEach((s) => (s.style.display = 'none'));
+        const target = document.getElementById('sec-' + btn.dataset.sec);
+        target.style.display = ['experience', 'templates'].includes(btn.dataset.sec) ? 'grid' : 'block';
+      });
     });
 
-    document.getElementById('cancelEditBtn').addEventListener('click', () => { editCard.style.display = 'none'; });
+    // Resume upload dropzone
+    const dropZone = document.getElementById('resumeDropZone');
+    const fileInput = document.getElementById('resumeFileInput');
+    dropZone.addEventListener('click', () => fileInput.click());
+    dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('dragover');
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) handleResumeFile(e.dataTransfer.files[0]);
+    });
+    fileInput.addEventListener('change', () => {
+      if (fileInput.files && fileInput.files[0]) handleResumeFile(fileInput.files[0]);
+    });
 
-    document.getElementById('editProfileForm').addEventListener('submit', (e) => {
+    document.getElementById('sampleResumeBtn').addEventListener('click', () => {
+      const sampleText = `SURESH KUMAR PATEL
+Bharuch, Gujarat | +91 98791 44210 | suresh.mech@example.in
+NAPS-GJ-2025-7712
+
+CAREER OBJECTIVE:
+Dedicated Diploma Mechanical Engineering graduate with 2 years experience in chemical plant preventive maintenance, PLC/VFD basics, and 5S shop-floor discipline.
+
+EDUCATION:
+Diploma in Mechanical Engineering — Government Polytechnic Bharuch (2024) — 81.2%
+
+TECHNICAL SKILLS:
+AutoCAD, PLC, VFD, Preventive Maintenance, 5S, Kaizen, CNC, Industrial Safety, LOTO`;
+      const parsed = parseIndianResumeText(sampleText);
+      document.getElementById('parseStatusBox').style.display = 'block';
+      document.getElementById('parseStatusBox').textContent = 'Sample Indian Resume parsed! Click "Apply All to My Profile" to test auto-fetching.';
+      showExtractedPreview(parsed, sampleText, { name: 'Sample_Indian_Technical_Resume.pdf', sizeKb: 84, uploadedAt: new Date().toISOString() });
+    });
+
+    document.getElementById('applyExtractedBtn').addEventListener('click', () => {
+      const emp = HireBridge.getCurrentEmployee();
+      if (!emp || !lastExtractedData) return;
+      const d = lastExtractedData.parsed;
+      const updates = { resumeFile: lastExtractedData.fileMeta };
+      if (d.name) updates.name = d.name;
+      if (d.phone) updates.phone = d.phone;
+      if (d.qualification) updates.qualification = d.qualification;
+      if (d.trade) updates.trade = d.trade;
+      if (d.college) updates.college = d.college;
+      if (d.passingYear) updates.passingYear = d.passingYear;
+      if (d.percentage) updates.percentage = d.percentage;
+      if (d.experienceYears) updates.experienceYears = d.experienceYears;
+      if (d.city) updates.city = d.city;
+      if (d.state) updates.state = d.state;
+      if (d.napsId) updates.napsId = d.napsId;
+      if (d.summary) updates.summary = d.summary;
+      if (d.skills && d.skills.length) updates.skills = [...new Set([...(emp.skills || []), ...d.skills])];
+      if (d.qualification && d.trade) updates.title = `${d.qualification} — ${d.trade}`;
+
+      HireBridge.updateEmployeeProfile(emp.id, updates);
+      HireBridge.renderLayout('employee-profile');
+      renderProfile();
+      HireBridge.showToast('Resume details auto-fetched and saved to your profile!');
+    });
+
+    // Save Basic Section
+    document.getElementById('basicSectionForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const emp = HireBridge.getCurrentEmployee();
       if (!emp) return;
       HireBridge.updateEmployeeProfile(emp.id, {
         name: document.getElementById('inpName').value.trim(),
         title: document.getElementById('inpTitle').value.trim(),
-        qualification: document.getElementById('inpQual').value,
-        trade: document.getElementById('inpTrade').value.trim(),
-        city: document.getElementById('inpCity').value.trim(),
-        state: document.getElementById('inpState').value.trim(),
         phone: document.getElementById('inpPhone').value.trim(),
         availability: document.getElementById('inpAvailability').value,
+        city: document.getElementById('inpCity').value.trim(),
+        state: document.getElementById('inpState').value.trim(),
         experienceYears: document.getElementById('inpExp').value.trim(),
         expectedSalary: document.getElementById('inpSalary').value.trim(),
-        passingYear: document.getElementById('inpPassYear').value.trim(),
-        napsId: document.getElementById('inpNaps').value.trim(),
-        skills: document.getElementById('inpSkills').value.split(',').map((s) => s.trim()).filter(Boolean),
         summary: document.getElementById('inpSummary').value.trim()
       });
-      editCard.style.display = 'none';
       HireBridge.renderLayout('employee-profile');
       renderProfile();
-      HireBridge.showToast('Your profile has been updated live!');
+      HireBridge.showToast('Basic profile details saved live!');
     });
+
+    // Save Education Section
+    document.getElementById('eduSectionForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const emp = HireBridge.getCurrentEmployee();
+      if (!emp) return;
+      HireBridge.updateEmployeeProfile(emp.id, {
+        qualification: document.getElementById('inpQual').value,
+        trade: document.getElementById('inpTrade').value.trim(),
+        college: document.getElementById('inpCollege').value.trim(),
+        percentage: document.getElementById('inpPercentage').value.trim(),
+        passingYear: document.getElementById('inpPassYear').value.trim(),
+        napsId: document.getElementById('inpNaps').value.trim()
+      });
+      renderProfile();
+      HireBridge.showToast('Education & Trade section updated!');
+    });
+
+    // Add Skill
+    function addNewSkill() {
+      const emp = HireBridge.getCurrentEmployee();
+      const inp = document.getElementById('newSkillInput');
+      const val = inp.value.trim();
+      if (!emp || !val) return;
+      const updated = [...new Set([...(emp.skills || []), val])];
+      HireBridge.updateEmployeeProfile(emp.id, { skills: updated });
+      inp.value = '';
+      renderProfile();
+    }
+    document.getElementById('addSkillBtn').addEventListener('click', addNewSkill);
+    document.getElementById('newSkillInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); addNewSkill(); }
+    });
+
+    // Add Experience
+    document.getElementById('addExpForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const emp = HireBridge.getCurrentEmployee();
+      if (!emp) return;
+      const list = [...(emp.experiences || [])];
+      list.unshift({
+        id: 'exp-' + Date.now(),
+        role: document.getElementById('expRole').value.trim(),
+        company: document.getElementById('expCompany').value.trim(),
+        duration: document.getElementById('expDuration').value.trim(),
+        details: document.getElementById('expDetails').value.trim()
+      });
+      HireBridge.updateEmployeeProfile(emp.id, { experiences: list });
+      e.target.reset();
+      HireBridge.showToast('Experience entry added!');
+      renderProfile();
+    });
+
+    // Add Certification
+    document.getElementById('addCertBtn').addEventListener('click', () => {
+      const emp = HireBridge.getCurrentEmployee();
+      const inp = document.getElementById('newCertInput');
+      const val = inp.value.trim();
+      if (!emp || !val) return;
+      HireBridge.updateEmployeeProfile(emp.id, { certifications: [...(emp.certifications || []), val] });
+      inp.value = '';
+      HireBridge.showToast('Certification added!');
+      renderProfile();
+    });
+
+    // Switch Visual Resume Template & Print PDF
+    document.querySelectorAll('.tpl-pick-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const emp = HireBridge.getCurrentEmployee();
+        if (!emp) return;
+        HireBridge.updateEmployeeProfile(emp.id, { templateStyle: btn.dataset.tpl });
+        renderProfile();
+        HireBridge.showToast('Resume visual template switched!');
+      });
+    });
+
+    document.getElementById('printResumeBtn').addEventListener('click', () => window.print());
 
     HireBridge.onLiveUpdate(renderProfile);
     renderProfile();

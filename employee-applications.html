@@ -122,6 +122,29 @@
     </section>
   </main>
 
+  <!-- Employee <-> Employer Job Conversation Modal -->
+  <div class="modal-backdrop" id="candChatModal">
+    <div class="modal chat-modal">
+      <div class="chat-header">
+        <div>
+          <h3 id="ccTitle" style="font-size:1.05rem;">Employer Conversation</h3>
+          <div id="ccSub" style="font-size:0.8rem;color:#94a3b8;margin-top:0.15rem;"></div>
+        </div>
+        <button type="button" class="modal-close" id="closeCandChat" style="color:#fff;">&times;</button>
+      </div>
+      <div class="chat-messages" id="ccMessages"></div>
+      <div class="chat-quick-bar">
+        <button type="button" class="chat-quick-chip cc-quick" data-text="Thank you! I confirm my availability for the interview/walk-in.">Confirm interview</button>
+        <button type="button" class="chat-quick-chip cc-quick" data-text="Yes, I have all original certificates, Aadhaar, PAN & updated resume ready.">Documents ready</button>
+        <button type="button" class="chat-quick-chip cc-quick" data-text="I am an immediate joiner and ready to relocate to the plant location.">Immediate joiner</button>
+      </div>
+      <form id="ccSendForm" class="chat-composer">
+        <input type="text" id="ccInput" class="form-control" placeholder="Reply to the Employer regarding this job..." required />
+        <button type="submit" class="btn btn-primary btn-sm">Send</button>
+      </form>
+    </div>
+  </div>
+
   <div id="site-footer"></div>
   <script src="js/cloud-config.js"></script>
   <script src="js/app.js"></script>
@@ -194,10 +217,17 @@
             </div>
             <div class="flex-between text-sm text-light" style="border-top:1px solid var(--border);padding-top:0.7rem;">
               <span>Applied on ${app.appliedDate}</span>
-              <button type="button" class="btn btn-danger-outline btn-sm withdraw-btn" data-id="${app.id}">Withdraw Application</button>
+              <div class="flex-gap">
+                <button type="button" class="btn btn-primary btn-sm open-emp-chat-btn" data-id="${app.id}">&#128172; Chat with Employer (${HireBridge.getConversation(app.id).length})</button>
+                <button type="button" class="btn btn-danger-outline btn-sm withdraw-btn" data-id="${app.id}">Withdraw</button>
+              </div>
             </div>
           </div>
         `).join('');
+
+        document.querySelectorAll('.open-emp-chat-btn').forEach((btn) => {
+          btn.addEventListener('click', () => openEmployeeChat(btn.dataset.id));
+        });
 
         document.querySelectorAll('.withdraw-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -269,6 +299,61 @@
       }
     }
 
+    let activeChatAppId = null;
+    const candChatModal = document.getElementById('candChatModal');
+
+    function renderEmployeeChat() {
+      if (!activeChatAppId) return;
+      const app = HireBridge.getMyApplications().find((a) => a.id === activeChatAppId);
+      if (!app) return;
+      document.getElementById('ccTitle').textContent = `${app.company}`;
+      document.getElementById('ccSub').textContent = `${app.jobTitle} • Status: ${app.status}`;
+      const msgs = HireBridge.getConversation(activeChatAppId);
+      const box = document.getElementById('ccMessages');
+      if (msgs.length === 0) {
+        box.innerHTML = `<div class="text-center text-muted text-sm" style="margin:auto;">No messages from <strong>${app.company}</strong> yet. You can send a message below regarding your application.</div>`;
+      } else {
+        box.innerHTML = msgs.map((m) => `
+          <div class="chat-bubble ${m.senderRole === 'employee' ? 'mine' : 'theirs'}">
+            <div>${m.text}</div>
+            <div class="chat-meta">${m.senderName} &bull; ${new Date(m.time).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}</div>
+          </div>
+        `).join('');
+        box.scrollTop = box.scrollHeight;
+      }
+    }
+
+    function openEmployeeChat(appId) {
+      activeChatAppId = appId;
+      renderEmployeeChat();
+      candChatModal.classList.add('open');
+      document.getElementById('ccInput').focus();
+    }
+
+    document.getElementById('closeCandChat').addEventListener('click', () => {
+      candChatModal.classList.remove('open');
+      activeChatAppId = null;
+    });
+    candChatModal.addEventListener('click', (e) => {
+      if (e.target === candChatModal) { candChatModal.classList.remove('open'); activeChatAppId = null; }
+    });
+    document.querySelectorAll('.cc-quick').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        document.getElementById('ccInput').value = chip.dataset.text;
+        document.getElementById('ccInput').focus();
+      });
+    });
+    document.getElementById('ccSendForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!activeChatAppId) return;
+      const inp = document.getElementById('ccInput');
+      const res = HireBridge.sendConversationMessage(activeChatAppId, inp.value);
+      if (!res.ok) return HireBridge.showToast(res.error);
+      inp.value = '';
+      renderEmployeeChat();
+      renderAll();
+    });
+
     document.querySelectorAll('#appFilterTabs .tab-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('#appFilterTabs .tab-btn').forEach((b) => b.classList.remove('active'));
@@ -278,8 +363,14 @@
       });
     });
 
-    HireBridge.onLiveUpdate(renderAll);
+    HireBridge.onLiveUpdate(() => { renderAll(); renderEmployeeChat(); });
     renderAll();
+
+    // Auto-open chat if navigated from notification bell (?chat=appId)
+    const chatParam = new URLSearchParams(window.location.search).get('chat');
+    if (chatParam && HireBridge.getCurrentEmployee()) {
+      openEmployeeChat(chatParam);
+    }
   </script>
 </body>
 </html>
