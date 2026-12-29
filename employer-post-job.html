@@ -267,7 +267,8 @@
       };
 
       const actor = org ? `${org.recruiterName} (${org.companyName})` : 'Superuser Root';
-      HireBridge.addJob(newJob, actor);
+      const res = HireBridge.addJob(newJob, actor);
+      if (res && !res.ok) return HireBridge.showToast(res.error);
       document.getElementById('postSuccessBanner').style.display = 'block';
       document.getElementById('postSuccessBanner').scrollIntoView({ behavior: 'smooth', block: 'center' });
       HireBridge.showToast(`"${newJob.title}" published live!`);

@@ -268,7 +268,8 @@
 
       document.querySelectorAll('.close-job-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
-          HireBridge.deleteJob(btn.dataset.id, getReviewerLabel());
+          const res = HireBridge.deleteJob(btn.dataset.id, getReviewerLabel());
+          if (res && !res.ok) return HireBridge.showToast(res.error);
           HireBridge.showToast('Job listing closed.');
           renderDashboard();
         });

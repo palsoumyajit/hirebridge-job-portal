@@ -1096,31 +1096,82 @@
   }
 
   function renderHeaderFooter(activePage) {
-    const isEmployeePage = ['employee-profile', 'employee-applications', 'employee-directory', 'employee-auth'].includes(activePage);
-    const isEmployerPage = ['employer-dashboard', 'employer-post-job', 'employer-auth'].includes(activePage);
+    const isEmployeePage = ['employee-profile', 'employee-applications', 'employee-auth'].includes(activePage);
+    const isEmployerPage = ['employer-dashboard', 'employer-post-job', 'employee-directory', 'employer-auth'].includes(activePage);
     const sess = getSession();
+    const role = sess ? sess.role : 'guest';
 
     let authButtonsHtml = `
       <a href="employee-auth.html" class="btn btn-outline btn-sm">Employee Login</a>
       <a href="employer-auth.html" class="btn btn-primary btn-sm">Employer Login</a>
     `;
 
-    if (sess && sess.role === 'employee') {
+    if (role === 'employee') {
       authButtonsHtml = `
         <a href="employee-profile.html" class="user-pill" title="Employee Account">&#128100; ${sess.name}</a>
         <button type="button" id="hbLogoutBtn" class="btn btn-outline btn-sm">Logout</button>
       `;
-    } else if (sess && sess.role === 'employer') {
+    } else if (role === 'employer') {
       authButtonsHtml = `
         <a href="employer-dashboard.html" class="user-pill" style="background:var(--accent-light);color:#047857;" title="Employer Account">&#127970; ${sess.name}</a>
         <button type="button" id="hbLogoutBtn" class="btn btn-outline btn-sm">Logout</button>
       `;
-    } else if (sess && sess.role === 'superuser') {
+    } else if (role === 'superuser') {
       authButtonsHtml = `
         <span class="user-pill" style="background:#1e293b;color:#fff;">&#128737; Root Session</span>
         <button type="button" id="hbLogoutBtn" class="btn btn-outline btn-sm">Logout</button>
       `;
     }
+
+    const employeeNavHtml = role === 'employer' ? '' : `
+      <div class="nav-item">
+        <button type="button" class="dropdown-toggle ${isEmployeePage ? 'active' : ''}">
+          Employees &#9662;
+        </button>
+        <div class="dropdown-menu">
+          ${role !== 'employee' ? `
+          <a href="employee-auth.html" class="${activePage === 'employee-auth' ? 'active' : ''}">
+            <strong>Employee Login / Sign Up</strong>
+            <span class="sub">Job seeker credentials</span>
+          </a>` : ''}
+          <a href="employee-profile.html" class="${activePage === 'employee-profile' ? 'active' : ''}">
+            <strong>My Employee Profile</strong>
+            <span class="sub">My ITI / Diploma / Degree resume</span>
+          </a>
+          <a href="employee-applications.html" class="${activePage === 'employee-applications' ? 'active' : ''}">
+            <strong>My Applications</strong>
+            <span class="sub">My applied jobs &amp; live status</span>
+          </a>
+        </div>
+      </div>
+    `;
+
+    const employerNavHtml = role === 'employee' ? '' : `
+      <div class="nav-item">
+        <button type="button" class="dropdown-toggle ${isEmployerPage ? 'active' : ''}">
+          Employers &#9662;
+        </button>
+        <div class="dropdown-menu">
+          ${role !== 'employer' ? `
+          <a href="employer-auth.html" class="${activePage === 'employer-auth' ? 'active' : ''}">
+            <strong>Employer Login / Sign Up</strong>
+            <span class="sub">Company &amp; HR credentials</span>
+          </a>` : ''}
+          <a href="employer-dashboard.html" class="${activePage === 'employer-dashboard' ? 'active' : ''}">
+            <strong>Employer Dashboard</strong>
+            <span class="sub">Review, accept &amp; reject applicants</span>
+          </a>
+          <a href="employer-post-job.html" class="${activePage === 'employer-post-job' ? 'active' : ''}">
+            <strong>Post a Job / Walk-in</strong>
+            <span class="sub">Publish campus or direct drive</span>
+          </a>
+          <a href="employee-directory.html" class="${activePage === 'employee-directory' ? 'active' : ''}">
+            <strong>Talent Directory</strong>
+            <span class="sub">Explore &amp; shortlist candidates</span>
+          </a>
+        </div>
+      </div>
+    `;
 
     const headerHtml = `
       <header class="site-header">
@@ -1140,51 +1191,8 @@
 
           <nav class="nav-links" id="mainNavLinks">
             <a href="index.html" class="nav-link ${activePage === 'index' ? 'active' : ''}">Jobs</a>
-
-            <div class="nav-item">
-              <button type="button" class="dropdown-toggle ${isEmployeePage ? 'active' : ''}">
-                Employees &#9662;
-              </button>
-              <div class="dropdown-menu">
-                <a href="employee-auth.html" class="${activePage === 'employee-auth' ? 'active' : ''}">
-                  <strong>Employee Login / Sign Up</strong>
-                  <span class="sub">Separate job seeker credentials</span>
-                </a>
-                <a href="employee-profile.html" class="${activePage === 'employee-profile' ? 'active' : ''}">
-                  <strong>My Employee Profile</strong>
-                  <span class="sub">ITI / Diploma / Degree resume</span>
-                </a>
-                <a href="employee-applications.html" class="${activePage === 'employee-applications' ? 'active' : ''}">
-                  <strong>My Applications</strong>
-                  <span class="sub">Live status &amp; saved jobs</span>
-                </a>
-                <a href="employee-directory.html" class="${activePage === 'employee-directory' ? 'active' : ''}">
-                  <strong>Talent Directory</strong>
-                  <span class="sub">Browse Indian technical talent</span>
-                </a>
-              </div>
-            </div>
-
-            <div class="nav-item">
-              <button type="button" class="dropdown-toggle ${isEmployerPage ? 'active' : ''}">
-                Employers &#9662;
-              </button>
-              <div class="dropdown-menu">
-                <a href="employer-auth.html" class="${activePage === 'employer-auth' ? 'active' : ''}">
-                  <strong>Employer Login / Sign Up</strong>
-                  <span class="sub">Company &amp; HR credentials</span>
-                </a>
-                <a href="employer-dashboard.html" class="${activePage === 'employer-dashboard' ? 'active' : ''}">
-                  <strong>Employer Dashboard</strong>
-                  <span class="sub">Review, accept &amp; reject applicants</span>
-                </a>
-                <a href="employer-post-job.html" class="${activePage === 'employer-post-job' ? 'active' : ''}">
-                  <strong>Post a Job / Walk-in</strong>
-                  <span class="sub">Publish campus or direct drive</span>
-                </a>
-              </div>
-            </div>
-
+            ${employeeNavHtml}
+            ${employerNavHtml}
             <a href="pricing.html" class="nav-link ${activePage === 'pricing' ? 'active' : ''}">Pricing</a>
             <a href="about.html" class="nav-link ${activePage === 'about' ? 'active' : ''}">About</a>
             <a href="support.html" class="nav-link ${activePage === 'support' ? 'active' : ''}">Support</a>
@@ -1216,9 +1224,8 @@
               <h4 class="footer-heading">For Employees</h4>
               <ul class="footer-links">
                 <li><a href="employee-auth.html">Employee Login &amp; Sign Up</a></li>
-                <li><a href="employee-profile.html">Employee Profile &amp; Resume</a></li>
-                <li><a href="employee-applications.html">Applications &amp; Saved Jobs</a></li>
-                <li><a href="employee-directory.html">Indian Talent Directory</a></li>
+                <li><a href="employee-profile.html">My Employee Profile</a></li>
+                <li><a href="employee-applications.html">My Applications &amp; Status</a></li>
               </ul>
             </div>
 
@@ -1228,6 +1235,7 @@
                 <li><a href="employer-auth.html">Employer Login &amp; Sign Up</a></li>
                 <li><a href="employer-dashboard.html">Employer Review Dashboard</a></li>
                 <li><a href="employer-post-job.html">Post Job / Walk-In Drive</a></li>
+                <li><a href="employee-directory.html">Talent Directory (Employers)</a></li>
               </ul>
             </div>
 
@@ -1321,37 +1329,45 @@
     getActivityLog: () => getState().activityLog || [],
     logActivity,
 
-    // Jobs API
+    // Jobs API (strictly Employer or Superuser for mutations)
     getJobs: () => getState().jobs || [],
     addJob: (job, actorName) => {
+      const org = getCurrentEmployer();
+      if (!org && !isSuperuser()) {
+        return { ok: false, error: 'Only logged-in Employers can post jobs.' };
+      }
       const st = getState();
+      if (org) job.ownerEmployerId = org.id;
       st.jobs.unshift(job);
       saveState(st);
-      logActivity('JOB_POST', actorName || job.company, `Published new job: ${job.title} (${job.location})`);
-      return job;
+      logActivity('JOB_POST', actorName || (org ? org.companyName : job.company), `Published new job: ${job.title} (${job.location})`);
+      return { ok: true, job };
     },
     deleteJob: (jobId, actorName) => {
+      if (!getCurrentEmployer() && !isSuperuser()) {
+        return { ok: false, error: 'Only logged-in Employers can close jobs.' };
+      }
       const st = getState();
       const target = st.jobs.find((j) => j.id === jobId);
       st.jobs = st.jobs.filter((j) => j.id !== jobId);
       saveState(st);
       if (target) logActivity('JOB_CLOSE', actorName || 'Employer', `Closed job listing: ${target.title}`);
+      return { ok: true };
     },
 
-    // Saved jobs (per logged-in employee, or fallback to demo-1)
+    // Saved jobs (strictly Employee-only; isolated per logged-in employee)
     getSavedJobIds: () => {
       const emp = getCurrentEmployee();
-      if (emp) return emp.savedJobIds || [];
-      const fallback = getState().employees[0];
-      return fallback ? (fallback.savedJobIds || []) : [];
+      return emp ? (emp.savedJobIds || []) : [];
     },
     toggleSaveJob: (jobId) => {
+      const empSession = getCurrentEmployee();
+      if (!empSession) {
+        return { ok: false, error: 'Please sign in as an Employee to save jobs.' };
+      }
       const st = getState();
-      const sess = getSession();
-      const emp = (sess && sess.role === 'employee')
-        ? st.employees.find((e) => e.id === sess.userId)
-        : st.employees[0];
-      if (!emp) return false;
+      const emp = st.employees.find((e) => e.id === empSession.id);
+      if (!emp) return { ok: false, error: 'Employee account not found.' };
       emp.savedJobIds = emp.savedJobIds || [];
       const idx = emp.savedJobIds.indexOf(jobId);
       let isSaved;
@@ -1363,22 +1379,28 @@
         isSaved = true;
       }
       saveState(st);
-      return isSaved;
+      return { ok: true, saved: isSaved };
     },
 
-    // Applications & Employer Decision API
-    getApplications: () => getState().applications || [],
+    // Applications & Employer Decision API (strict RBAC)
+    getApplications: () => {
+      if (!getCurrentEmployer() && !isSuperuser()) return [];
+      return getState().applications || [];
+    },
     getMyApplications: () => {
       const emp = getCurrentEmployee();
+      if (!emp) return [];
       const all = getState().applications || [];
-      if (!emp) return all;
       return all.filter((a) => a.employeeId === emp.id || a.employeeEmail.toLowerCase() === emp.email.toLowerCase());
     },
     submitApplication: (job, formDetails) => {
-      const st = getState();
       const emp = getCurrentEmployee();
-      const applicantEmail = (formDetails.email || (emp && emp.email) || '').trim().toLowerCase();
-      if (st.applications.some((a) => a.jobId === job.id && a.employeeEmail.toLowerCase() === applicantEmail)) {
+      if (!emp) {
+        return { ok: false, error: 'Only logged-in Employees can apply to jobs. Please sign in with your Employee account.' };
+      }
+      const st = getState();
+      const applicantEmail = emp.email.trim().toLowerCase();
+      if (st.applications.some((a) => a.jobId === job.id && (a.employeeId === emp.id || a.employeeEmail.toLowerCase() === applicantEmail))) {
         return { ok: false, error: 'You have already applied to this job opening.' };
       }
       const app = {
@@ -1387,14 +1409,14 @@
         jobTitle: job.title,
         company: job.company,
         location: job.location,
-        employeeId: emp ? emp.id : 'guest-' + Date.now(),
-        employeeName: formDetails.name.trim(),
+        employeeId: emp.id,
+        employeeName: (formDetails.name || emp.name).trim(),
         employeeEmail: applicantEmail,
-        employeePhone: formDetails.phone.trim(),
-        qualification: formDetails.qualification || (emp && emp.qualification) || 'ITI / Diploma',
-        trade: formDetails.trade || (emp && emp.trade) || 'Technical',
-        experience: formDetails.experience || (emp && emp.experienceYears) || 'Fresher',
-        passingYear: formDetails.passingYear || (emp && emp.passingYear) || '2026',
+        employeePhone: (formDetails.phone || emp.phone).trim(),
+        qualification: formDetails.qualification || emp.qualification || 'ITI / Diploma',
+        trade: formDetails.trade || emp.trade || 'Technical',
+        experience: formDetails.experience || emp.experienceYears || 'Fresher',
+        passingYear: formDetails.passingYear || emp.passingYear || '2026',
         coverNote: formDetails.coverNote || 'Applied via HireBridge India portal.',
         appliedDate: new Date().toISOString().slice(0, 10),
         updatedAt: new Date().toISOString(),
@@ -1408,6 +1430,9 @@
       return { ok: true, application: app };
     },
     updateApplicationStatus: (appId, newStatus, remark, reviewerName) => {
+      if (!getCurrentEmployer() && !isSuperuser()) {
+        return false;
+      }
       const st = getState();
       const app = st.applications.find((a) => a.id === appId);
       if (!app) return false;
@@ -1424,22 +1449,64 @@
       return true;
     },
     withdrawApplication: (appId) => {
+      const emp = getCurrentEmployee();
+      const root = isSuperuser();
+      if (!emp && !root) return false;
       const st = getState();
       const target = st.applications.find((a) => a.id === appId);
+      if (!target) return false;
+      if (!root && target.employeeId !== emp.id && target.employeeEmail.toLowerCase() !== emp.email.toLowerCase()) {
+        return false;
+      }
       st.applications = st.applications.filter((a) => a.id !== appId);
       saveState(st);
-      if (target) {
-        logActivity('WITHDRAW', `${target.employeeName} (Employee)`, `Withdrew application for "${target.jobTitle}"`);
-      }
+      logActivity('WITHDRAW', root ? 'Superuser Root' : `${target.employeeName} (Employee)`, `Withdrew application for "${target.jobTitle}"`);
+      return true;
     },
 
-    // Employee Profile & Talent Directory
-    getEmployees: () => getState().employees || [],
+    // Employee Profile (own profile only) & Employer-only Talent Directory (public fields only, NO applied/saved jobs)
+    getEmployees: () => {
+      if (!isSuperuser()) return [];
+      return getState().employees || [];
+    },
+    getPublicTalentProfiles: () => {
+      if (!getCurrentEmployer() && !isSuperuser()) return [];
+      return (getState().employees || [])
+        .filter((e) => e.status !== 'Suspended')
+        .map((e) => ({
+          id: e.id,
+          name: e.name,
+          initials: e.initials,
+          title: e.title,
+          qualification: e.qualification,
+          trade: e.trade,
+          passingYear: e.passingYear,
+          experienceYears: e.experienceYears,
+          city: e.city,
+          state: e.state,
+          location: e.location,
+          availability: e.availability,
+          expectedSalary: e.expectedSalary,
+          napsId: e.napsId ? 'Registered' : 'Not Linked',
+          summary: e.summary,
+          skills: e.skills || [],
+          email: e.email,
+          phone: e.phone
+          // Private fields intentionally excluded: passwordHash, savedJobIds, job applications
+        }));
+    },
     updateEmployeeProfile: (empId, updates) => {
+      const activeEmp = getCurrentEmployee();
+      if (!isSuperuser() && (!activeEmp || activeEmp.id !== empId)) {
+        return null;
+      }
       const st = getState();
       const emp = st.employees.find((e) => e.id === empId);
       if (!emp) return null;
-      Object.assign(emp, updates);
+      const safeFields = ['name', 'title', 'qualification', 'trade', 'city', 'state', 'phone', 'availability', 'experienceYears', 'expectedSalary', 'passingYear', 'napsId', 'skills', 'summary'];
+      safeFields.forEach((k) => {
+        if (updates[k] !== undefined) emp[k] = updates[k];
+      });
       emp.initials = emp.name.split(/\s+/).filter(Boolean).map((w) => w[0]).slice(0, 2).join('').toUpperCase() || 'EM';
       emp.location = emp.city && emp.state ? `${emp.city}, ${emp.state}` : (emp.location || '');
       saveState(st);
@@ -1448,21 +1515,30 @@
         sess.name = emp.name;
         setSession(sess);
       }
-      logActivity('PROFILE', `${emp.name} (Employee)`, 'Updated employee resume profile & skills');
+      logActivity('PROFILE', `${emp.name} (Employee)`, 'Updated own employee resume profile & skills');
       return emp;
     },
-    getEmployers: () => getState().employers || [],
+    getEmployers: () => {
+      if (!isSuperuser()) return [];
+      return getState().employers || [];
+    },
     getShortlistedTalent: () => {
-      const org = getCurrentEmployer() || getState().employers[0];
-      return org ? (org.shortlistedEmployeeIds || []) : [];
+      const org = getCurrentEmployer();
+      if (!org && !isSuperuser()) return [];
+      const activeOrg = org || getState().employers[0];
+      return activeOrg ? (activeOrg.shortlistedEmployeeIds || []) : [];
     },
     toggleShortlistTalent: (empId) => {
+      const orgSession = getCurrentEmployer();
+      const root = isSuperuser();
+      if (!orgSession && !root) {
+        return { ok: false, error: 'Only logged-in Employers can shortlist candidates.' };
+      }
       const st = getState();
-      const sess = getSession();
-      const org = (sess && sess.role === 'employer')
-        ? st.employers.find((o) => o.id === sess.userId)
+      const org = orgSession
+        ? st.employers.find((o) => o.id === orgSession.id)
         : st.employers[0];
-      if (!org) return false;
+      if (!org) return { ok: false, error: 'Employer account not found.' };
       org.shortlistedEmployeeIds = org.shortlistedEmployeeIds || [];
       const idx = org.shortlistedEmployeeIds.indexOf(empId);
       let added;
@@ -1478,7 +1554,19 @@
       if (emp) {
         logActivity('SHORTLIST', org.companyName, `${added ? 'Shortlisted' : 'Removed shortlist for'} candidate ${emp.name}`);
       }
-      return added;
+      return { ok: true, added };
+    },
+    sendInterviewInvite: (empId) => {
+      const org = getCurrentEmployer();
+      const root = isSuperuser();
+      if (!org && !root) {
+        return { ok: false, error: 'Only logged-in Employers can send interview invites.' };
+      }
+      const emp = (getState().employees || []).find((e) => e.id === empId);
+      if (!emp) return { ok: false, error: 'Candidate not found.' };
+      const actor = org ? org.companyName : 'Superuser Root';
+      logActivity('INVITE', actor, `Sent interview invite to ${emp.name}`);
+      return { ok: true, candidateName: emp.name };
     },
 
     // Superuser Admin Management Controls

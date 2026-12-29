@@ -13,9 +13,9 @@
     <section class="page-header">
       <div class="container flex-between">
         <div>
-          <span class="eyebrow">Employee Portal &bull; Page 2 of 3</span>
-          <h1>My Applications &amp; Live Employer Decisions</h1>
-          <p>Track real-time Reviewing, Shortlisted, Interview Scheduled, On Hold, Accepted, and Rejected updates from employers.</p>
+          <span class="eyebrow">Employee Portal &bull; Private Application Tracker</span>
+          <h1>My Applied Jobs &amp; Live Status</h1>
+          <p>View ONLY the jobs you applied to, live Employer status updates (Reviewing, Shortlisted, Interview, Accepted, Rejected), and your private saved jobs.</p>
         </div>
         <a href="index.html" class="btn btn-primary">Browse Live Indian Jobs</a>
       </div>
@@ -23,94 +23,100 @@
 
     <section class="section">
       <div class="container">
-        <div id="appAuthNotice" class="alert alert-info flex-between" style="display:none;">
-          <span>Viewing all portal demo applications. Sign in as an Employee to track only your own submissions.</span>
-          <a href="employee-auth.html" class="btn btn-primary btn-sm">Employee Login</a>
+        <!-- Strict Employee-Only Gate -->
+        <div id="appsAccessGate" class="card text-center" style="display:none;max-width:650px;margin:1rem auto;padding:2.5rem;">
+          <span class="badge badge-blue mb-1" id="appsGateBadge">Employee Account Required</span>
+          <h2 class="mb-1" id="appsGateTitle">Sign In to View Your Applied Jobs</h2>
+          <p class="text-muted text-sm mb-2" id="appsGateMsg">
+            Application history and saved jobs are strictly private to each Employee account.
+          </p>
+          <div class="flex-gap" style="justify-content:center;" id="appsGateActions"></div>
         </div>
 
-        <!-- KPIs -->
-        <div class="stats-grid mb-3">
-          <div class="stat-card">
-            <div class="stat-value" id="kpiTotalApps">0</div>
-            <div class="stat-label">Applications</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value" id="kpiShortlisted">0</div>
-            <div class="stat-label">Shortlisted / Interview</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value" id="kpiAccepted">0</div>
-            <div class="stat-label">Accepted / Offers</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value" id="kpiSaved">0</div>
-            <div class="stat-label">Saved Jobs</div>
-          </div>
-        </div>
-
-        <div class="layout-sidebar-right">
-          <div>
-            <div class="flex-between mb-2">
-              <h2 class="section-title">Live Application Tracker</h2>
-              <div class="tabs" id="appFilterTabs" style="margin-bottom:0;">
-                <button type="button" class="tab-btn active" data-status="all">All</button>
-                <button type="button" class="tab-btn" data-status="Applied">Applied</button>
-                <button type="button" class="tab-btn" data-status="Under Review">Reviewing</button>
-                <button type="button" class="tab-btn" data-status="Shortlisted">Shortlisted</button>
-                <button type="button" class="tab-btn" data-status="Interview Scheduled">Interview</button>
-                <button type="button" class="tab-btn" data-status="Accepted">Accepted</button>
-                <button type="button" class="tab-btn" data-status="Rejected">Rejected</button>
-              </div>
+        <!-- Authorized Employee Applications Workspace -->
+        <div id="appsWorkspace" style="display:none;">
+          <div class="stats-grid mb-3">
+            <div class="stat-card">
+              <div class="stat-value" id="kpiTotalApps">0</div>
+              <div class="stat-label">My Applied Jobs</div>
             </div>
-
-            <div id="applicationsList" class="grid mb-3"></div>
-
-            <div class="section-header mt-3">
-              <div>
-                <h2 class="section-title">Saved Indian Drives &amp; Jobs</h2>
-                <p class="section-subtitle">Quickly apply to openings you bookmarked.</p>
-              </div>
+            <div class="stat-card">
+              <div class="stat-value" id="kpiShortlisted">0</div>
+              <div class="stat-label">Shortlisted / Interview</div>
             </div>
-            <div id="savedJobsList" class="grid grid-2"></div>
+            <div class="stat-card">
+              <div class="stat-value" id="kpiAccepted">0</div>
+              <div class="stat-label">Accepted / Offers</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value" id="kpiSaved">0</div>
+              <div class="stat-label">My Saved Jobs</div>
+            </div>
           </div>
 
-          <!-- Right Sidebar -->
-          <aside class="grid" style="gap:1.25rem;">
-            <div class="card">
-              <span class="badge badge-saffron mb-1">Upcoming Walk-In &amp; Drive Dates</span>
-              <h3 class="mb-2">Key Dates (Dec 2026 &ndash; Jan 2027)</h3>
-              <div class="timeline">
-                <div class="timeline-item">
-                  <strong>BKT Tyres Campus Placement</strong>
-                  <p class="text-sm text-muted">31 Dec 2026 &bull; Govt. ITI Deoria, UP</p>
-                </div>
-                <div class="timeline-item">
-                  <strong>Maruti Suzuki Virtual Drive</strong>
-                  <p class="text-sm text-muted">31 Dec 2026 &bull; 9:30 AM Online</p>
-                </div>
-                <div class="timeline-item">
-                  <strong>Aarti Industries Walk-in</strong>
-                  <p class="text-sm text-muted">1 Jan 2027 &bull; Bharuch, Gujarat</p>
-                </div>
-                <div class="timeline-item">
-                  <strong>Godrej Chemicals Diversity Drive</strong>
-                  <p class="text-sm text-muted">7 Jan 2027 &bull; Ambernath, MH</p>
-                </div>
-                <div class="timeline-item">
-                  <strong>MRF Ltd. Walk-in Interview</strong>
-                  <p class="text-sm text-muted">9 Jan 2027 &bull; Puducherry / TN</p>
+          <div class="layout-sidebar-right">
+            <div>
+              <div class="flex-between mb-2">
+                <h2 class="section-title">My Live Applications</h2>
+                <div class="tabs" id="appFilterTabs" style="margin-bottom:0;">
+                  <button type="button" class="tab-btn active" data-status="all">All</button>
+                  <button type="button" class="tab-btn" data-status="Applied">Applied</button>
+                  <button type="button" class="tab-btn" data-status="Under Review">Reviewing</button>
+                  <button type="button" class="tab-btn" data-status="Shortlisted">Shortlisted</button>
+                  <button type="button" class="tab-btn" data-status="Interview Scheduled">Interview</button>
+                  <button type="button" class="tab-btn" data-status="Accepted">Accepted</button>
+                  <button type="button" class="tab-btn" data-status="Rejected">Rejected</button>
                 </div>
               </div>
+
+              <div id="applicationsList" class="grid mb-3"></div>
+
+              <div class="section-header mt-3">
+                <div>
+                  <h2 class="section-title">My Saved Indian Drives &amp; Jobs</h2>
+                  <p class="section-subtitle">Private bookmarks visible only to you.</p>
+                </div>
+              </div>
+              <div id="savedJobsList" class="grid grid-2"></div>
             </div>
 
-            <div class="card">
-              <h3 class="mb-1">Employee Tools</h3>
-              <div class="grid mt-1" style="gap:0.55rem;">
-                <a href="employee-profile.html" class="btn btn-outline btn-sm">Update My Resume Profile</a>
-                <a href="resources.html" class="btn btn-soft btn-sm">Walk-in Document Checklist</a>
+            <aside class="grid" style="gap:1.25rem;">
+              <div class="card">
+                <span class="badge badge-saffron mb-1">Upcoming Walk-In &amp; Drive Dates</span>
+                <h3 class="mb-2">Key Dates (Dec 2026 &ndash; Jan 2027)</h3>
+                <div class="timeline">
+                  <div class="timeline-item">
+                    <strong>BKT Tyres Campus Placement</strong>
+                    <p class="text-sm text-muted">31 Dec 2026 &bull; Govt. ITI Deoria, UP</p>
+                  </div>
+                  <div class="timeline-item">
+                    <strong>Maruti Suzuki Virtual Drive</strong>
+                    <p class="text-sm text-muted">31 Dec 2026 &bull; 9:30 AM Online</p>
+                  </div>
+                  <div class="timeline-item">
+                    <strong>Aarti Industries Walk-in</strong>
+                    <p class="text-sm text-muted">1 Jan 2027 &bull; Bharuch, Gujarat</p>
+                  </div>
+                  <div class="timeline-item">
+                    <strong>Godrej Chemicals Diversity Drive</strong>
+                    <p class="text-sm text-muted">7 Jan 2027 &bull; Ambernath, MH</p>
+                  </div>
+                  <div class="timeline-item">
+                    <strong>MRF Ltd. Walk-in Interview</strong>
+                    <p class="text-sm text-muted">9 Jan 2027 &bull; Puducherry / TN</p>
+                  </div>
+                </div>
               </div>
-            </div>
-          </aside>
+
+              <div class="card">
+                <h3 class="mb-1">Employee Tools</h3>
+                <div class="grid mt-1" style="gap:0.55rem;">
+                  <a href="employee-profile.html" class="btn btn-outline btn-sm">Update My Resume Profile</a>
+                  <a href="resources.html" class="btn btn-soft btn-sm">Walk-in Document Checklist</a>
+                </div>
+              </div>
+            </aside>
+          </div>
         </div>
       </div>
     </section>
@@ -125,7 +131,37 @@
 
     function renderAll() {
       const emp = HireBridge.getCurrentEmployee();
-      document.getElementById('appAuthNotice').style.display = emp ? 'none' : 'flex';
+      const org = HireBridge.getCurrentEmployer();
+      const gate = document.getElementById('appsAccessGate');
+      const ws = document.getElementById('appsWorkspace');
+
+      if (!emp) {
+        ws.style.display = 'none';
+        gate.style.display = 'block';
+        if (org) {
+          document.getElementById('appsGateBadge').textContent = 'Private Employee Data';
+          document.getElementById('appsGateTitle').textContent = 'Employers Cannot Access Candidate Application Histories';
+          document.getElementById('appsGateMsg').textContent =
+            'For candidate privacy, Employers cannot view which other jobs an employee has applied to or saved. Please review applicants directly inside your Employer Dashboard.';
+          document.getElementById('appsGateActions').innerHTML = `
+            <a href="employer-dashboard.html" class="btn btn-success">Go to Employer Dashboard</a>
+            <a href="employee-directory.html" class="btn btn-outline">Open Talent Directory</a>
+          `;
+        } else {
+          document.getElementById('appsGateBadge').textContent = 'Employee Login Required';
+          document.getElementById('appsGateTitle').textContent = 'Sign In to See Your Applied Jobs & Status';
+          document.getElementById('appsGateMsg').textContent =
+            'Sign in with your Employee credentials to track live employer decisions (Reviewing, Shortlisted, Interview, Accepted, Rejected) for your applications.';
+          document.getElementById('appsGateActions').innerHTML = `
+            <a href="employee-auth.html" class="btn btn-primary btn-lg">Employee Login / Sign Up</a>
+            <a href="index.html" class="btn btn-outline">Browse Jobs</a>
+          `;
+        }
+        return;
+      }
+
+      gate.style.display = 'none';
+      ws.style.display = 'block';
 
       const apps = HireBridge.getMyApplications();
       const jobs = HireBridge.getJobs();
@@ -140,7 +176,7 @@
       const listEl = document.getElementById('applicationsList');
 
       if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="card text-center"><p class="text-muted">No applications found in this stage.</p></div>`;
+        listEl.innerHTML = `<div class="card text-center"><p class="text-muted">You have no applications in this stage yet. <a href="index.html" style="color:var(--primary);text-decoration:underline;">Explore live jobs</a> to apply.</p></div>`;
       } else {
         listEl.innerHTML = filtered.map((app) => `
           <div class="card">
@@ -151,11 +187,8 @@
               </div>
               <span class="badge ${HireBridge.statusBadgeClass(app.status)}">${app.status}</span>
             </div>
-            <div class="text-sm text-muted mb-1">
-              <strong>Applicant:</strong> ${app.employeeName} (${app.qualification} - ${app.trade})
-            </div>
             <div style="background:#f8fafc;border-left:3px solid var(--primary);padding:0.65rem 0.85rem;border-radius:6px;margin:0.65rem 0;">
-              <div class="text-sm"><strong>Employer Update / HR Remarks:</strong></div>
+              <div class="text-sm"><strong>Employer Decision / HR Remarks:</strong></div>
               <p class="text-sm text-muted">${app.employerRemark || 'Pending employer review.'}</p>
               ${app.reviewedBy ? `<small class="text-light">Updated by ${app.reviewedBy}</small>` : ''}
             </div>
@@ -218,26 +251,19 @@
         document.querySelectorAll('.quick-apply-saved-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             const job = jobs.find((j) => j.id === btn.dataset.id);
-            const activeEmp = HireBridge.getCurrentEmployee();
-            if (!activeEmp) {
-              HireBridge.showToast('Please sign in as an Employee to 1-Click Apply.');
-              setTimeout(() => { window.location.href = 'employee-auth.html'; }, 700);
-              return;
-            }
-            if (job) {
-              const res = HireBridge.submitApplication(job, {
-                name: activeEmp.name,
-                phone: activeEmp.phone,
-                email: activeEmp.email,
-                qualification: activeEmp.qualification,
-                trade: activeEmp.trade,
-                experience: activeEmp.experienceYears,
-                passingYear: activeEmp.passingYear,
-                coverNote: '1-Click applied from Saved Jobs.'
-              });
-              HireBridge.showToast(res.ok ? `Applied to ${job.company}!` : res.error);
-              renderAll();
-            }
+            if (!job) return;
+            const res = HireBridge.submitApplication(job, {
+              name: emp.name,
+              phone: emp.phone,
+              email: emp.email,
+              qualification: emp.qualification,
+              trade: emp.trade,
+              experience: emp.experienceYears,
+              passingYear: emp.passingYear,
+              coverNote: '1-Click applied from Saved Jobs.'
+            });
+            HireBridge.showToast(res.ok ? `Applied to ${job.company}!` : res.error);
+            renderAll();
           });
         });
       }

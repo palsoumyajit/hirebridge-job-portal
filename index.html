@@ -77,7 +77,7 @@
           <div class="flex-gap">
             <button type="button" id="refreshLiveBtn" class="btn btn-soft btn-sm">&#8635; Sync Live Jobs</button>
             <button type="button" id="resetFiltersBtn" class="btn btn-outline btn-sm">Reset Filters</button>
-            <a href="employer-post-job.html" class="btn btn-primary btn-sm">+ Post a Job</a>
+            <a href="employer-post-job.html" id="homePostJobCta" class="btn btn-primary btn-sm">+ Post a Job</a>
           </div>
         </div>
 
@@ -100,25 +100,25 @@
             <span class="badge badge-blue mb-1">For Employees / Job Seekers</span>
             <h3 class="mb-1">Apply to ITI, Diploma &amp; Degree Drives</h3>
             <p class="text-muted text-sm mb-2">
-              Register with your qualification, trade/branch, passing year &amp; NAPS/NATS ID, apply to walk-in and campus drives, and get real-time employer updates.
+              Register with your qualification, trade/branch, passing year &amp; NAPS/NATS ID, apply to walk-in and campus drives, and privately track your own application statuses.
             </p>
             <div class="flex-gap">
               <a href="employee-auth.html" class="btn btn-primary btn-sm">Employee Login / Sign Up</a>
+              <a href="employee-profile.html" class="btn btn-outline btn-sm">My Profile</a>
               <a href="employee-applications.html" class="btn btn-outline btn-sm">My Applications</a>
-              <a href="employee-directory.html" class="btn btn-outline btn-sm">Talent Directory</a>
             </div>
           </div>
 
           <div class="card">
             <span class="badge badge-green mb-1">For Employers &amp; Plant HR</span>
-            <h3 class="mb-1">Review, Accept, Shortlist &amp; Reject Applicants</h3>
+            <h3 class="mb-1">Explore Talent &amp; Review Applicants</h3>
             <p class="text-muted text-sm mb-2">
-              Sign in with separate Employer credentials to publish walk-in interviews or campus drives and exercise full authority over candidate review decisions.
+              Sign in with separate Employer credentials to explore the Talent Directory, publish walk-in or campus drives, and Accept, Shortlist, Reviewing, or Reject candidates.
             </p>
             <div class="flex-gap">
               <a href="employer-auth.html" class="btn btn-success btn-sm">Employer Login / Sign Up</a>
               <a href="employer-dashboard.html" class="btn btn-outline btn-sm">Employer Dashboard</a>
-              <a href="employer-post-job.html" class="btn btn-soft btn-sm">Post a Drive</a>
+              <a href="employee-directory.html" class="btn btn-soft btn-sm">Talent Directory</a>
             </div>
           </div>
         </div>
@@ -264,17 +264,29 @@
 
     function openApplyModal(job) {
       const emp = HireBridge.getCurrentEmployee();
+      const org = HireBridge.getCurrentEmployer();
+      if (org) {
+        HireBridge.showToast('Employer accounts cannot apply to jobs. Sign in with an Employee account to apply.');
+        return;
+      }
+      if (!emp) {
+        HireBridge.showToast('Please sign in with your Employee account to apply for jobs.');
+        setTimeout(() => { window.location.href = 'employee-auth.html'; }, 750);
+        return;
+      }
       document.getElementById('applyJobId').value = job.id;
       document.getElementById('modalJobTitle').textContent = `Apply: ${job.title}`;
       document.getElementById('modalJobCompany').textContent = `${job.company} — ${job.location}`;
-      document.getElementById('applyAuthHint').style.display = emp ? 'none' : 'block';
+      document.getElementById('applyAuthHint').style.display = 'none';
 
-      document.getElementById('applicantName').value = emp ? emp.name : '';
-      document.getElementById('applicantPhone').value = emp ? emp.phone : '';
-      document.getElementById('applicantEmail').value = emp ? emp.email : '';
-      document.getElementById('applicantQual').value = emp ? emp.qualification : 'ITI';
-      document.getElementById('applicantTrade').value = emp ? emp.trade : '';
-      document.getElementById('applicantExp').value = emp ? `${emp.experienceYears} (${emp.passingYear})` : '';
+      document.getElementById('applicantName').value = emp.name;
+      document.getElementById('applicantPhone').value = emp.phone;
+      const emailEl = document.getElementById('applicantEmail');
+      emailEl.value = emp.email;
+      emailEl.readOnly = true;
+      document.getElementById('applicantQual').value = emp.qualification;
+      document.getElementById('applicantTrade').value = emp.trade;
+      document.getElementById('applicantExp').value = `${emp.experienceYears} (${emp.passingYear})`;
       document.getElementById('applicantNote').value = '';
       applyModal.classList.add('open');
     }
@@ -288,8 +300,22 @@
       const allJobs = st.jobs || [];
       const savedIds = HireBridge.getSavedJobIds();
       const emp = HireBridge.getCurrentEmployee();
+      const org = HireBridge.getCurrentEmployer();
+      const postCta = document.getElementById('homePostJobCta');
+      if (postCta) {
+        if (emp) {
+          postCta.href = 'employee-applications.html';
+          postCta.textContent = 'My Applied Jobs';
+        } else {
+          postCta.href = 'employer-post-job.html';
+          postCta.textContent = '+ Post a Job';
+        }
+      }
+      const detApplyBtn = document.getElementById('detApplyBtn');
+      if (detApplyBtn) detApplyBtn.style.display = org ? 'none' : 'inline-flex';
+
       const myAppliedIds = emp
-        ? (st.applications || []).filter((a) => a.employeeId === emp.id || a.employeeEmail.toLowerCase() === emp.email.toLowerCase()).map((a) => a.jobId)
+        ? HireBridge.getMyApplications().map((a) => a.jobId)
         : [];
 
       document.getElementById('statJobsCount').textContent = allJobs.length;
@@ -325,6 +351,16 @@
         const typeBadge = job.type === 'Walk-in Interview' ? 'badge-saffron'
           : job.type === 'Campus Placement' ? 'badge-purple'
           : job.type === 'Apprenticeship' ? 'badge-green' : 'badge-blue';
+        const actionRowHtml = org
+          ? `<div class="flex-between"><span class="badge badge-gray">Employer View</span><a href="employer-dashboard.html" class="btn btn-soft btn-sm">Review Applicants</a></div>`
+          : `<div class="flex-between">
+              <button type="button" class="btn btn-outline btn-sm save-job-btn" data-id="${job.id}">
+                ${isSaved ? 'Saved &#9733;' : 'Save Job'}
+              </button>
+              <button type="button" class="btn ${isApplied ? 'btn-soft' : 'btn-primary'} btn-sm apply-job-btn" data-id="${job.id}" ${isApplied ? 'disabled' : ''}>
+                ${isApplied ? 'Applied &#10003;' : 'Apply Now'}
+              </button>
+            </div>`;
         return `
           <article class="card card-hover job-card">
             <div class="job-card-head">
@@ -356,14 +392,7 @@
                 <span class="salary">${job.salary}</span>
                 <button type="button" class="btn btn-outline btn-sm detail-job-btn" data-id="${job.id}">Full Details</button>
               </div>
-              <div class="flex-between">
-                <button type="button" class="btn btn-outline btn-sm save-job-btn" data-id="${job.id}">
-                  ${isSaved ? 'Saved &#9733;' : 'Save Job'}
-                </button>
-                <button type="button" class="btn ${isApplied ? 'btn-soft' : 'btn-primary'} btn-sm apply-job-btn" data-id="${job.id}" ${isApplied ? 'disabled' : ''}>
-                  ${isApplied ? 'Applied &#10003;' : 'Apply Now'}
-                </button>
-              </div>
+              ${actionRowHtml}
             </div>
           </article>
         `;
@@ -378,8 +407,13 @@
 
       document.querySelectorAll('.save-job-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
-          const saved = HireBridge.toggleSaveJob(btn.dataset.id);
-          HireBridge.showToast(saved ? 'Job saved to My Applications.' : 'Removed from saved jobs.');
+          const res = HireBridge.toggleSaveJob(btn.dataset.id);
+          if (!res.ok) {
+            HireBridge.showToast(res.error);
+            setTimeout(() => { window.location.href = 'employee-auth.html'; }, 750);
+            return;
+          }
+          HireBridge.showToast(res.saved ? 'Job saved to My Applications.' : 'Removed from saved jobs.');
           renderJobs();
         });
       });

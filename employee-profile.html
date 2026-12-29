@@ -13,12 +13,12 @@
     <section class="page-header">
       <div class="container flex-between">
         <div>
-          <span class="eyebrow">Employee Portal &bull; Page 1 of 3</span>
+          <span class="eyebrow">Employee Portal &bull; My Personal Account</span>
           <h1>My Employee Profile &amp; Technical Resume</h1>
-          <p>Maintain your ITI / Diploma / Degree qualifications, trade, NAPS/NATS ID, and skills for Indian employers.</p>
+          <p>Manage only your own ITI / Diploma / Degree qualifications, trade, NAPS/NATS ID, and skills.</p>
         </div>
-        <div class="flex-gap">
-          <button type="button" id="toggleEditBtn" class="btn btn-primary">Edit Profile</button>
+        <div class="flex-gap" id="profHeaderActions">
+          <button type="button" id="toggleEditBtn" class="btn btn-primary" style="display:none;">Edit My Profile</button>
           <a href="employee-applications.html" class="btn btn-outline" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.25);">My Applications &rarr;</a>
         </div>
       </div>
@@ -26,17 +26,22 @@
 
     <section class="section">
       <div class="container">
-        <div id="empLoginBanner" class="alert alert-info flex-between" style="display:none;">
-          <span>You are viewing a sample Indian employee profile. Sign in or create your own separate Employee account to save changes and track your personal applications.</span>
-          <a href="employee-auth.html" class="btn btn-primary btn-sm">Employee Login / Sign Up</a>
+        <!-- Strict Role Gate -->
+        <div id="empProfileGate" class="card text-center" style="display:none;max-width:640px;margin:1rem auto;padding:2.5rem;">
+          <span class="badge badge-blue mb-1" id="profGateBadge">Employee Account Required</span>
+          <h2 class="mb-1" id="profGateTitle">Sign In to Access Your Profile</h2>
+          <p class="text-muted text-sm mb-2" id="profGateMsg">
+            Please sign in with your Employee account to view or edit your personal resume profile.
+          </p>
+          <div class="flex-gap" style="justify-content:center;" id="profGateActions"></div>
         </div>
 
-        <div class="layout-sidebar">
-          <!-- Sidebar -->
+        <!-- Authenticated Employee Self-Profile Workspace -->
+        <div id="empProfileWorkspace" class="layout-sidebar" style="display:none;">
           <aside class="grid" style="gap:1.25rem;">
             <div class="card text-center">
-              <div class="avatar-lg" id="profInitials" style="margin:0 auto 0.9rem;">RD</div>
-              <h2 id="profName">Loading...</h2>
+              <div class="avatar-lg" id="profInitials" style="margin:0 auto 0.9rem;">EM</div>
+              <h2 id="profName"></h2>
               <p class="text-muted text-sm" id="profTitle"></p>
               <div class="mt-1 flex-gap" style="justify-content:center;">
                 <span class="badge badge-green" id="profAvailability"></span>
@@ -60,19 +65,18 @@
               <div style="background:#e2e8f0;height:10px;border-radius:999px;overflow:hidden;margin:0.6rem 0;">
                 <div style="width:94%;height:100%;background:var(--accent);"></div>
               </div>
-              <p class="text-sm text-muted"><strong>94% Complete</strong> &mdash; Visible to verified Indian plant HR teams in the Talent Directory.</p>
+              <p class="text-sm text-muted"><strong>94% Complete</strong> &mdash; Your public skills and qualifications are visible to verified employers while your applied jobs stay private.</p>
               <div class="mt-2 grid" style="gap:0.5rem;">
-                <a href="employee-directory.html" class="btn btn-soft btn-sm">View in Talent Directory</a>
+                <a href="employee-applications.html" class="btn btn-soft btn-sm">Track My Applied Jobs</a>
                 <a href="resources.html" class="btn btn-outline btn-sm">Walk-in Document Checklist</a>
               </div>
             </div>
           </aside>
 
-          <!-- Main Profile Details -->
           <div class="grid" style="gap:1.25rem;">
             <div class="card" id="editProfileCard" style="display:none;border:2px solid var(--primary);">
               <div class="flex-between mb-2">
-                <h3>Edit Employee Profile Details</h3>
+                <h3>Edit My Profile Details</h3>
                 <button type="button" class="btn btn-outline btn-sm" id="cancelEditBtn">Close</button>
               </div>
               <form id="editProfileForm">
@@ -198,16 +202,44 @@
     HireBridge.renderLayout('employee-profile');
     const editCard = document.getElementById('editProfileCard');
 
-    function getActiveProfile() {
-      return HireBridge.getCurrentEmployee() || HireBridge.getEmployees()[0];
-    }
-
     function renderProfile() {
-      const loggedIn = HireBridge.getCurrentEmployee();
-      document.getElementById('empLoginBanner').style.display = loggedIn ? 'none' : 'flex';
-      const p = getActiveProfile();
-      if (!p) return;
+      const emp = HireBridge.getCurrentEmployee();
+      const org = HireBridge.getCurrentEmployer();
+      const gate = document.getElementById('empProfileGate');
+      const ws = document.getElementById('empProfileWorkspace');
+      const editBtn = document.getElementById('toggleEditBtn');
 
+      if (!emp) {
+        ws.style.display = 'none';
+        editBtn.style.display = 'none';
+        gate.style.display = 'block';
+        if (org) {
+          document.getElementById('profGateBadge').textContent = 'Employee Self-Service Only';
+          document.getElementById('profGateTitle').textContent = 'You Are Signed In as an Employer';
+          document.getElementById('profGateMsg').textContent =
+            'This page is for Employees to manage their own personal resume. To browse candidate profiles, use the Employer Talent Directory.';
+          document.getElementById('profGateActions').innerHTML = `
+            <a href="employee-directory.html" class="btn btn-primary">Open Talent Directory</a>
+            <a href="employer-dashboard.html" class="btn btn-outline">Employer Dashboard</a>
+          `;
+        } else {
+          document.getElementById('profGateBadge').textContent = 'Employee Login Required';
+          document.getElementById('profGateTitle').textContent = 'Sign In to View Your Employee Profile';
+          document.getElementById('profGateMsg').textContent =
+            'Employee profiles are private to each account holder. Sign in or create an Employee account to manage your resume and skills.';
+          document.getElementById('profGateActions').innerHTML = `
+            <a href="employee-auth.html" class="btn btn-primary btn-lg">Employee Login / Sign Up</a>
+            <a href="index.html" class="btn btn-outline">Browse Jobs</a>
+          `;
+        }
+        return;
+      }
+
+      gate.style.display = 'none';
+      ws.style.display = 'grid';
+      editBtn.style.display = 'inline-flex';
+
+      const p = emp;
       document.getElementById('profInitials').textContent = p.initials || 'EM';
       document.getElementById('profName').textContent = p.name;
       document.getElementById('profTitle').textContent = p.title || `${p.qualification} — ${p.trade}`;
@@ -249,11 +281,6 @@
     }
 
     document.getElementById('toggleEditBtn').addEventListener('click', () => {
-      if (!HireBridge.getCurrentEmployee()) {
-        HireBridge.showToast('Please sign in as an Employee to edit your own profile.');
-        setTimeout(() => { window.location.href = 'employee-auth.html'; }, 700);
-        return;
-      }
       const hidden = editCard.style.display === 'none';
       editCard.style.display = hidden ? 'block' : 'none';
       if (hidden) editCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -284,7 +311,7 @@
       editCard.style.display = 'none';
       HireBridge.renderLayout('employee-profile');
       renderProfile();
-      HireBridge.showToast('Employee profile updated live!');
+      HireBridge.showToast('Your profile has been updated live!');
     });
 
     HireBridge.onLiveUpdate(renderProfile);
