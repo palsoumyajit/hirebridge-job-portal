@@ -408,8 +408,8 @@
   <!-- Client-side PDF & DOCX parsing libraries for Resume Auto-Fetch -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-  <script src="js/cloud-config.js?v=7"></script>
-  <script src="js/app.js?v=7"></script>
+  <script src="js/cloud-config.js?v=8"></script>
+  <script src="js/app.js?v=8"></script>
   <script>
     HireBridge.renderLayout('employee-profile');
 
@@ -638,7 +638,8 @@
         const fileMeta = {
           name: file.name,
           sizeKb: Math.max(1, Math.round(file.size / 1024)),
-          uploadedAt: new Date().toISOString()
+          uploadedAt: new Date().toISOString(),
+          extractedText: String(rawText || '').slice(0, 12000)
         };
         statusBox.textContent = `Success! Extracted details from "${file.name}". Review below and click "Apply All to My Profile".`;
         showExtractedPreview(parsed, rawText, fileMeta);
@@ -944,7 +945,12 @@ AutoCAD, PLC, VFD, Preventive Maintenance, 5S, Kaizen, CNC, Industrial Safety, L
       const parsed = parseIndianResumeText(sampleText);
       document.getElementById('parseStatusBox').style.display = 'block';
       document.getElementById('parseStatusBox').textContent = 'Sample Indian Resume parsed! Click "Apply All to My Profile" to test auto-fetching.';
-      showExtractedPreview(parsed, sampleText, { name: 'Sample_Indian_Technical_Resume.pdf', sizeKb: 84, uploadedAt: new Date().toISOString() });
+      showExtractedPreview(parsed, sampleText, {
+        name: 'Sample_Indian_Technical_Resume.pdf',
+        sizeKb: 84,
+        uploadedAt: new Date().toISOString(),
+        extractedText: sampleText
+      });
     });
 
     document.getElementById('applyExtractedBtn').addEventListener('click', () => {

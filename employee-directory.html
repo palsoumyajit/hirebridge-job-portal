@@ -122,14 +122,42 @@
       <p class="text-sm text-light mb-2"><em>Private application history and saved jobs are strictly hidden.</em></p>
       <div class="flex-between" style="border-top:1px solid var(--border);padding-top:0.85rem;">
         <button type="button" class="btn btn-outline btn-sm" id="cmShortlistBtn">Shortlist Candidate</button>
-        <button type="button" class="btn btn-primary btn-sm" id="cmContactBtn">Send Walk-in / Interview Invite</button>
+        <div class="flex-gap">
+          <button type="button" class="btn btn-soft btn-sm" id="cmReadResumeBtn">&#128196; Read Resume</button>
+          <button type="button" class="btn btn-primary btn-sm" id="cmContactBtn">Send Interview Invite</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Employer Resume Reader Modal -->
+  <div class="modal-backdrop" id="resumeReaderModal">
+    <div class="modal" style="max-width:780px;">
+      <div class="modal-header no-print">
+        <div>
+          <h3 id="rrTitle">Candidate Resume</h3>
+          <p class="text-sm text-muted" id="rrSub"></p>
+        </div>
+        <div class="flex-gap">
+          <button type="button" class="btn btn-soft btn-sm" id="rrPrintBtn">&#128424; Print / Save PDF</button>
+          <button type="button" class="modal-close" id="closeResumeReader">&times;</button>
+        </div>
+      </div>
+      <div class="tabs no-print" id="rrTabs" style="margin-bottom:0.85rem;">
+        <button type="button" class="tab-btn active" data-mode="formatted">Formatted Resume</button>
+        <button type="button" class="tab-btn" data-mode="raw" id="rrRawTabBtn">Uploaded Resume File Text</button>
+      </div>
+      <div id="rrFormattedPane"></div>
+      <div id="rrRawPane" style="display:none;">
+        <div id="rrFileMeta" class="alert alert-info text-sm"></div>
+        <pre id="rrRawContent" style="white-space:pre-wrap;font-size:0.84rem;background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:1rem;max-height:420px;overflow:auto;line-height:1.55;"></pre>
       </div>
     </div>
   </div>
 
   <div id="site-footer"></div>
-  <script src="js/cloud-config.js?v=7"></script>
-  <script src="js/app.js?v=7"></script>
+  <script src="js/cloud-config.js?v=8"></script>
+  <script src="js/app.js?v=8"></script>
   <script>
     HireBridge.renderLayout('employee-directory');
     const talentGrid = document.getElementById('talentGrid');
@@ -249,7 +277,10 @@
               <button type="button" class="btn btn-outline btn-sm shortlist-btn" data-id="${cand.id}">
                 ${isShort ? 'Shortlisted &#9733;' : 'Shortlist'}
               </button>
-              <button type="button" class="btn btn-primary btn-sm view-profile-btn" data-id="${cand.id}">View Profile</button>
+              <div class="flex-gap">
+                <button type="button" class="btn btn-soft btn-sm read-resume-btn" data-id="${cand.id}">&#128196; Resume</button>
+                <button type="button" class="btn btn-primary btn-sm view-profile-btn" data-id="${cand.id}">Details</button>
+              </div>
             </div>
           </article>
         `;
@@ -270,7 +301,50 @@
           if (cand) { activeCandidate = cand; openModal(cand); }
         });
       });
+
+      document.querySelectorAll('.read-resume-btn').forEach((btn) => {
+        btn.addEventListener('click', () => openResumeReader(btn.dataset.id));
+      });
     }
+
+    const resumeReaderModal = document.getElementById('resumeReaderModal');
+    function openResumeReader(empId) {
+      const res = HireBridge.getCandidateResumeForEmployer(empId, false);
+      if (!res.ok) return HireBridge.showToast(res.error);
+      const r = res.resume;
+      document.getElementById('rrTitle').textContent = `${r.name} — Resume`;
+      document.getElementById('rrSub').textContent = `${r.qualification} • ${r.trade} • ${r.location}`;
+      document.getElementById('rrFormattedPane').innerHTML = HireBridge.buildFormattedResumeHtml(r);
+
+      const hasRaw = Boolean(r.resumeFile && r.resumeFile.extractedText);
+      const rawTabBtn = document.getElementById('rrRawTabBtn');
+      rawTabBtn.style.display = hasRaw ? 'inline-block' : 'none';
+      if (hasRaw) {
+        document.getElementById('rrFileMeta').innerHTML = `Uploaded File: <strong>${r.resumeFile.name}</strong> (${r.resumeFile.sizeKb} KB)`;
+        document.getElementById('rrRawContent').textContent = r.resumeFile.extractedText;
+      }
+      document.querySelectorAll('#rrTabs .tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.mode === 'formatted'));
+      document.getElementById('rrFormattedPane').style.display = 'block';
+      document.getElementById('rrRawPane').style.display = 'none';
+      resumeReaderModal.classList.add('open');
+    }
+
+    document.querySelectorAll('#rrTabs .tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#rrTabs .tab-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('rrFormattedPane').style.display = btn.dataset.mode === 'formatted' ? 'block' : 'none';
+        document.getElementById('rrRawPane').style.display = btn.dataset.mode === 'raw' ? 'block' : 'none';
+      });
+    });
+    document.getElementById('rrPrintBtn').addEventListener('click', () => window.print());
+    document.getElementById('closeResumeReader').addEventListener('click', () => resumeReaderModal.classList.remove('open'));
+    resumeReaderModal.addEventListener('click', (e) => { if (e.target === resumeReaderModal) resumeReaderModal.classList.remove('open'); });
+    document.getElementById('cmReadResumeBtn').addEventListener('click', () => {
+      if (!activeCandidate) return;
+      candidateModal.classList.remove('open');
+      openResumeReader(activeCandidate.id);
+    });
 
     function openModal(cand) {
       const isShort = HireBridge.getShortlistedTalent().includes(cand.id);

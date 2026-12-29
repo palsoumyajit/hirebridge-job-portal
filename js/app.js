@@ -462,7 +462,19 @@
         napsId: 'NAPS-UP-2025-4410',
         title: 'ITI Fitter & Apprentice Candidate',
         summary: 'NCVT certified ITI Fitter (86% marks) looking for industrial apprenticeship, tyre plant, or automotive manufacturing opportunities across Gujarat, Haryana, and Maharashtra.',
+        college: 'Government ITI College, Deoria (UP)',
+        percentage: '86.0%',
         skills: ['ITI Fitter', 'Industrial Safety', 'Blueprint Reading', 'Machine Operation'],
+        experiences: [
+          {
+            id: 'exp-v1',
+            role: 'ITI Trade Workshop Trainee (Fitter)',
+            company: 'Govt. ITI Deoria Practical Workshop',
+            duration: 'Aug 2023 – Jul 2025',
+            details: 'Completed 2-year NCVT Fitter practicals including bench fitting, lathe basics, vernier/micrometer measurements, and industrial safety drills.'
+          }
+        ],
+        certifications: ['NCVT ITI Fitter National Trade Certificate (2025)', 'NAPS Portal Verified Profile'],
         savedJobIds: ['st-8578', 'st-8573', 'st-8553'],
         status: 'Active',
         createdAt: '2026-12-24T14:20:00+05:30'
@@ -2208,6 +2220,138 @@
     getEmployees: () => {
       if (!isSuperuser()) return [];
       return getState().employees || [];
+    },
+    getCandidateResumeForEmployer: (empId, fromApplication) => {
+      const org = getCurrentEmployer();
+      const root = isSuperuser();
+      if (!org && !root) return { ok: false, error: 'Only verified Employers can read candidate resumes.' };
+      const st = getState();
+      const e = (st.employees || []).find((x) => x.id === empId);
+      if (!e) return { ok: false, error: 'Candidate profile not found.' };
+      if (!root && !fromApplication) {
+        if (e.status === 'Suspended' || e.profileVisible === false) {
+          return { ok: false, error: 'This candidate has set their profile to private.' };
+        }
+        if (e.hideFromEmployer && org) {
+          const blocked = e.hideFromEmployer.trim().toLowerCase();
+          const orgNames = [org.companyName, org.legalName].filter(Boolean).map((s) => s.toLowerCase());
+          if (blocked && orgNames.some((n) => n.includes(blocked) || blocked.includes(n))) {
+            return { ok: false, error: 'Resume access restricted by candidate privacy settings.' };
+          }
+        }
+      }
+      const actor = org ? org.companyName : 'Superuser Root';
+      logActivity('RESUME_VIEW', actor, `Opened and read resume of ${e.name} (${e.qualification} - ${e.trade})`);
+      if (org) {
+        pushNotification(
+          'employee',
+          e.id,
+          `Resume Viewed by ${org.companyName}`,
+          `${org.recruiterName} from ${org.companyName} viewed your resume.`,
+          `employee-applications.html`
+        );
+      }
+      return {
+        ok: true,
+        resume: {
+          id: e.id,
+          name: e.name,
+          initials: e.initials || 'EM',
+          photoDataUrl: e.photoDataUrl || '',
+          title: e.title || `${e.qualification} — ${e.trade}`,
+          email: e.email,
+          phone: e.phone,
+          location: e.location,
+          pinCode: e.pinCode || '',
+          qualification: e.qualification,
+          trade: e.trade,
+          college: e.college || '',
+          percentage: e.percentage || '',
+          passingYear: e.passingYear || '',
+          experienceYears: e.experienceYears || 'Fresher',
+          currentCtc: e.currentCtc || '',
+          expectedSalary: e.expectedSalary || '',
+          noticePeriod: e.noticePeriod || e.availability || 'Immediate',
+          napsId: e.napsId || '',
+          languages: e.languages || ['English', 'Hindi'],
+          linkedinUrl: e.linkedinUrl || '',
+          portfolioUrl: e.portfolioUrl || '',
+          summary: e.summary || '',
+          skills: e.skills || [],
+          experiences: e.experiences || [],
+          certifications: e.certifications || [],
+          templateStyle: e.templateStyle || 'tpl-modern',
+          resumeFile: e.resumeFile || null
+        }
+      };
+    },
+    buildFormattedResumeHtml: (p) => {
+      const exps = p.experiences || [];
+      const certs = p.certifications || [];
+      const langs = p.languages || [];
+      return `
+        <div class="resume-sheet ${p.templateStyle || 'tpl-modern'}">
+          <div class="flex-between" style="border-bottom:2px solid var(--border);padding-bottom:0.85rem;margin-bottom:1rem;">
+            <div class="flex-gap">
+              ${p.photoDataUrl ? `<img src="${p.photoDataUrl}" class="avatar-md" style="object-fit:cover;" alt="" />` : `<div class="avatar-md">${p.initials || 'EM'}</div>`}
+              <div>
+                <h2 style="font-size:1.4rem;margin-bottom:0.15rem;">${p.name}</h2>
+                <div style="color:var(--primary);font-weight:600;font-size:0.92rem;">${p.title}</div>
+              </div>
+            </div>
+            <div style="text-align:right;font-size:0.82rem;color:var(--text-muted);">
+              <div><strong>${p.phone}</strong> &bull; ${p.email}</div>
+              <div>${p.location}${p.pinCode ? ` (${p.pinCode})` : ''}</div>
+              <div>Notice: <strong>${p.noticePeriod}</strong> &bull; Expected: <strong>${p.expectedSalary}</strong></div>
+            </div>
+          </div>
+
+          <div class="mb-2">
+            <h4 style="text-transform:uppercase;font-size:0.78rem;letter-spacing:0.06em;color:var(--text-light);margin-bottom:0.3rem;">Career Summary</h4>
+            <p class="text-sm">${p.summary || 'Technical candidate registered on HireBridge India.'}</p>
+          </div>
+
+          <div class="mb-2">
+            <h4 style="text-transform:uppercase;font-size:0.78rem;letter-spacing:0.06em;color:var(--text-light);margin-bottom:0.3rem;">Education &amp; Trade</h4>
+            <div class="text-sm"><strong>${p.qualification} in ${p.trade}</strong>${p.college ? ` — ${p.college}` : ''}</div>
+            <div class="text-sm text-muted">
+              Passing Year: ${p.passingYear || 'N/A'}${p.percentage ? ` • Score: ${p.percentage}` : ''} • Experience: ${p.experienceYears}${p.currentCtc ? ` • Current CTC: ${p.currentCtc}` : ''}${p.napsId ? ` • NAPS/NATS: ${p.napsId}` : ''}
+            </div>
+          </div>
+
+          <div class="mb-2">
+            <h4 style="text-transform:uppercase;font-size:0.78rem;letter-spacing:0.06em;color:var(--text-light);margin-bottom:0.3rem;">Core Skills</h4>
+            <div class="tags">${(p.skills || []).map((s) => `<span class="tag">${s}</span>`).join('') || '<span class="text-sm text-muted">Not listed</span>'}</div>
+          </div>
+
+          ${exps.length ? `
+            <div class="mb-2">
+              <h4 style="text-transform:uppercase;font-size:0.78rem;letter-spacing:0.06em;color:var(--text-light);margin-bottom:0.3rem;">Work Experience &amp; Training</h4>
+              ${exps.map((e) => `
+                <div style="margin-bottom:0.55rem;">
+                  <div class="flex-between text-sm"><strong>${e.role} — ${e.company}</strong><span class="text-muted">${e.duration}</span></div>
+                  ${e.details ? `<p class="text-sm text-muted">${e.details}</p>` : ''}
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          ${certs.length ? `
+            <div class="mb-2">
+              <h4 style="text-transform:uppercase;font-size:0.78rem;letter-spacing:0.06em;color:var(--text-light);margin-bottom:0.3rem;">Certifications</h4>
+              <ul class="text-sm text-muted">${certs.map((c) => `<li>&#10003; ${c}</li>`).join('')}</ul>
+            </div>
+          ` : ''}
+
+          <div class="flex-between text-sm text-muted" style="border-top:1px solid var(--border);padding-top:0.65rem;">
+            <span><strong>Languages:</strong> ${langs.length ? langs.join(', ') : 'English, Hindi'}</span>
+            <span class="flex-gap">
+              ${p.linkedinUrl ? `<a href="${p.linkedinUrl}" target="_blank" rel="noopener" style="color:var(--primary);text-decoration:underline;">LinkedIn &#8599;</a>` : ''}
+              ${p.portfolioUrl ? `<a href="${p.portfolioUrl}" target="_blank" rel="noopener" style="color:var(--primary);text-decoration:underline;">Portfolio &#8599;</a>` : ''}
+            </span>
+          </div>
+        </div>
+      `;
     },
     getPublicTalentProfiles: () => {
       const org = getCurrentEmployer();

@@ -248,6 +248,31 @@
     </div>
   </div>
 
+  <!-- Employer Resume Reader Modal (ATS) -->
+  <div class="modal-backdrop" id="atsResumeModal">
+    <div class="modal" style="max-width:780px;">
+      <div class="modal-header no-print">
+        <div>
+          <h3 id="atsRrTitle">Applicant Resume</h3>
+          <p class="text-sm text-muted" id="atsRrSub"></p>
+        </div>
+        <div class="flex-gap">
+          <button type="button" class="btn btn-soft btn-sm" id="atsRrPrintBtn">&#128424; Print / Save PDF</button>
+          <button type="button" class="modal-close" id="closeAtsResume">&times;</button>
+        </div>
+      </div>
+      <div class="tabs no-print" id="atsRrTabs" style="margin-bottom:0.85rem;">
+        <button type="button" class="tab-btn active" data-mode="formatted">Formatted Resume</button>
+        <button type="button" class="tab-btn" data-mode="raw" id="atsRrRawTabBtn">Uploaded Resume File Text</button>
+      </div>
+      <div id="atsRrFormattedPane"></div>
+      <div id="atsRrRawPane" style="display:none;">
+        <div id="atsRrFileMeta" class="alert alert-info text-sm"></div>
+        <pre id="atsRrRawContent" style="white-space:pre-wrap;font-size:0.84rem;background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:1rem;max-height:420px;overflow:auto;line-height:1.55;"></pre>
+      </div>
+    </div>
+  </div>
+
   <!-- Employer <-> Candidate Job Conversation Modal -->
   <div class="modal-backdrop" id="empChatModal">
     <div class="modal chat-modal">
@@ -272,8 +297,8 @@
   </div>
 
   <div id="site-footer"></div>
-  <script src="js/cloud-config.js?v=7"></script>
-  <script src="js/app.js?v=7"></script>
+  <script src="js/cloud-config.js?v=8"></script>
+  <script src="js/app.js?v=8"></script>
   <script>
     HireBridge.renderLayout('employer-dashboard');
 
@@ -398,6 +423,7 @@
               </div>
 
               <div class="decision-bar">
+                <button type="button" class="btn btn-soft btn-sm read-app-resume-btn" data-emp-id="${app.employeeId}" data-app-id="${app.id}">&#128196; Read Resume</button>
                 <button type="button" class="btn btn-primary btn-sm open-chat-btn" data-id="${app.id}">&#128172; Chat (${HireBridge.getConversation(app.id).length})</button>
                 <button type="button" class="btn btn-outline btn-sm open-sched-btn" data-id="${app.id}" style="border-color:#d8b4fe;color:#7e22ce;">&#128197; Schedule Interview</button>
                 <button type="button" class="btn btn-outline btn-sm decision-btn" data-id="${app.id}" data-status="Viewed by Recruiter">Viewed</button>
@@ -439,6 +465,7 @@
                       `<option value="${st}" ${app.status === st ? 'selected' : ''}>${st}</option>`
                     ).join('')}
                   </select>
+                  <button type="button" class="btn btn-outline btn-sm read-app-resume-btn" data-emp-id="${app.employeeId}" data-app-id="${app.id}" style="padding:0.25rem 0.5rem;font-size:0.75rem;" title="Read Resume">&#128196;</button>
                   <button type="button" class="btn btn-soft btn-sm open-chat-btn" data-id="${app.id}" style="padding:0.25rem 0.5rem;font-size:0.75rem;">&#128172;</button>
                 </div>
               </div>
@@ -448,6 +475,7 @@
       }).join('');
 
       // Bind ATS actions
+      document.querySelectorAll('.read-app-resume-btn').forEach((btn) => btn.addEventListener('click', () => openApplicantResume(btn.dataset.empId, btn.dataset.appId)));
       document.querySelectorAll('.open-chat-btn').forEach((btn) => btn.addEventListener('click', () => openEmployerChat(btn.dataset.id)));
       document.querySelectorAll('.open-sched-btn').forEach((btn) => btn.addEventListener('click', () => openScheduler(btn.dataset.id)));
       document.querySelectorAll('.decision-btn').forEach((btn) => {
@@ -529,6 +557,58 @@
         return `<tr><td><span class="badge ${HireBridge.statusBadgeClass(st)}">${st}</span></td><td><strong>${c}</strong></td><td>${pct}%</td></tr>`;
       }).join('');
     }
+
+    // ATS Applicant Resume Reader (also auto-marks 'Applied' -> 'Viewed by Recruiter')
+    const atsResumeModal = document.getElementById('atsResumeModal');
+    function openApplicantResume(empId, appId) {
+      const app = HireBridge.getApplications().find((a) => a.id === appId);
+      const res = HireBridge.getCandidateResumeForEmployer(empId, true);
+      if (res.ok) {
+        const r = res.resume;
+        document.getElementById('atsRrTitle').textContent = `${r.name} — Applicant Resume`;
+        document.getElementById('atsRrSub').textContent = `${r.qualification} • ${r.trade} • ${r.location}`;
+        document.getElementById('atsRrFormattedPane').innerHTML = HireBridge.buildFormattedResumeHtml(r);
+        const hasRaw = Boolean(r.resumeFile && r.resumeFile.extractedText);
+        document.getElementById('atsRrRawTabBtn').style.display = hasRaw ? 'inline-block' : 'none';
+        if (hasRaw) {
+          document.getElementById('atsRrFileMeta').innerHTML = `Uploaded File: <strong>${r.resumeFile.name}</strong> (${r.resumeFile.sizeKb} KB)`;
+          document.getElementById('atsRrRawContent').textContent = r.resumeFile.extractedText;
+        }
+      } else if (app) {
+        document.getElementById('atsRrTitle').textContent = `${app.employeeName} — Application Summary`;
+        document.getElementById('atsRrSub').textContent = `${app.qualification} • ${app.trade}`;
+        document.getElementById('atsRrRawTabBtn').style.display = 'none';
+        document.getElementById('atsRrFormattedPane').innerHTML = HireBridge.buildFormattedResumeHtml({
+          name: app.employeeName, initials: app.employeeName.slice(0, 2).toUpperCase(),
+          title: `${app.qualification} — ${app.trade}`, email: app.employeeEmail, phone: app.employeePhone,
+          location: app.location, qualification: app.qualification, trade: app.trade,
+          passingYear: app.passingYear, experienceYears: app.experience, expectedSalary: app.expectedSalary || 'As discussed',
+          noticePeriod: app.noticePeriod || 'Immediate', summary: app.coverNote, skills: [app.qualification, app.trade]
+        });
+      } else {
+        return HireBridge.showToast(res.error);
+      }
+      if (app && app.status === 'Applied') {
+        HireBridge.updateApplicationStatus(app.id, 'Viewed by Recruiter', 'Recruiter opened and reviewed your resume.', getReviewerLabel());
+        renderDashboard();
+      }
+      document.querySelectorAll('#atsRrTabs .tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.mode === 'formatted'));
+      document.getElementById('atsRrFormattedPane').style.display = 'block';
+      document.getElementById('atsRrRawPane').style.display = 'none';
+      atsResumeModal.classList.add('open');
+    }
+
+    document.querySelectorAll('#atsRrTabs .tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#atsRrTabs .tab-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('atsRrFormattedPane').style.display = btn.dataset.mode === 'formatted' ? 'block' : 'none';
+        document.getElementById('atsRrRawPane').style.display = btn.dataset.mode === 'raw' ? 'block' : 'none';
+      });
+    });
+    document.getElementById('atsRrPrintBtn').addEventListener('click', () => window.print());
+    document.getElementById('closeAtsResume').addEventListener('click', () => atsResumeModal.classList.remove('open'));
+    atsResumeModal.addEventListener('click', (e) => { if (e.target === atsResumeModal) atsResumeModal.classList.remove('open'); });
 
     // Chat Window
     function renderChatMessages() {
