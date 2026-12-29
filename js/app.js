@@ -346,7 +346,7 @@
 
   const DEFAULT_STATE = {
     version: 2,
-    lastUpdated: '2026-12-29T08:30:00+05:30',
+    lastUpdated: '2026-12-29T03:00:00.000Z',
     liveSyncSource: 'https://sarkaritantra.in/',
     jobs: SEED_JOBS,
     employees: [
@@ -690,20 +690,24 @@
     return JSON.parse(JSON.stringify(obj));
   }
 
+  function isValidFirebaseUrl(url) {
+    return /^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:firebaseio\.com|firebasedatabase\.app)\/?$/i.test(String(url || '').trim());
+  }
+
   function getCloudDbUrl() {
     try {
       const params = new URLSearchParams(window.location.search);
       const fromUrl = params.get('cloud');
-      if (fromUrl && /^https:\/\/.+\.firebaseio\.com\/?$/i.test(fromUrl.trim())) {
+      if (fromUrl && isValidFirebaseUrl(fromUrl)) {
         const clean = fromUrl.trim().replace(/\/+$/, '');
         localStorage.setItem(CLOUD_URL_KEY, clean);
         return clean;
       }
       const saved = localStorage.getItem(CLOUD_URL_KEY);
-      if (saved) return saved.replace(/\/+$/, '');
+      if (saved && isValidFirebaseUrl(saved)) return saved.replace(/\/+$/, '');
     } catch (e) {}
     const cfg = (window.HIREBRIDGE_CLOUD_CONFIG && window.HIREBRIDGE_CLOUD_CONFIG.firebaseDbUrl) || '';
-    return cfg.trim().replace(/\/+$/, '');
+    return isValidFirebaseUrl(cfg) ? cfg.trim().replace(/\/+$/, '') : '';
   }
 
   function setCloudDbUrl(url) {
@@ -738,7 +742,9 @@
   }
 
   function saveState(nextState, skipCloudPush) {
-    nextState.lastUpdated = new Date().toISOString();
+    if (!skipCloudPush) {
+      nextState.lastUpdated = new Date().toISOString();
+    }
     stateCache = nextState;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
@@ -766,11 +772,35 @@
     }
   }
 
+  let cloudPollTimer = null;
+
   function disconnectCloudStream() {
     if (sseSource) {
       try { sseSource.close(); } catch (e) {}
       sseSource = null;
     }
+    if (cloudPollTimer) {
+      clearInterval(cloudPollTimer);
+      cloudPollTimer = null;
+    }
+  }
+
+  function pullStateFromCloud(dbUrl, isInitial) {
+    return fetch(dbUrl + '/hirebridge_india_v2.json?t=' + Date.now(), { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((remote) => {
+        if (remote && remote.version === 2) {
+          const local = getState();
+          const remoteTs = Date.parse(remote.lastUpdated || 0) || 0;
+          const localTs = Date.parse(local.lastUpdated || 0) || 0;
+          if (isInitial || remoteTs > localTs) {
+            saveState(remote, true);
+          }
+        } else if (isInitial) {
+          pushStateToCloud(getState());
+        }
+      })
+      .catch(() => {});
   }
 
   function connectCloudStream() {
@@ -779,17 +809,7 @@
     liveJobSyncInfo.mode = 'Live Cloud Sync';
     updateLiveBadgeUI();
 
-    // Initial pull from Firebase Realtime DB
-    fetch(dbUrl + '/hirebridge_india_v2.json')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((remote) => {
-        if (remote && remote.version === 2) {
-          saveState(remote, true);
-        } else {
-          pushStateToCloud(getState());
-        }
-      })
-      .catch(() => {});
+    pullStateFromCloud(dbUrl, true);
 
     // Real-time Server-Sent Events stream across all devices
     if (typeof EventSource !== 'undefined') {
@@ -805,6 +825,9 @@
         });
       } catch (e) {}
     }
+
+    // Fallback live sync every 10s for mobile browsers that pause SSE in background
+    cloudPollTimer = setInterval(() => pullStateFromCloud(dbUrl, false), 10000);
   }
 
   // Pull fresh live-jobs.json published by GitHub Pages / GitHub Actions

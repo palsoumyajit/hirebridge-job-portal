@@ -203,12 +203,12 @@
             <span class="badge badge-blue mb-1">Cross-Device Real-Time State</span>
             <h3 class="mb-1">2. Firebase Realtime Database Sync</h3>
             <p class="text-sm text-muted mb-2">
-              To watch signups, applications, and employer accept/reject updates LIVE from your phone or any computer worldwide, paste a free Firebase Realtime Database URL below (e.g. <code>https://your-app-default-rtdb.firebaseio.com</code>).
+              To watch signups, applications, and employer accept/reject updates LIVE from your phone or any computer worldwide, paste a free Firebase Realtime Database URL below (supports both <code>.firebasedatabase.app</code> and <code>.firebaseio.com</code>).
             </p>
             <form id="cloudSyncForm">
               <div class="form-group">
                 <label class="form-label" for="cloudDbInput">Firebase Realtime Database URL</label>
-                <input type="url" id="cloudDbInput" class="form-control" placeholder="https://your-project-default-rtdb.firebaseio.com" />
+                <input type="url" id="cloudDbInput" class="form-control" placeholder="https://your-project-default-rtdb.asia-southeast1.firebasedatabase.app" />
               </div>
               <div class="flex-gap">
                 <button type="submit" class="btn btn-primary btn-sm">Connect Live Cloud Sync</button>
@@ -444,8 +444,8 @@
     document.getElementById('cloudSyncForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const url = document.getElementById('cloudDbInput').value.trim();
-      if (!/^https:\/\/.+\.firebaseio\.com\/?$/i.test(url)) {
-        HireBridge.showToast('Please enter a valid Firebase Realtime Database URL (https://...firebaseio.com).');
+      if (!/^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:firebaseio\.com|firebasedatabase\.app)\/?$/i.test(url)) {
+        HireBridge.showToast('Please enter a valid Firebase Realtime Database URL (.firebasedatabase.app or .firebaseio.com).');
         return;
       }
       HireBridge.setCloudDbUrl(url);
