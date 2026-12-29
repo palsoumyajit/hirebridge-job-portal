@@ -220,8 +220,13 @@
                   </div>
                 </div>
                 <div class="form-group"><label class="form-label">Extracted Skills (comma separated)</label><input type="text" id="exSkills" class="form-control" /></div>
-                <div class="form-group"><label class="form-label">Extracted Certifications (semicolon separated)</label><input type="text" id="exCerts" class="form-control" /></div>
+                <div class="form-row">
+                  <div class="form-group"><label class="form-label">Extracted Certificates (semicolon separated)</label><input type="text" id="exCerts" class="form-control" /></div>
+                  <div class="form-group"><label class="form-label">Extracted Courses &amp; Training (semicolon separated)</label><input type="text" id="exCourses" class="form-control" /></div>
+                </div>
+                <div class="form-group"><label class="form-label">Extracted Achievements &amp; Awards (semicolon separated)</label><input type="text" id="exAchievements" class="form-control" /></div>
                 <div class="form-group"><label class="form-label">Career Summary</label><textarea id="exSummary" class="form-control" style="min-height:70px;"></textarea></div>
+                <div class="text-sm text-muted mb-1" id="exEduPreview"></div>
                 <div class="text-sm text-muted mb-2" id="exWorkHistoryPreview"></div>
                 <button type="button" id="applyExtractedBottomBtn" class="btn btn-primary" style="width:100%;">&#10003; Confirm &amp; Upload All Verified Details to My Profile</button>
               </div>
@@ -452,12 +457,28 @@
               </div>
 
               <div class="card">
-                <h3 class="mb-1">Certifications, LinkedIn &amp; Portfolio</h3>
-                <ul id="certsList" class="feature-list" style="margin:0.5rem 0 0.85rem;"></ul>
+                <h3 class="mb-1">Certifications, Courses, Achievements &amp; Links</h3>
+                <strong class="text-sm">Certifications</strong>
+                <ul id="certsList" class="feature-list" style="margin:0.35rem 0 0.75rem;"></ul>
                 <div class="flex-gap mb-2">
                   <input type="text" id="newCertInput" class="form-control" style="max-width:340px;" placeholder="Add certification or trade license" />
                   <button type="button" id="addCertBtn" class="btn btn-outline btn-sm">+ Add</button>
                 </div>
+
+                <strong class="text-sm">Courses &amp; Training</strong>
+                <ul id="coursesList" class="feature-list" style="margin:0.35rem 0 0.75rem;"></ul>
+                <div class="flex-gap mb-2">
+                  <input type="text" id="newCourseInput" class="form-control" style="max-width:340px;" placeholder="Add course or workshop (e.g. AutoCAD 2D/3D, PLC Training)" />
+                  <button type="button" id="addCourseBtn" class="btn btn-outline btn-sm">+ Add</button>
+                </div>
+
+                <strong class="text-sm">Achievements &amp; Awards</strong>
+                <ul id="achievementsList" class="feature-list" style="margin:0.35rem 0 0.75rem;"></ul>
+                <div class="flex-gap mb-2">
+                  <input type="text" id="newAchInput" class="form-control" style="max-width:340px;" placeholder="Add achievement or award" />
+                  <button type="button" id="addAchBtn" class="btn btn-outline btn-sm">+ Add</button>
+                </div>
+
                 <form id="linksSectionForm" style="border-top:1px solid var(--border);padding-top:0.85rem;">
                   <div class="form-row">
                     <div class="form-group">
@@ -543,9 +564,9 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
-  <script src="js/cloud-config.js?v=11"></script>
-  <script src="js/app.js?v=11"></script>
-  <script src="js/cv-ai.js?v=11"></script>
+  <script src="js/cloud-config.js?v=12"></script>
+  <script src="js/app.js?v=12"></script>
+  <script src="js/cv-ai.js?v=12"></script>
   <script>
     HireBridge.renderLayout('employee-profile');
     HireBridge.populateStateSelect(document.getElementById('inpState'));
@@ -607,11 +628,18 @@
       document.getElementById('exLangs').value = (parsed.languages || []).join(', ');
       document.getElementById('exSkills').value = (parsed.skills || []).join(', ');
       document.getElementById('exCerts').value = (parsed.certifications || []).join('; ');
+      document.getElementById('exCourses').value = (parsed.courses || []).join('; ');
+      document.getElementById('exAchievements').value = (parsed.achievements || []).join('; ');
       document.getElementById('exSummary').value = parsed.summary || '';
+
+      const eduLines = parsed.educationDetails || [];
+      document.getElementById('exEduPreview').innerHTML = eduLines.length
+        ? `<strong>Detected Education Background (${eduLines.length}):</strong> ` + eduLines.slice(0, 4).join(' &bull; ')
+        : '';
 
       const exps = parsed.experiences || [];
       document.getElementById('exWorkHistoryPreview').innerHTML = exps.length
-        ? `<strong>Detected Work History (${exps.length}):</strong> ` + exps.map((e) => `${e.role} @ ${e.company} (${e.duration})`).join(' &bull; ')
+        ? `<strong>Detected Work History (${exps.length} roles with bullets):</strong><br/>` + exps.map((e) => `• <strong>${e.role}</strong> @ ${e.company} (${e.duration})${e.details ? '<br/><span style="padding-left:1rem;display:inline-block;">' + e.details.replace(/\n/g, '<br/>') + '</span>' : ''}`).join('<br/>')
         : '<em>No dated work history blocks found in CV (you can add them under the Work Experience tab).</em>';
 
       document.getElementById('extractedPreviewCard').style.display = 'block';
@@ -665,7 +693,15 @@
       const certs = val('exCerts').split(';').map((s) => s.trim()).filter(Boolean);
       if (certs.length) updates.certifications = [...new Set([...(emp.certifications || []), ...certs])];
 
+      const courses = val('exCourses').split(';').map((s) => s.trim()).filter(Boolean);
+      if (courses.length) updates.courses = [...new Set([...(emp.courses || []), ...courses])];
+
+      const achs = val('exAchievements').split(';').map((s) => s.trim()).filter(Boolean);
+      if (achs.length) updates.achievements = [...new Set([...(emp.achievements || []), ...achs])];
+
       const d = lastExtractedData.parsed || {};
+      if (Array.isArray(d.educationDetails) && d.educationDetails.length) updates.educationDetails = d.educationDetails;
+      if (d.currentAchievements) updates.currentAchievements = d.currentAchievements;
       if (d.employmentStatus) updates.employmentStatus = d.employmentStatus;
       if (d.linkedinUrl) updates.linkedinUrl = d.linkedinUrl;
       if (d.portfolioUrl) updates.portfolioUrl = d.portfolioUrl;
@@ -860,7 +896,7 @@
                 </div>
               </div>
               ${e.location ? `<div class="text-sm text-light">&#128205; ${e.location}</div>` : ''}
-              ${e.details ? `<p class="text-sm text-muted mt-1">${e.details}</p>` : ''}
+              ${e.details ? `<p class="text-sm text-muted mt-1" style="white-space:pre-line;">${e.details}</p>` : ''}
             </div>
           `).join('')
         : '<p class="text-sm text-muted">No past work experience entries added yet.</p>';
@@ -871,7 +907,7 @@
         });
       });
 
-      // Certifications
+      // Certifications, Courses & Achievements
       const certs = p.certifications || [];
       document.getElementById('certsList').innerHTML = certs.length
         ? certs.map((c, idx) => `<li class="flex-between"><span>&#10003; ${c}</span><button type="button" class="btn btn-outline btn-sm rm-cert-btn" data-idx="${idx}" style="padding:0.1rem 0.45rem;font-size:0.75rem;">&times;</button></li>`).join('')
@@ -879,6 +915,28 @@
       document.querySelectorAll('.rm-cert-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           HireBridge.updateEmployeeProfile(emp.id, { certifications: (emp.certifications || []).filter((_, i) => i !== Number(btn.dataset.idx)) });
+          renderProfile();
+        });
+      });
+
+      const courses = p.courses || [];
+      document.getElementById('coursesList').innerHTML = courses.length
+        ? courses.map((c, idx) => `<li class="flex-between"><span>&bull; ${c}</span><button type="button" class="btn btn-outline btn-sm rm-course-btn" data-idx="${idx}" style="padding:0.1rem 0.45rem;font-size:0.75rem;">&times;</button></li>`).join('')
+        : '<li class="text-muted">No courses or workshops added yet.</li>';
+      document.querySelectorAll('.rm-course-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          HireBridge.updateEmployeeProfile(emp.id, { courses: (emp.courses || []).filter((_, i) => i !== Number(btn.dataset.idx)) });
+          renderProfile();
+        });
+      });
+
+      const achs = p.achievements || [];
+      document.getElementById('achievementsList').innerHTML = achs.length
+        ? achs.map((a, idx) => `<li class="flex-between"><span>&#9733; ${a}</span><button type="button" class="btn btn-outline btn-sm rm-ach-btn" data-idx="${idx}" style="padding:0.1rem 0.45rem;font-size:0.75rem;">&times;</button></li>`).join('')
+        : '<li class="text-muted">No achievements or awards added yet.</li>';
+      document.querySelectorAll('.rm-ach-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          HireBridge.updateEmployeeProfile(emp.id, { achievements: (emp.achievements || []).filter((_, i) => i !== Number(btn.dataset.idx)) });
           renderProfile();
         });
       });
@@ -1145,6 +1203,24 @@ English, Hindi, Gujarati`;
       const inp = document.getElementById('newCertInput');
       if (!emp || !inp.value.trim()) return;
       HireBridge.updateEmployeeProfile(emp.id, { certifications: [...(emp.certifications || []), inp.value.trim()] });
+      inp.value = '';
+      renderProfile();
+    });
+
+    document.getElementById('addCourseBtn').addEventListener('click', () => {
+      const emp = HireBridge.getCurrentEmployee();
+      const inp = document.getElementById('newCourseInput');
+      if (!emp || !inp.value.trim()) return;
+      HireBridge.updateEmployeeProfile(emp.id, { courses: [...(emp.courses || []), inp.value.trim()] });
+      inp.value = '';
+      renderProfile();
+    });
+
+    document.getElementById('addAchBtn').addEventListener('click', () => {
+      const emp = HireBridge.getCurrentEmployee();
+      const inp = document.getElementById('newAchInput');
+      if (!emp || !inp.value.trim()) return;
+      HireBridge.updateEmployeeProfile(emp.id, { achievements: [...(emp.achievements || []), inp.value.trim()] });
       inp.value = '';
       renderProfile();
     });

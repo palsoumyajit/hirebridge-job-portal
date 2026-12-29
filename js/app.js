@@ -2726,6 +2726,9 @@
           skills: e.skills || [],
           experiences: e.experiences || [],
           certifications: e.certifications || [],
+          courses: e.courses || [],
+          achievements: e.achievements || [],
+          educationDetails: e.educationDetails || [],
           templateStyle: e.templateStyle || 'tpl-modern',
           resumeFile: e.resumeFile || null
         }
@@ -2786,6 +2789,20 @@
             <div class="mb-2">
               <h4 style="text-transform:uppercase;font-size:0.78rem;letter-spacing:0.06em;color:var(--text-light);margin-bottom:0.3rem;">Certifications</h4>
               <ul class="text-sm text-muted">${certs.map((c) => `<li>&#10003; ${c}</li>`).join('')}</ul>
+            </div>
+          ` : ''}
+
+          ${(p.courses && p.courses.length) ? `
+            <div class="mb-2">
+              <h4 style="text-transform:uppercase;font-size:0.78rem;letter-spacing:0.06em;color:var(--text-light);margin-bottom:0.3rem;">Courses &amp; Training</h4>
+              <ul class="text-sm text-muted">${p.courses.map((c) => `<li>&bull; ${c}</li>`).join('')}</ul>
+            </div>
+          ` : ''}
+
+          ${(p.achievements && p.achievements.length) ? `
+            <div class="mb-2">
+              <h4 style="text-transform:uppercase;font-size:0.78rem;letter-spacing:0.06em;color:var(--text-light);margin-bottom:0.3rem;">Achievements &amp; Awards</h4>
+              <ul class="text-sm text-muted">${p.achievements.map((a) => `<li>&#9733; ${a}</li>`).join('')}</ul>
             </div>
           ` : ''}
 
@@ -2855,7 +2872,7 @@
       const emp = st.employees.find((e) => e.id === empId);
       if (!emp) return null;
       const safeFields = [
-        'name', 'title', 'qualification', 'trade', 'college', 'percentage',
+        'name', 'title', 'qualification', 'trade', 'college', 'percentage', 'educationDetails',
         'city', 'state', 'pinCode', 'phone', 'availability', 'noticePeriod',
         'employmentStatus', 'currentEmployer', 'currentRole', 'currentDepartment',
         'currentWorkLocation', 'currentStartDate', 'lastWorkingDay', 'currentAchievements',
@@ -2864,7 +2881,8 @@
         'preferredRoles', 'preferredLocations', 'willingToRelocate', 'preferredWorkMode',
         'preferredEmploymentType', 'hideFromEmployer', 'profileVisible',
         'defaultCoverLetter', 'photoDataUrl', 'summary',
-        'experiences', 'certifications', 'templateStyle', 'resumeAccentColor', 'resumeFile'
+        'experiences', 'certifications', 'courses', 'achievements',
+        'templateStyle', 'resumeAccentColor', 'resumeFile'
       ];
       safeFields.forEach((k) => {
         if (updates[k] !== undefined) emp[k] = updates[k];
